@@ -603,9 +603,22 @@ export function EventsRegular() {
                 >
                   Mantra chanted phonetically. Dedication of Merits in Chinese.
                 </p>
+
+                <a
+                  href="/shurangama-mantra"
+                  className="type-link subtle-text-link"
+                  style={{
+                    display: "inline-block",
+                    marginBottom: "0.5rem",
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  More information {"\u2192"}
+                </a>
+
                 <span
                   style={{
-                    display: "inline-flex",
+                    display: "flex",
                     alignItems: "center",
                     gap: "0.5rem",
                     marginBottom: "1rem",

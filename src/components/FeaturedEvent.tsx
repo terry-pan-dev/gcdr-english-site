@@ -49,13 +49,21 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
               overflow: "hidden",
             }}
           >
-            <img
-              src={content.image.src}
-              alt={content.imageAlt}
-              className={`absolute inset-0 w-full h-full object-cover ${
-                content.imageClassName ?? "object-center"
-              }`}
-            />
+            <picture>
+              {content.mobileImage && (
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={content.mobileImage.src}
+                />
+              )}
+              <img
+                src={content.image.src}
+                alt={content.imageAlt}
+                className={`absolute inset-0 w-full h-full object-cover ${
+                  content.imageClassName ?? "object-center"
+                }`}
+              />
+            </picture>
           </a>
 
           <div

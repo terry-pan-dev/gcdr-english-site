@@ -121,13 +121,13 @@ export function ShurangamaSutra() {
             The Sutra has traditionally been regarded as a complete and
             practical manual for spiritual practice that will eventually lead to
             enlightenment. It offers practical and thorough guidance on the
-            correct understanding of Buddha-nature — the potential within all
-            beings for full awakening — and on how and why this true nature is
+            correct understanding of Buddha-nature (the potential within all
+            beings for full awakening) and on how and why this true nature is
             hidden within our ordinary experience of ourselves and of the world.
             It teaches how we can uncover this nature and recognise it as our
             own true mind, how personal integrity and purity of conduct are
             essential prerequisites for spiritual awakening, and how our own
-            intentional acts — whether physical, verbal, or mental — directly
+            intentional acts, whether physical, verbal, or mental, directly
             shape our experience, including our future rebirths. It also
             introduces general principles of Buddhist meditation alongside
             specific methods, and addresses how to distinguish correct
@@ -138,10 +138,11 @@ export function ShurangamaSutra() {
             Francisco in 1968, he presented it not as an obscure or intimidating
             text but as what Reverend Heng Sure describes as "a good and wise
             spiritual friend." That perspective has been shared across the
-            centuries by meditation teachers in China, Japan, Korea, and Vietnam
-            — among them Master Han Shan of the Ming Dynasty, Master Yuanying of
-            the Republic era, and Master Hua's own teacher Master Xuyun — each
-            of whom used the Sutra as a reliable yardstick of proper samadhi.
+            centuries by meditation teachers in China, Japan, Korea, and
+            Vietnam. Among them were Master Han Shan of the Ming Dynasty, Master
+            Yuanying of the Republic era, and Master Hua's own teacher Master
+            Xuyun, each of whom used the Sutra as a reliable yardstick of proper
+            samadhi.
           </BodyPara>
 
           {/* ── Ananda ── */}
@@ -158,7 +159,7 @@ export function ShurangamaSutra() {
               Bodhisattva Manjushri, armed with the Shurangama Mantra, to defeat
               the spell and bring Ananda safely back to the monastic grounds.
               Deeply mortified, Ananda requests instruction so that he can avoid
-              further error — and this request becomes the occasion for the
+              further error, and this request becomes the occasion for the
               Buddha's extended teaching.
             </BodyPara>
             <BodyPara mb="0">
@@ -176,21 +177,21 @@ export function ShurangamaSutra() {
             <SectionHeading>What the Sutra contains</SectionHeading>
             <BodyPara>
               The Sutra offers practical and thorough guidance on the correct
-              understanding of Buddha-nature — the potential within all beings
-              for full awakening — and on how and why this true nature is hidden
+              understanding of Buddha-nature (the potential within all beings
+              for full awakening) and on how and why this true nature is hidden
               within our ordinary experience of ourselves and of the world. It
               teaches how we can uncover this nature and recognise it as our own
               true mind, how personal integrity and purity of conduct are
               essential prerequisites for spiritual awakening, and how our own
-              intentional acts — whether physical, verbal, or mental — directly
+              intentional acts, whether physical, verbal, or mental, directly
               shape our experience, including our future rebirths. It also
               introduces general principles of Buddhist meditation alongside
               specific methods, and addresses how to distinguish correct
               understanding and practice from deviations.
             </BodyPara>
             <BodyPara>
-              The Sutra also contains a substantial section — the "Fifty Demonic
-              States of Mind" — on experiences that can arise in the course of
+              The Sutra also contains a substantial section, the "Fifty Demonic
+              States of Mind," on experiences that can arise in the course of
               serious meditation practice. It serves as a guide for
               practitioners who encounter unusual or confusing states, helping
               them recognise and understand what is arising and avoid going
@@ -198,7 +199,7 @@ export function ShurangamaSutra() {
               Association, describes how he uses it:
             </BodyPara>
 
-            <BlockQuote footer="— Reverend Heng Sure, President of the Dharma Realm Buddhist Association and Director of Berkeley Buddhist Monastery">
+            <BlockQuote footer="Reverend Heng Sure, President of the Dharma Realm Buddhist Association and Director of Berkeley Buddhist Monastery">
               Over the years, when I have needed advice in cultivation, I have
               referred to the Shurangama Sutra for authoritative information. I
               go to the "Fifty Demonic States of Mind" to check on strange
@@ -217,8 +218,8 @@ export function ShurangamaSutra() {
               <InlineLink href="/resources">Resources page</InlineLink>).
             </BodyPara>
             <BodyPara mb="0">
-              Master Hsuan Hua described the Shurangama as "for opening wisdom"
-              — distinguishing it from the Dharma Flower Sutra, which he said is
+              Master Hsuan Hua described the Shurangama as "for opening wisdom,"
+              distinguishing it from the Dharma Flower Sutra, which he said is
               "for becoming a Buddha," and the Avatamsaka, which is "for
               teaching living beings."
             </BodyPara>
@@ -236,9 +237,9 @@ export function ShurangamaSutra() {
               <InlineLink href="/resources">Resources page</InlineLink>.
             </BodyPara>
             <BodyPara mb="0">
-              At the heart of the Sutra is the Shurangama Mantra — recited daily
+              At the heart of the Sutra is the Shurangama Mantra, recited daily
               by monastics and lay practitioners across the Chinese Buddhist
-              tradition, and regarded as inseparable from the Sutra's practice.
+              tradition and regarded as inseparable from the Sutra's practice.
               The Mantra is recited at the monastery every Saturday afternoon,
               and an annual retreat is held open to the public. See the{" "}
               <InlineLink href="/shurangama-mantra">

@@ -630,6 +630,7 @@ export function Resources() {
             ))}
           </div>
 
+          {/*
           <SubHeading>Venerable Master Hsu Yun (Empty Cloud)</SubHeading>
           <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)]">
             <figure className="mx-auto w-full max-w-72 md:max-w-none">
@@ -671,6 +672,7 @@ export function Resources() {
               </div>
             </div>
           </div>
+          */}
         </div>
       </div>
 
