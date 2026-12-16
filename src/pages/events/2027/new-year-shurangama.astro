@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import { NewYearShurangama } from "../../../components/events/2027/NewYearShurangama2027";
+import { NewYearShurangama as NewYearEvent } from "../../../components/events/2027/NewYearShurangama2027";
 import { getEvent, formatDateRange } from "../../../data/events";
 
 // The date in the description comes from src/data/events.ts, not typed by hand.
@@ -13,5 +13,5 @@ const dateText = formatDateRange(event, { showYear: true });
   description={`Begin the new year with 12 hours of Shurangama Mantra recitation at Gold Coast Dharma Realm on ${dateText}, and ring the Shurangama Bell to make a New Year's wish.`}
   theme="dark"
 >
-  <NewYearShurangama />
+  <NewYearEvent />
 </BaseLayout>

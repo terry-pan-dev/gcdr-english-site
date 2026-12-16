@@ -40,19 +40,6 @@ const roleLabelStyle = {
   marginBottom: "1rem",
 } as const;
 
-const groupHeadingStyle = {
-  color: "var(--heading-foreground)",
-  fontSize: "clamp(1.55rem, 2.5vw, 1.8rem)",
-} as const;
-
-const groupDescriptionStyle = {
-  color: "var(--muted-foreground)",
-  fontSize: "0.9rem",
-  fontStyle: "italic",
-  marginTop: "0.45rem",
-  marginBottom: 0,
-} as const;
-
 /**
  * Renders a plain-text bio that may contain markdown-style links,
  * e.g. "[Dharma Realm Buddhist University](https://www.drbu.edu)".

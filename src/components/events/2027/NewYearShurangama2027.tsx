@@ -129,7 +129,7 @@ export function NewYearShurangama() {
           <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-x-10 md:gap-x-12 gap-y-6 items-start">
             <div>
               <h1
-                className="type-page-title"
+                className="type-page-title heading-flush"
                 style={{
                   color: "var(--heading-foreground)",
                   marginBottom: "0.6rem",

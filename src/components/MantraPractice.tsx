@@ -54,6 +54,7 @@ const MANTRAS = {
 } as const;
 
 type MantraId = keyof typeof MANTRAS;
+type MantraTrack = (typeof MANTRAS)[MantraId]["tracks"][number];
 
 function getSavedSpeed() {
   if (typeof window !== "undefined") {
@@ -312,7 +313,7 @@ function PracticeHeading({
 function useAudioPlayer() {
   const [mantraId, setMantraId] = useState<MantraId>("shurangama");
   const [shurangamaTrackId, setShurangamaTrackId] = useState("cttb");
-  const tracks = MANTRAS[mantraId].tracks;
+  const tracks: readonly MantraTrack[] = MANTRAS[mantraId].tracks;
   const trackIndex = Math.max(
     0,
     tracks.findIndex((track) => track.id === shurangamaTrackId),

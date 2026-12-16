@@ -112,6 +112,7 @@ const books: TextEntry[] = [
   },
 ];
 
+const showEmptyCloudBooks = false;
 const emptyCloudBooks: TextEntry[] = [
   {
     title: "Empty Cloud: The Autobiography of Xu Yun",
@@ -630,49 +631,51 @@ export function Resources() {
             ))}
           </div>
 
-          {/*
-          <SubHeading>Venerable Master Hsu Yun (Empty Cloud)</SubHeading>
-          <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)]">
-            <figure className="mx-auto w-full max-w-72 md:max-w-none">
-              <img
-                src={masterHsuYunImage.src}
-                alt="Venerable Master Hsu Yun (Empty Cloud)"
-                loading="lazy"
-                style={{
-                  width: "auto",
-                  height: "auto",
-                  maxWidth: "100%",
-                  maxHeight: "480px",
-                  display: "block",
-                  margin: "0 auto",
-                  borderRadius: "2px",
-                }}
-              />
-            </figure>
-            <div>
-              <p
-                className="type-body"
-                style={{
-                  color: "var(--foreground)",
-                  fontSize: "0.92rem",
-                  marginBottom: "1.25rem",
-                }}
-              >
-                Few figures in modern Buddhism lived as completely within the
-                tradition as Master Hsu Yun: decades of solitary practice,
-                pilgrimage on foot across China, and awakenings that drew
-                students from across the country. Venerable Master Hsuan Hua
-                received Dharma transmission from him at Nanhua Monastery in
-                1948.
-              </p>
-              <div style={{ borderTop: "0.5px solid var(--border)" }}>
-                {emptyCloudBooks.map((entry) => (
-                  <TextRow key={entry.title} entry={entry} />
-                ))}
+          {showEmptyCloudBooks && (
+            <>
+              <SubHeading>Venerable Master Hsu Yun (Empty Cloud)</SubHeading>
+              <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)]">
+                <figure className="mx-auto w-full max-w-72 md:max-w-none">
+                  <img
+                    src={masterHsuYunImage.src}
+                    alt="Venerable Master Hsu Yun (Empty Cloud)"
+                    loading="lazy"
+                    style={{
+                      width: "auto",
+                      height: "auto",
+                      maxWidth: "100%",
+                      maxHeight: "480px",
+                      display: "block",
+                      margin: "0 auto",
+                      borderRadius: "2px",
+                    }}
+                  />
+                </figure>
+                <div>
+                  <p
+                    className="type-body"
+                    style={{
+                      color: "var(--foreground)",
+                      fontSize: "0.92rem",
+                      marginBottom: "1.25rem",
+                    }}
+                  >
+                    Few figures in modern Buddhism lived as completely within
+                    the tradition as Master Hsu Yun: decades of solitary
+                    practice, pilgrimage on foot across China, and awakenings
+                    that drew students from across the country. Venerable Master
+                    Hsuan Hua received Dharma transmission from him at Nanhua
+                    Monastery in 1948.
+                  </p>
+                  <div style={{ borderTop: "0.5px solid var(--border)" }}>
+                    {emptyCloudBooks.map((entry) => (
+                      <TextRow key={entry.title} entry={entry} />
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          */}
+            </>
+          )}
         </div>
       </div>
 
