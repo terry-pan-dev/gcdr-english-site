@@ -1,0 +1,116 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { Gallery as GalleryContent } from "../components/Gallery";
+import type { Album, Photo } from "../components/Gallery";
+import { featuredPhotos, photoCollections } from "../data/gallery";
+
+type Mod = { default: ImageMetadata };
+
+const photoMods = import.meta.glob<Mod>(
+  "/src/assets/gallery/photos/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
+  { eager: true },
+);
+const albumMods = import.meta.glob<Mod>(
+  "/src/assets/gallery/albums/*/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
+  { eager: true },
+);
+
+const byPath = ([a]: [string, unknown], [b]: [string, unknown]) =>
+  a.localeCompare(b, undefined, { numeric: true });
+const filename = (path: string) => path.split("/").at(-1) ?? "";
+const details = new Map<string, { category: string; alt: string }>();
+for (const [category, entries] of Object.entries(photoCollections)) {
+  for (const [file, alt] of Object.entries(entries)) {
+    details.set(file, { category, alt });
+  }
+}
+
+async function toPhoto(
+  path: string,
+  { default: image }: Mod,
+  fallback: string,
+): Promise<Photo> {
+  const thumb = await getImage({
+    src: image,
+    width: Math.min(image.width, 640),
+    format: "webp",
+  });
+  return {
+    src: image.src,
+    thumbnail: thumb.src,
+    width: image.width,
+    height: image.height,
+    alt: details.get(filename(path))?.alt ?? fallback,
+  };
+}
+
+const photos = await Promise.all(
+  Object.entries(photoMods)
+    .sort(byPath)
+    .sort(([a], [b]) => {
+      const rank = (path: string) => {
+        const index = featuredPhotos.indexOf(filename(path));
+        return index === -1 ? featuredPhotos.length : index;
+      };
+      return rank(a) - rank(b);
+    })
+    .map(async ([path, mod]) => ({
+      ...(await toPhoto(path, mod, "Photograph at Gold Coast Dharma Realm")),
+      category: details.get(filename(path))?.category ?? "Other photographs",
+    })),
+);
+
+const albumEntries = new Map<string, [string, Mod][]>();
+for (const entry of Object.entries(albumMods).sort(byPath)) {
+  const slug = entry[0].split("/").slice(-2, -1)[0];
+  const entries = albumEntries.get(slug) ?? [];
+  entries.push(entry);
+  albumEntries.set(slug, entries);
+}
+const albums: Album[] = await Promise.all(
+  [...albumEntries].map(async ([slug, entries]) => {
+    const title = slug
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    return {
+      slug,
+      title,
+      photos: await Promise.all(
+        entries.map(([path, mod]) =>
+          toPhoto(path, mod, `Photograph from ${title}`),
+        ),
+      ),
+    };
+  }),
+);
+
+const heroEntry = Object.entries(photoMods).find(
+  ([path]) => filename(path) === "751 Dharma Realm Temple-42 edited.webp",
+);
+const heroIndex = heroEntry
+  ? photos.findIndex((photo) => photo.src === heroEntry[1].default.src)
+  : -1;
+const heroImage = heroEntry?.[1].default;
+const hero = heroImage
+  ? await getImage({
+      src: heroImage,
+      width: Math.min(heroImage.width, 1440),
+      format: "webp",
+    })
+  : undefined;
+---
+
+<BaseLayout
+  title="Gallery - GCDR"
+  description="Explore photographs of the temples, gardens and ceremonies at Gold Coast Dharma Realm, and browse the Venerable Master Hua archive."
+>
+  <GalleryContent
+    client:load
+    photos={photos}
+    albums={albums}
+    hero={hero?.src}
+    heroIndex={heroIndex}
+  />
+</BaseLayout>

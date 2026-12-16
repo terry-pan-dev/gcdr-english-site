@@ -28,6 +28,10 @@ const rowGrid: React.CSSProperties = {
   alignItems: "baseline",
 };
 
+// The same link wording is used for every event that has an info page (`href` in
+// events.ts). Registration details belong on the event page itself.
+const LINK_LABEL = "More information →";
+
 export function EventsSchedule() {
   const [showPast, setShowPast] = useState(false);
 
@@ -65,7 +69,7 @@ export function EventsSchedule() {
         />
 
         <h2 className="type-section-title" style={{ marginBottom: "1rem" }}>
-          Events, Ceremonies &amp; Retreats
+          Events &amp; Retreats
         </h2>
 
         <p
@@ -74,7 +78,7 @@ export function EventsSchedule() {
             color: "var(--medium-foreground)",
             fontSize: "0.98rem",
             lineHeight: 1.7,
-            marginBottom: "2.5rem",
+            marginBottom: "1rem",
           }}
         >
           Most ceremonies and retreats are in{" "}
@@ -108,6 +112,43 @@ export function EventsSchedule() {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p
+          className="type-body"
+          style={{
+            color: "var(--foreground)",
+            fontSize: "0.98rem",
+            lineHeight: 1.7,
+            marginBottom: "1rem",
+          }}
+        >
+          If you're joining an event or retreat, please see the{" "}
+          <a href="/day-attendee-guide" className="type-link">
+            Day Attendee Guide
+          </a>{" "}
+          if you're coming for the day, or the{" "}
+          <a href="/overnight-guest-guide" className="type-link">
+            Overnight Guest Guide
+          </a>{" "}
+          if you're staying overnight, for helpful information before your
+          visit.
+        </p>
+
+        <p
+          className="type-body"
+          style={{
+            color: "var(--foreground)",
+            fontSize: "0.98rem",
+            lineHeight: 1.7,
+            marginBottom: "2.5rem",
+          }}
+        >
+          Select an event below for more information and how to register. If an
+          event doesn't have its own page yet, please contact the monastery to
+          register. More detailed retreat information is coming soon.
+        </p>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {pastCount > 0 && (
           <button
             type="button"
@@ -134,6 +175,16 @@ export function EventsSchedule() {
             </svg>
           </button>
         )}
+
+        <div
+          className="sm:hidden"
+          style={{
+            width: 28,
+            height: 2,
+            backgroundColor: "var(--accent)",
+            marginBottom: "1.5rem",
+          }}
+        />
 
         <div id="events-schedule-list">
           {years.length === 0 && (
@@ -185,6 +236,11 @@ export function EventsSchedule() {
                   {block.events.map((entry) => (
                     <div
                       key={entry.id}
+                      // Rows with a details page become one large click target:
+                      // the title link stretches over the whole row (see the
+                      // after: classes on the title link below). `group` lets the
+                      // title react when the row is hovered.
+                      className={entry.href ? "group relative" : undefined}
                       style={{
                         paddingTop: "0.75rem",
                         paddingBottom: "0.75rem",
@@ -211,7 +267,20 @@ export function EventsSchedule() {
                               lineHeight: 1.4,
                             }}
                           >
-                            {entry.title}
+                            {entry.href ? (
+                              <a
+                                href={entry.href}
+                                className="transition-colors duration-200 after:absolute after:inset-0 after:content-[''] group-hover:text-[var(--color-accent-on-light)]"
+                                style={{
+                                  color: "inherit",
+                                  textDecoration: "none",
+                                }}
+                              >
+                                {entry.title}
+                              </a>
+                            ) : (
+                              entry.title
+                            )}
                           </p>
 
                           {entry.note && !entry.sessions && (
@@ -242,7 +311,7 @@ export function EventsSchedule() {
                                   href={entry.zoomLink}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="type-link"
+                                  className="type-link relative z-10"
                                   style={{
                                     ...labelStyle,
                                     color: "var(--color-accent-on-light)",
@@ -252,17 +321,22 @@ export function EventsSchedule() {
                                 </a>
                               )}
 
+                              {/* Visual cue only. The title link above is the real
+                                  link, so this is hidden from assistive tech to
+                                  avoid two links to the same page. */}
                               {entry.href && (
-                                <a
-                                  href={entry.href}
+                                <span
+                                  aria-hidden="true"
                                   className="type-link"
                                   style={{
                                     ...labelStyle,
+                                    fontSize: "0.88rem",
+                                    fontWeight: 600,
                                     color: "var(--color-accent-on-light)",
                                   }}
                                 >
-                                  View retreat details →
-                                </a>
+                                  {LINK_LABEL}
+                                </span>
                               )}
                             </div>
                           )}
@@ -287,7 +361,7 @@ export function EventsSchedule() {
                             href={entry.zoomLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="type-link"
+                            className="type-link relative z-10 justify-self-start"
                             style={{
                               ...labelStyle,
                               color: "var(--color-accent-on-light)",

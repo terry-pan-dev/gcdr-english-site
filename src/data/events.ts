@@ -18,6 +18,10 @@
 // To change a date, edit `start` / `end` on the event below. If an event does not exist
 // here yet, add it here first, then reference it by id. Times (`time`, `sessions`),
 // links and notes for an event also live here and should be read from here too.
+//
+// To link an event to its own info page, set `href`. The schedule then shows the same
+// "More information" link for every event that has one. Registration details belong
+// on the event page itself, not here.
 
 export type Session = {
   time: string;
@@ -32,7 +36,7 @@ export type ScheduleEvent = {
   title: string;
   note?: string;
   zoomLink?: string;
-  href?: string;
+  href?: string; // the event's own info page, e.g. "/events/2026/amitabha"
   sessions?: Session[];
 };
 
@@ -161,6 +165,108 @@ export const events: ScheduleEvent[] = [
   {
     id: "shurangama-12-hour-2027",
     start: "2027-01-01",
+    time: "8:00 AM – 8:00 PM",
+    href: "/events/2027/new-year-shurangama",
+    title:
+      "Making Wishes and Ringing the Bell: 12-Hour Shurangama Mantra Recitation",
+  },
+  {
+    id: "medicine-buddha-blessing-2027",
+    start: "2027-02-05",
+    time: "6:00 – 6:45 PM",
+    title: "Medicine Buddha Blessing Ceremony & Candle Lighting",
+  },
+  {
+    id: "lunar-new-year-eve-2027",
+    start: "2027-02-05",
+    time: "7:00 – 8:30 PM",
+    title: "Lunar New Year Eve Performance",
+  },
+  {
+    id: "medicine-buddha-repentance-2027",
+    start: "2027-02-06",
+    time: ["8:00 – 10:15 AM", "1:30 – 3:00 PM"],
+    title: "Medicine Buddha Repentance",
+  },
+  {
+    id: "lotus-sutra-retreat-2027",
+    start: "2027-03-20",
+    end: "2027-03-26",
+    time: "7:00 AM – 7:00 PM",
+    title: "Lotus Sutra Recitation Retreat",
+  },
+  {
+    id: "shurangama-retreat-2027",
+    start: "2027-04-10",
+    end: "2027-04-16",
+    time: "8:00 AM – 8:00 PM",
+    title: "Shurangama Mantra Recitation Retreat",
+  },
+  {
+    id: "three-refuges-five-precepts-2027",
+    start: "2027-04-17",
+    time: "2:00 – 4:00 PM",
+    title: "Transmission of the Three Refuges & Five Precepts",
+  },
+  {
+    id: "guan-yin-hall-ground-breaking-2027",
+    start: "2027-04-18",
+    time: "8:00 – 10:00 AM",
+    title: "Ground Breaking Ceremony of Guan Yin Hall",
+  },
+  {
+    id: "emperor-liang-2027",
+    start: "2027-04-19",
+    end: "2027-04-26",
+    time: ["8:00 – 10:15 AM", "1:30 – 3:45 PM"],
+    title: "Emperor Liang Jeweled Repentance",
+  },
+  {
+    id: "buddha-birthday-2027",
+    start: "2027-05-08",
+    time: "8:00 – 10:00 AM",
+    title: "Shakyamuni Buddha's Birthday Celebration / Bathing Buddha Festival",
+  },
+  {
+    id: "avatamsaka-retreat-2027",
+    start: "2027-06-12",
+    end: "2027-06-30",
+    title: "19-Day Avatamsaka Sutra Recitation Retreat",
+  },
+  {
+    id: "chan-retreat-2027",
+    start: "2027-07-31",
+    end: "2027-08-06",
+    title: "7-Day Chan Meditation Retreat",
+  },
+  {
+    id: "ullambana-2027",
+    start: "2027-08-14",
+    time: "8:00 – 10:00 AM",
+    title: "Celebration of Ullambana",
+  },
+  {
+    id: "earth-store-2027",
+    start: "2027-08-14",
+    end: "2027-08-30",
+    title: "49-Book Earth Store Sutra Recitation Retreat",
+  },
+  {
+    id: "guan-yin-english-2027",
+    start: "2027-10-18",
+    end: "2027-10-24",
+    title: "Guan Yin Recitation Retreat (English)",
+  },
+  {
+    id: "amitabha-retreat-2027",
+    start: "2027-12-12",
+    end: "2027-12-18",
+    time: ["8:00 – 10:00 AM", "1:30 – 3:30 PM"],
+    title: "Amitabha Buddha Recitation Retreat",
+  },
+  {
+    id: "shurangama-12-hour-2028",
+    start: "2028-01-01",
     time: "8:00 AM – 8:00 PM",
     title:
       "Making Wishes and Ringing the Bell: 12-Hour Shurangama Mantra Recitation",

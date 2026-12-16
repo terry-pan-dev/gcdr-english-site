@@ -1,6 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
-import { mantraLines, type MantraScript } from "./ShurangamaMantraText";
+import {
+  mantraLines as shurangamaLines,
+  type MantraScript,
+} from "../data/MantraTextShurangama";
+
+import { mantraLines as greatCompassionLines } from "../data/MantraTextGreatCompassion";
 
 const body = "var(--font-body, Lora, Georgia, serif)";
 const accentOnCard = "var(--color-accent-on-card, var(--color-accent-gold))";
@@ -8,7 +13,7 @@ const mutedOnCard = "var(--color-muted-on-card, var(--muted-foreground))";
 const practiceBackground =
   "color-mix(in srgb, var(--card) 50%, var(--background))";
 
-const AUDIO_TRACKS = [
+const SHURANGAMA_TRACKS = [
   {
     id: "cttb",
     label: "CTTB Recording",
@@ -16,8 +21,8 @@ const AUDIO_TRACKS = [
   },
   {
     id: "hua",
-    label: "Master Hua Recording",
-    src: "/assets/audio/shurangama_mantra_Master_Hua.mp3",
+    label: "Alternate Recording",
+    src: "/assets/audio/shurangama_mantra_alternate.mp3",
   },
 ] as const;
 
@@ -26,6 +31,30 @@ const MIN_SPEED = 0.45;
 
 const SECTION_BREAKS = [0, 187, 232, 363, 434]; // 0-indexed positions of section starts
 const SECTION_NUMERALS = ["I", "II", "III", "IV", "V"] as const;
+
+const MANTRAS = {
+  shurangama: {
+    title: "Shurangama Mantra",
+    lines: shurangamaLines,
+    sectionBreaks: SECTION_BREAKS,
+    tracks: SHURANGAMA_TRACKS,
+  },
+  greatCompassion: {
+    title: "Great Compassion Mantra",
+    lines: greatCompassionLines,
+    sectionBreaks: [],
+    tracks: [
+      {
+        id: "cttb",
+        label: "CTTB Recording",
+        src: "/assets/audio/great_compassion_mantra_CTTB.mp3",
+      },
+    ],
+  },
+} as const;
+
+type MantraId = keyof typeof MANTRAS;
+type MantraTrack = (typeof MANTRAS)[MantraId]["tracks"][number];
 
 function getSavedSpeed() {
   if (typeof window !== "undefined") {
@@ -66,8 +95,8 @@ function PauseIcon() {
 function SettingsIcon() {
   return (
     <svg
-      width="19"
-      height="19"
+      width="21"
+      height="21"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -87,8 +116,8 @@ function SettingsIcon() {
 function ExpandIcon() {
   return (
     <svg
-      width="15"
-      height="15"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -157,55 +186,122 @@ function SkipIcon({ direction }: { direction: "back" | "forward" }) {
   );
 }
 
-function PracticeHeading({ compact = false }: { compact?: boolean }) {
+function PracticeHeading({
+  mantraId,
+  onMantraChange,
+  onClose,
+}: {
+  mantraId: MantraId;
+  onMantraChange: (id: MantraId) => void;
+  onClose?: () => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
+  const selectorRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !selectorRef.current?.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [menuOpen]);
+
   return (
     <div
       style={{
-        display: "flex",
+        position: "relative",
+        zIndex: 1,
+        display: "grid",
+        gridTemplateColumns: "44px minmax(0, 1fr) 44px",
         alignItems: "center",
-        justifyContent: "center",
-        gap: "0.65rem",
-        minHeight: compact ? 38 : 42,
-        padding: "0.35rem 1rem",
+        flexShrink: 0,
+        padding: "0 0.35rem",
         backgroundColor: "var(--color-dark-bg-95)",
         backdropFilter: "blur(12px)",
-        borderBottom: "2px solid var(--color-accent-gold)",
+        color: "#fff",
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: "1.5rem",
-          height: 1,
-          backgroundColor:
-            "var(--color-accent-on-dark, var(--color-accent-gold))",
-          opacity: 0.75,
+      <div
+        className="mantra-practice-fullscreen-select"
+        ref={selectorRef}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setMenuOpen(false);
         }}
-      />
-      <h2
-        style={{
-          margin: 0,
-          color: "var(--color-accent-on-dark, var(--color-accent-gold))",
-          fontFamily: "var(--font-title, Georgia, serif)",
-          fontSize: compact ? "0.95rem" : "1rem",
-          fontWeight: 500,
-          letterSpacing: "0.055em",
-          lineHeight: 1.2,
-          whiteSpace: "nowrap",
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !menuOpen) return;
+          event.stopPropagation();
+          setMenuOpen(false);
+          triggerRef.current?.focus();
         }}
       >
-        Shurangama Mantra
-      </h2>
-      <span
-        aria-hidden="true"
-        style={{
-          width: "1.5rem",
-          height: 1,
-          backgroundColor:
-            "var(--color-accent-on-dark, var(--color-accent-gold))",
-          opacity: 0.75,
-        }}
-      />
+        <button
+          type="button"
+          ref={triggerRef}
+          className="mantra-practice-menu-trigger"
+          aria-label={`Choose a mantra, currently ${MANTRAS[mantraId].title}`}
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {MANTRAS[mantraId].title}
+          <span className="mantra-practice-chevron" aria-hidden="true" />
+        </button>
+        <div
+          id={menuId}
+          className="mantra-practice-menu"
+          role="group"
+          aria-label="Available mantras"
+          hidden={!menuOpen}
+        >
+          {(Object.keys(MANTRAS) as MantraId[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === mantraId}
+              onClick={(event) => {
+                if (event.detail === 0) triggerRef.current?.focus();
+                onMantraChange(id);
+                setMenuOpen(false);
+              }}
+            >
+              {MANTRAS[id].title}
+            </button>
+          ))}
+        </div>
+      </div>
+      {onClose && (
+        <button
+          onClick={onClose}
+          aria-label="Exit full screen"
+          title="Exit full screen"
+          style={{
+            width: 44,
+            height: 44,
+            background: "none",
+            border: "none",
+            borderRadius: "50%",
+            cursor: "pointer",
+            color: "inherit",
+            display: "grid",
+            placeItems: "center",
+            padding: 0,
+          }}
+        >
+          <CloseIcon />
+        </button>
+      )}
     </div>
   );
 }
@@ -215,14 +311,30 @@ function PracticeHeading({ compact = false }: { compact?: boolean }) {
 /* ---------------------------------------------------------------- */
 
 function useAudioPlayer() {
-  const [trackIndex, setTrackIndex] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("mantra-recording");
-      const savedIndex = AUDIO_TRACKS.findIndex((track) => track.id === saved);
-      if (savedIndex >= 0) return savedIndex;
-    }
-    return 0;
-  });
+  const [mantraId, setMantraId] = useState<MantraId>("shurangama");
+  const [shurangamaTrackId, setShurangamaTrackId] = useState("cttb");
+  const tracks: readonly MantraTrack[] = MANTRAS[mantraId].tracks;
+  const trackIndex = Math.max(
+    0,
+    tracks.findIndex((track) => track.id === shurangamaTrackId),
+  );
+  const track = tracks[trackIndex];
+  const resumeAfterRecordingChange = useRef(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("mantra-recording");
+    if (saved === "hua") setShurangamaTrackId(saved);
+  }, []);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("mantra");
+    const saved = localStorage.getItem("mantra-selected");
+    const initial = [param, saved].find(
+      (value): value is MantraId => !!value && value in MANTRAS,
+    );
+    if (initial) setMantraId(initial);
+  }, []);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -233,31 +345,81 @@ function useAudioPlayer() {
   });
   const audioRef = useRef<HTMLAudioElement>(null);
 
+  // All controls use original recording seconds, including during a source swap.
+  const activeSource = useRef({ track: "", scale: 1 });
+  const pendingPosition = useRef<number | null>(null);
+  const scale = speed < 0.625 ? 0.5 : speed < 0.875 ? 0.75 : 1;
+  const rate = speed / scale;
+
   useEffect(() => {
     localStorage.setItem("mantra-speed", String(speed));
-    if (audioRef.current) audioRef.current.playbackRate = speed;
-  }, [speed]);
-
-  useEffect(() => {
-    localStorage.setItem("mantra-recording", AUDIO_TRACKS[trackIndex].id);
-  }, [trackIndex]);
-
-  useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    const wasPlaying = isPlaying;
-    audio.load();
-    audio.playbackRate = speed;
-    if (wasPlaying) audio.play().catch(() => setIsPlaying(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackIndex]);
+
+    const previous = activeSource.current;
+    const sameTrack = previous.track === track.src;
+    const swap = !sameTrack || previous.scale !== scale;
+    const resume = sameTrack
+      ? !audio.paused
+      : resumeAfterRecordingChange.current;
+    if (swap) {
+      pendingPosition.current = sameTrack
+        ? (pendingPosition.current ?? audio.currentTime * previous.scale)
+        : 0;
+      activeSource.current = { track: track.src, scale };
+      resumeAfterRecordingChange.current = false;
+      audio.src =
+        scale === 1
+          ? track.src
+          : track.src.replace(".mp3", `-smooth-${scale * 100}.mp3`);
+    }
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
+    if (swap && resume) void audio.play().catch(() => {});
+  }, [track.src, speed, scale, rate]);
+
+  const resetForSourceChange = () => {
+    audioRef.current?.pause();
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  };
+
+  const changeMantra = (id: MantraId) => {
+    if (id === mantraId) return;
+    resumeAfterRecordingChange.current = false;
+    resetForSourceChange();
+    setMantraId(id);
+    localStorage.setItem("mantra-selected", id);
+  };
+
+  const setTrackIndex = (index: number) => {
+    if (mantraId !== "shurangama" || index === trackIndex) return;
+    const nextTrack = tracks[index];
+    if (!nextTrack) return;
+    resumeAfterRecordingChange.current =
+      !!audioRef.current && !audioRef.current.paused;
+    resetForSourceChange();
+    setShurangamaTrackId(nextTrack.id);
+    localStorage.setItem("mantra-recording", nextTrack.id);
+  };
 
   const handleTimeUpdate = () => {
-    if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
+    const audio = audioRef.current;
+    if (audio && pendingPosition.current === null) {
+      setCurrentTime(audio.currentTime * scale);
+    }
   };
 
   const handleLoadedMetadata = () => {
-    if (audioRef.current) setDuration(audioRef.current.duration);
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    audio.playbackRate = rate;
+    setDuration(audio.duration * scale);
+    const position = pendingPosition.current;
+    pendingPosition.current = null;
+    if (position)
+      audio.currentTime = Math.min(audio.duration, position / scale);
   };
 
   const handleEnded = () => {
@@ -269,35 +431,27 @@ function useAudioPlayer() {
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
+    if (audio.paused) {
+      void audio.play().catch(() => {});
     } else {
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+      audio.pause();
     }
+  };
+
+  const seek = (position: number) => {
+    if (pendingPosition.current !== null) pendingPosition.current = position;
+    else if (audioRef.current) audioRef.current.currentTime = position / scale;
+    setCurrentTime(position);
   };
 
   const skip = (seconds: number) => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = Math.max(
-        0,
-        Math.min(duration, currentTime + seconds),
-      );
-    }
+    seek(Math.max(0, Math.min(duration, currentTime + seconds)));
   };
 
-  const resetToBeginning = () => {
-    if (audioRef.current) audioRef.current.currentTime = 0;
-    setCurrentTime(0);
-  };
+  const resetToBeginning = () => seek(0);
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const t = parseFloat(e.target.value);
-    if (audioRef.current) audioRef.current.currentTime = t;
-    setCurrentTime(t);
+    seek(parseFloat(e.target.value));
   };
 
   const handleSpeedPreset = (s: number) => {
@@ -312,8 +466,12 @@ function useAudioPlayer() {
   };
 
   return {
+    mantraId,
+    changeMantra,
+    tracks,
     trackIndex,
     setTrackIndex,
+    setIsPlaying,
     isPlaying,
     currentTime,
     duration,
@@ -385,19 +543,19 @@ function ControlIconButton({
 function PlaybackControls({
   player,
   onOpenSettings,
-  rightSlot,
+  onEnterPractice,
 }: {
   player: Player;
   onOpenSettings: () => void;
-  rightSlot?: React.ReactNode;
+  onEnterPractice?: () => void;
 }) {
   return (
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "44px 1fr 44px",
+        gridTemplateColumns: "44px minmax(0, 1fr) 44px",
         alignItems: "center",
-        columnGap: "0.45rem",
+        columnGap: "0.25rem",
       }}
     >
       <ControlIconButton
@@ -413,7 +571,7 @@ function PlaybackControls({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: "0.85rem",
+          gap: "clamp(0.35rem, calc(10vw - 27px), 1.5rem)",
         }}
       >
         <ControlIconButton
@@ -431,7 +589,8 @@ function PlaybackControls({
             width: 52,
             height: 52,
             borderRadius: "50%",
-            backgroundColor: "var(--color-accent-gold)",
+            backgroundColor:
+              "var(--color-icon-accent, var(--color-accent-gold))",
             border: "none",
             cursor: "pointer",
             display: "flex",
@@ -452,8 +611,17 @@ function PlaybackControls({
           <SkipIcon direction="forward" />
         </ControlIconButton>
       </div>
-
-      {rightSlot ?? <div aria-hidden="true" />}
+      {onEnterPractice && (
+        <div className="mantra-practice-expand-mobile">
+          <ControlIconButton
+            label="Full screen"
+            onClick={onEnterPractice}
+            muted
+          >
+            <ExpandIcon />
+          </ControlIconButton>
+        </div>
+      )}
     </div>
   );
 }
@@ -468,106 +636,26 @@ function AudioBar({
   onOpenSettings,
   onEnterPractice,
   minimal = false,
-  controlsFirst = false,
-  rightSlot,
 }: {
   player: Player;
   onOpenSettings: () => void;
   onEnterPractice?: () => void;
   minimal?: boolean;
-  controlsFirst?: boolean;
-  rightSlot?: React.ReactNode;
 }) {
-  const controls = (
-    <PlaybackControls
-      player={player}
-      onOpenSettings={onOpenSettings}
-      rightSlot={rightSlot}
-    />
-  );
-
   return (
     <div
-      style={{
-        backgroundColor: minimal ? "transparent" : "var(--card)",
-        border: minimal ? "none" : "1px solid var(--border)",
-        borderRadius: minimal ? 0 : "4px",
-        padding: minimal ? "0 0 0.5rem" : "1rem 1.1rem",
-        marginBottom: minimal ? 0 : "1.5rem",
-      }}
+      className="mantra-practice-column"
+      style={{ paddingBlock: minimal ? "0 0.75rem" : "1rem" }}
     >
-      {controlsFirst && (
-        <div style={{ marginBottom: "0.95rem" }}>{controls}</div>
-      )}
+      <div style={{ marginBottom: "0.65rem" }}>
+        <PlaybackControls
+          player={player}
+          onOpenSettings={onOpenSettings}
+          onEnterPractice={onEnterPractice}
+        />
+      </div>
 
-      {!minimal && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            fontFamily: body,
-            fontSize: "0.76rem",
-            color: mutedOnCard,
-            marginBottom: "0.6rem",
-          }}
-        >
-          <span>{AUDIO_TRACKS[player.trackIndex].label}</span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.75rem",
-              flexShrink: 0,
-            }}
-          >
-            <button
-              onClick={onOpenSettings}
-              aria-label={`Playback speed ${player.speed.toFixed(2)}x. Open settings.`}
-              title="Playback speed"
-              style={{
-                border: "none",
-                background: "none",
-                color: mutedOnCard,
-                cursor: "pointer",
-                fontFamily: body,
-                fontSize: "0.76rem",
-                padding: 0,
-              }}
-            >
-              {player.speed.toFixed(2)}x
-            </button>
-            {onEnterPractice && (
-              <button
-                onClick={onEnterPractice}
-                aria-label="Open practice mode"
-                title="Open practice mode"
-                style={{
-                  minHeight: 30,
-                  border: "1px solid var(--border)",
-                  borderRadius: "3px",
-                  backgroundColor: "transparent",
-                  color: accentOnCard,
-                  cursor: "pointer",
-                  fontFamily: body,
-                  fontSize: "0.76rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.35rem",
-                  padding: "0 0.55rem",
-                }}
-              >
-                <ExpandIcon />
-                Practice
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div style={{ marginBottom: "0.75rem" }}>
+      <div>
         <input
           type="range"
           min={0}
@@ -575,7 +663,10 @@ function AudioBar({
           step={0.1}
           value={player.currentTime}
           onChange={player.handleSeek}
+          aria-label="Playback position"
           style={{
+            display: "block",
+            margin: 0,
             width: "100%",
             accentColor: "var(--color-accent-gold)",
             cursor: "pointer",
@@ -593,33 +684,29 @@ function AudioBar({
           }}
         >
           <span>{formatTime(player.currentTime)}</span>
-          {minimal ? (
-            <button
-              onClick={onOpenSettings}
-              aria-label={`Playback speed ${player.speed.toFixed(2)}x. Open settings.`}
-              title="Playback speed"
-              style={{
-                border: "none",
-                background: "none",
-                color: accentOnCard,
-                cursor: "pointer",
-                fontFamily: body,
-                fontSize: "0.78rem",
-                padding: "0.15rem 0.4rem",
-              }}
-            >
-              {player.speed.toFixed(2)}x
-            </button>
-          ) : (
-            <span aria-hidden="true" />
-          )}
+          <button
+            onClick={onOpenSettings}
+            aria-label={`Playback speed ${player.speed.toFixed(2)}x. Open settings.`}
+            title="Playback speed"
+            style={{
+              border: "1px solid currentColor",
+              borderRadius: "999px",
+              minHeight: 26,
+              background: "none",
+              color: accentOnCard,
+              cursor: "pointer",
+              fontFamily: body,
+              fontSize: "0.78rem",
+              padding: "0.1rem 0.55rem",
+            }}
+          >
+            {player.speed.toFixed(2)}×
+          </button>
           <span style={{ textAlign: "right" }}>
             {formatTime(player.duration)}
           </span>
         </div>
       </div>
-
-      {!controlsFirst && controls}
     </div>
   );
 }
@@ -887,7 +974,7 @@ function SettingsSheet({
               flexWrap: "wrap" as const,
             }}
           >
-            {AUDIO_TRACKS.map((track, i) => (
+            {player.tracks.map((track, i) => (
               <button
                 key={track.id}
                 onClick={() => player.setTrackIndex(i)}
@@ -983,17 +1070,19 @@ function SettingsSheet({
 /* ---------------------------------------------------------------- */
 
 function MantraDisplay({
+  mantraId,
   script,
   fill,
-  minimal = false,
   onBeginAnotherRecitation,
 }: {
+  mantraId: MantraId;
   script: MantraScript;
   fill?: boolean;
-  minimal?: boolean;
   onBeginAnotherRecitation?: () => void;
 }) {
-  const lines = mantraLines[script];
+  const mantra = MANTRAS[mantraId];
+  const lines = mantra.lines[script];
+  const sectionBreaks: readonly number[] = mantra.sectionBreaks;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToTopQuickly = () => {
@@ -1032,124 +1121,123 @@ function MantraDisplay({
     <div
       ref={scrollRef}
       style={{
-        backgroundColor: minimal ? "transparent" : "var(--card)",
-        border: minimal ? "none" : "1px solid var(--border)",
-        borderRadius: minimal ? 0 : "4px",
         overflowY: "auto",
         overscrollBehavior: "contain",
         WebkitOverflowScrolling: "touch",
         touchAction: "pan-y",
-        padding: minimal ? "1rem 0 1.25rem" : "1.25rem 1rem",
+        padding: "1.25rem min(4vw, 1.25rem)",
         ...(fill
           ? { flex: 1, minHeight: 0, height: "100%" }
           : { maxHeight: "60vh" }),
       }}
     >
-      {lines.map((line, i) => {
-        const sectionIndex = SECTION_BREAKS.indexOf(i);
-        return (
-          <div key={i}>
-            {sectionIndex >= 0 && (
+      <div className="mantra-practice-column">
+        {lines.map((line, i) => {
+          const sectionIndex = sectionBreaks.indexOf(i);
+          return (
+            <div key={i}>
+              {sectionIndex >= 0 && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "0.75rem",
+                    margin: i === 0 ? "0 0 1.25rem" : "1.25rem 0",
+                  }}
+                  aria-label={`Section ${SECTION_NUMERALS[sectionIndex]}`}
+                >
+                  <span
+                    style={{
+                      width: "5rem",
+                      height: 1,
+                      backgroundColor: "var(--border)",
+                      opacity: 0.8,
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: body,
+                      fontSize: "0.72rem",
+                      lineHeight: 1,
+                      color: mutedOnCard,
+                      letterSpacing: "0.08em",
+                      userSelect: "none" as const,
+                    }}
+                  >
+                    {SECTION_NUMERALS[sectionIndex]}
+                  </span>
+                  <span
+                    style={{
+                      width: "5rem",
+                      height: 1,
+                      backgroundColor: "var(--border)",
+                      opacity: 0.8,
+                    }}
+                  />
+                </div>
+              )}
               <div
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.75rem",
-                  margin: i === 0 ? "0 0 1.25rem" : "1.25rem 0",
+                  gap: "1.25rem",
+                  alignItems: "baseline",
+                  padding: "0.34rem 0",
                 }}
-                aria-label={`Section ${SECTION_NUMERALS[sectionIndex]}`}
               >
-                <span
-                  style={{
-                    width: "5rem",
-                    height: 1,
-                    backgroundColor: "var(--border)",
-                    opacity: 0.8,
-                  }}
-                />
                 <span
                   style={{
                     fontFamily: body,
                     fontSize: "0.72rem",
-                    lineHeight: 1,
                     color: mutedOnCard,
-                    letterSpacing: "0.08em",
+                    minWidth: "2rem",
+                    textAlign: "right" as const,
+                    flexShrink: 0,
                     userSelect: "none" as const,
                   }}
                 >
-                  {SECTION_NUMERALS[sectionIndex]}
+                  {i + 1}
                 </span>
                 <span
                   style={{
-                    width: "5rem",
-                    height: 1,
-                    backgroundColor: "var(--border)",
-                    opacity: 0.8,
+                    fontFamily: body,
+                    fontSize: "1.05rem",
+                    lineHeight: 1.75,
+                    color: "var(--foreground)",
+                    letterSpacing: "0.01em",
                   }}
-                />
+                >
+                  {line}
+                </span>
               </div>
-            )}
-            <div
-              style={{
-                display: "flex",
-                gap: "1.25rem",
-                alignItems: "baseline",
-                padding: minimal ? "0.34rem 0" : "0.3rem 0",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: body,
-                  fontSize: "0.72rem",
-                  color: mutedOnCard,
-                  minWidth: "2rem",
-                  textAlign: "right" as const,
-                  flexShrink: 0,
-                  userSelect: "none" as const,
-                }}
-              >
-                {i + 1}
-              </span>
-              <span
-                style={{
-                  fontFamily: body,
-                  fontSize: "1.05rem",
-                  lineHeight: 1.75,
-                  color: "var(--foreground)",
-                  letterSpacing: "0.01em",
-                }}
-              >
-                {line}
-              </span>
             </div>
-          </div>
-        );
-      })}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          borderTop: "1px solid var(--border)",
-          marginTop: "1.25rem",
-          paddingTop: "1.25rem",
-        }}
-      >
-        <button
-          onClick={handleBeginAnotherRecitation}
+          );
+        })}
+        <div
           style={{
-            fontFamily: body,
-            fontSize: "0.85rem",
-            color: accentOnCard,
-            backgroundColor: "transparent",
-            border: "1px solid var(--border)",
-            borderRadius: "3px",
-            cursor: "pointer",
-            padding: "0.5rem 0.85rem",
+            display: "flex",
+            justifyContent: "center",
+            borderTop: "1px solid var(--border)",
+            marginTop: "1.25rem",
+            paddingTop: "1.25rem",
           }}
         >
-          Begin another recitation
-        </button>
+          <button
+            onClick={handleBeginAnotherRecitation}
+            style={{
+              fontFamily: body,
+              fontSize: "0.85rem",
+              color: accentOnCard,
+              backgroundColor: "transparent",
+              border: "1px solid var(--border)",
+              borderRadius: "3px",
+              cursor: "pointer",
+              padding: "0.5rem 0.85rem",
+            }}
+          >
+            Begin another recitation
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1159,7 +1247,7 @@ function MantraDisplay({
 /* Root component                                                    */
 /* ---------------------------------------------------------------- */
 
-export function ShurangamaMantraPractice() {
+export function MantraPractice() {
   const { audioRef, ...player } = useAudioPlayer();
   const [script, setScript] = useState<MantraScript>(() => {
     if (typeof window !== "undefined") {
@@ -1212,32 +1300,243 @@ export function ShurangamaMantraPractice() {
 
   return (
     <>
+      <style>{`
+        .mantra-practice-inline {
+          width: min(48rem, calc(100% - 2rem));
+          margin: clamp(1.5rem, 4vw, 3rem) auto;
+        }
+        .mantra-practice-reader {
+          background: ${practiceBackground};
+          border: 1px solid var(--border);
+          border-radius: 4px;
+          overflow: hidden;
+        }
+        .mantra-practice-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-inline: 1rem;
+          border-bottom: 1px solid var(--border);
+          font-family: var(--font-body, Lora, Georgia, serif);
+        }
+        .mantra-practice-choices {
+          display: flex;
+          align-self: stretch;
+        }
+        .mantra-practice-choices button {
+          background: transparent;
+          border: 0;
+          border-bottom: 2px solid transparent;
+          min-height: 3rem;
+          color: ${mutedOnCard};
+          cursor: pointer;
+          font: inherit;
+          font-size: 0.85rem;
+          padding: 0.65rem 0.9rem;
+        }
+        .mantra-practice-choices button[aria-pressed="true"] {
+          color: var(--color-dark-bg-95, #2a3d30);
+          border-bottom-color: var(--color-accent-gold, #a08848);
+        }
+        .mantra-practice-choices button:hover {
+          background: color-mix(in srgb, var(--foreground) 5%, transparent);
+        }
+        .mantra-practice-choices button:focus-visible {
+          outline-offset: -3px;
+        }
+        .mantra-practice-expand-desktop {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          min-height: 2.25rem;
+          padding-inline: 0.6rem;
+          color: ${accentOnCard};
+          background: transparent;
+          border: 1px solid var(--border);
+          border-radius: 3px;
+          cursor: pointer;
+          font: inherit;
+          font-size: 0.76rem;
+          white-space: nowrap;
+        }
+        .mantra-practice-expand-mobile {
+          display: none;
+        }
+        .mantra-practice-audio {
+          padding-inline: min(4vw, 1.25rem);
+          border-bottom: 1px solid var(--border);
+        }
+        .mantra-practice-column {
+          max-width: 36rem;
+          margin-inline: auto;
+        }
+        .mantra-practice-fullscreen-select {
+          position: relative;
+          grid-column: 2;
+          justify-self: center;
+          max-width: 100%;
+          z-index: 1;
+        }
+        .mantra-practice-menu-trigger {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.45rem;
+          min-height: 44px;
+          padding-inline: 0.35rem;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font: 500 0.95rem/1.2 var(--font-title, Georgia, serif);
+          cursor: pointer;
+        }
+        .mantra-practice-menu-trigger:hover,
+        .mantra-practice-menu-trigger:focus-visible {
+          color: #e1c79e;
+        }
+        .mantra-practice-menu-trigger:focus-visible {
+          outline: none;
+        }
+        .mantra-practice-menu {
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: min(16rem, calc(100vw - 2rem));
+          box-sizing: border-box;
+          padding: 0.25rem;
+          background: var(--color-dark-bg, #2a3d30);
+          border: 1px solid rgb(255 255 255 / 20%);
+          border-radius: 0 0 4px 4px;
+          box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+        }
+        .mantra-practice-menu button {
+          width: 100%;
+          min-height: 44px;
+          padding: 0.5rem 0.7rem;
+          border: 0;
+          border-radius: 2px;
+          background: transparent;
+          color: inherit;
+          cursor: pointer;
+          font: 0.85rem/1.3 var(--font-body, Lora, Georgia, serif);
+          text-align: left;
+        }
+        .mantra-practice-menu button[aria-pressed="true"] {
+          color: #e1c79e;
+          background: rgb(255 255 255 / 6%);
+        }
+        .mantra-practice-menu button:hover,
+        .mantra-practice-menu button:focus-visible {
+          background: rgb(255 255 255 / 10%);
+          outline-offset: -2px;
+        }
+        .mantra-practice-chevron {
+          width: 0.4rem;
+          height: 0.4rem;
+          flex: 0 0 auto;
+          border: solid currentColor;
+          border-width: 0 1px 1px 0;
+          transform: translateY(-2px) rotate(45deg);
+        }
+        @media (max-width: 39.99rem) {
+          .mantra-practice-toolbar {
+            padding-inline: 0;
+          }
+          .mantra-practice-choices {
+            width: 100%;
+          }
+          .mantra-practice-choices button {
+            flex: 1 1 0;
+            padding-inline: 0.45rem;
+            line-height: 1.3;
+          }
+          .mantra-practice-expand-desktop {
+            display: none;
+          }
+          .mantra-practice-expand-mobile {
+            display: block;
+          }
+        }
+        .mantra-practice-panel {
+          box-sizing: border-box;
+          width: 100%;
+          max-width: 48rem;
+          height: 100%;
+          margin: 0 auto;
+        }
+        @media (min-width: 64rem) {
+          .mantra-practice-panel {
+            height: calc(100% - 3rem);
+            margin-block: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+          }
+        }
+      `}</style>
       {/* single audio element — stays mounted regardless of view */}
       <audio
         ref={audioRef}
-        src={AUDIO_TRACKS[player.trackIndex].src}
+        onPlay={() => player.setIsPlaying(true)}
+        onPause={() => player.setIsPlaying(false)}
         onTimeUpdate={player.handleTimeUpdate}
         onLoadedMetadata={player.handleLoadedMetadata}
         onEnded={player.handleEnded}
       />
 
       {!isFullscreen && (
-        <>
-          <AudioBar
-            player={player}
-            onOpenSettings={() => setShowSettings(true)}
-            onEnterPractice={() => setIsFullscreen(true)}
-          />
-          <MantraDisplay
-            script={script}
-            onBeginAnotherRecitation={player.resetToBeginning}
-          />
+        <div className="mantra-practice-inline">
+          <h1 className="type-page-title heading-flush mb-6">
+            Mantra Practice
+          </h1>
+          <div className="mantra-practice-reader">
+            <div className="mantra-practice-toolbar">
+              <div
+                className="mantra-practice-choices"
+                role="group"
+                aria-label="Choose a mantra"
+              >
+                {(Object.keys(MANTRAS) as MantraId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={player.mantraId === id}
+                    onClick={() => player.changeMantra(id)}
+                  >
+                    {MANTRAS[id].title}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="mantra-practice-expand-desktop"
+                onClick={() => setIsFullscreen(true)}
+              >
+                <ExpandIcon />
+                Full screen
+              </button>
+            </div>
+            <div className="mantra-practice-audio">
+              <AudioBar
+                player={player}
+                onOpenSettings={() => setShowSettings(true)}
+                onEnterPractice={() => setIsFullscreen(true)}
+              />
+            </div>
+            <MantraDisplay
+              key={player.mantraId}
+              mantraId={player.mantraId}
+              script={script}
+              onBeginAnotherRecitation={player.resetToBeginning}
+            />
+          </div>
 
           <div
             style={{
               marginTop: "1rem",
               padding: "0.9rem 1.1rem",
-              backgroundColor: "var(--card)",
+              backgroundColor: practiceBackground,
               border: "1px solid var(--border)",
               borderRadius: "4px",
             }}
@@ -1276,7 +1575,7 @@ export function ShurangamaMantraPractice() {
               Buddhist Text Translation Society.
             </p>
           </div>
-        </>
+        </div>
       )}
 
       {isFullscreen && (
@@ -1294,50 +1593,28 @@ export function ShurangamaMantraPractice() {
           }}
         >
           <div
+            className="mantra-practice-panel"
             style={{
-              width: "100%",
-              maxWidth: "56rem",
-              height: "100%",
-              margin: "0 auto",
               backgroundColor: practiceBackground,
               display: "flex",
               flexDirection: "column",
             }}
           >
-            <PracticeHeading compact />
+            <PracticeHeading
+              mantraId={player.mantraId}
+              onMantraChange={player.changeMantra}
+              onClose={() => setIsFullscreen(false)}
+            />
             <div
               style={{
                 flexShrink: 0,
-                padding: "0.85rem 1.1rem 0",
+                padding: "0.75rem 1.1rem 0",
               }}
             >
               <AudioBar
                 player={player}
                 onOpenSettings={() => setShowSettings(true)}
                 minimal
-                controlsFirst
-                rightSlot={
-                  <button
-                    onClick={() => setIsFullscreen(false)}
-                    aria-label="Close practice mode"
-                    title="Close practice mode"
-                    style={{
-                      width: 42,
-                      height: 42,
-                      background: "none",
-                      border: "none",
-                      borderRadius: "50%",
-                      cursor: "pointer",
-                      color: mutedOnCard,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: 0,
-                    }}
-                  >
-                    <CloseIcon />
-                  </button>
-                }
               />
             </div>
 
@@ -1354,9 +1631,10 @@ export function ShurangamaMantraPractice() {
                 style={{ borderTop: "1px solid var(--border)", flexShrink: 0 }}
               />
               <MantraDisplay
+                key={player.mantraId}
+                mantraId={player.mantraId}
                 script={script}
                 fill
-                minimal
                 onBeginAnotherRecitation={player.resetToBeginning}
               />
             </div>

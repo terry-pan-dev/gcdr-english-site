@@ -40,19 +40,6 @@ const roleLabelStyle = {
   marginBottom: "1rem",
 } as const;
 
-const groupHeadingStyle = {
-  color: "var(--heading-foreground)",
-  fontSize: "clamp(1.55rem, 2.5vw, 1.8rem)",
-} as const;
-
-const groupDescriptionStyle = {
-  color: "var(--muted-foreground)",
-  fontSize: "0.9rem",
-  fontStyle: "italic",
-  marginTop: "0.45rem",
-  marginBottom: 0,
-} as const;
-
 /**
  * Renders a plain-text bio that may contain markdown-style links,
  * e.g. "[Dharma Realm Buddhist University](https://www.drbu.edu)".
@@ -298,7 +285,7 @@ export function DharmaMasters() {
       <section className="pt-nav pb-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1
-            className="type-page-title mb-6"
+            className="type-page-title heading-flush mb-6"
             style={{
               ...headingStyle,
             }}

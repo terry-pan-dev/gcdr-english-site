@@ -404,7 +404,7 @@
 }
 
 :root {
-  --heading-hang: 0.5em;
+  --heading-hang: calc(var(--type-section-title-size) / 2);
 }
 
 @media (max-width: 640px) {
@@ -413,6 +413,11 @@
   }
 }
 
+.heading-flush {
+  --heading-hang: 0px;
+}
+
+h1.type-page-title:not(.text-center, .text-center *),
 .type-section-title {
   margin-left: calc(-1 * var(--heading-hang));
 }

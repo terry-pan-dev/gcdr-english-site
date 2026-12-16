@@ -5,7 +5,10 @@ export function HomeIntro() {
   return (
     <section style={{ backgroundColor: "var(--background)" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-nav pb-8 text-center">
-        <h1 className="type-page-title" style={{ marginBottom: "0.75rem" }}>
+        <h1
+          className="type-page-title heading-flush"
+          style={{ marginBottom: "0.75rem" }}
+        >
           Gold Coast Dharma Realm
         </h1>
         <p

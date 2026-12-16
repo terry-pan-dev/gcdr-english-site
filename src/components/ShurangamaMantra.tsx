@@ -1,5 +1,3 @@
-import { ShurangamaMantraPractice } from "./ShurangamaMantraPractice";
-
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function SectionRule() {
@@ -132,16 +130,13 @@ export function ShurangamaMantra() {
             tradition, chanted daily by monastics and lay practitioners alike.
           </p>
 
-          {/* ── Practice UI ── */}
-          <ShurangamaMantraPractice />
-
-          {/* ── About the practice ── */}
+          {/* ── About the mantra ── */}
           <div style={{ marginTop: "4rem" }}>
             <SectionRule />
             <SectionHeading>The Mantra</SectionHeading>
             <BodyPara>
-              Master Hua described the Shurangama Mantra as the king of mantras
-              — the longest in the Buddhist canon, and, in his words, "the most
+              Master Hua described the Shurangama Mantra as the king of mantras,
+              the longest in the Buddhist canon and, in his words, "the most
               important." It has 554 lines, divided into five sections.
             </BodyPara>
             <BodyPara mb="0">
@@ -171,8 +166,8 @@ export function ShurangamaMantra() {
               "happening." Master Hua discouraged chasing after responses:
               "Don't pay any attention to whether there are responses or not,
               just keep reciting." The state this points toward is one where the
-              mantra and the mind are no longer separate — "the mantra is the
-              mind and the mind is the mantra" — reached by turning the hearing
+              mantra and the mind are no longer separate, "the mantra is the
+              mind and the mind is the mantra," reached by turning the hearing
               inward to listen to one's own nature, which connects the practice
               to the Sutra's broader teaching on the ear faculty.
             </BodyPara>
@@ -182,7 +177,7 @@ export function ShurangamaMantra() {
               protection even without samadhi:
             </BodyPara>
 
-            <BlockQuote footer="— The Shurangama Sutra">
+            <BlockQuote footer="The Shurangama Sutra">
               This mantra is always attended, day and night, by Bodhisattvas in
               the lineage of the Bodhisattva-King Vajra-Treasury. These
               Bodhisattvas will always be present to protect beings who recite
@@ -199,6 +194,22 @@ export function ShurangamaMantra() {
             </BodyPara>
           </div>
 
+          {/* ── Practise with us ── */}
+          <div style={{ marginTop: "3rem" }}>
+            <SectionRule />
+            <SectionHeading>Learn and recite the Mantra</SectionHeading>
+            <BodyPara mb="0">
+              Our{" "}
+              <InlineLink href="/mantra-practice?mantra=shurangama">
+                Mantra Practice page
+              </InlineLink>{" "}
+              has the full text of the Shurangama Mantra in two romanised
+              styles, Pinyin and Recitation, along with audio recordings you can
+              follow at your own pace. It is a good place to begin if you are
+              learning the Mantra or want to recite along.
+            </BodyPara>
+          </div>
+
           {/* ── At GCDR ── */}
           <div style={{ marginTop: "3rem" }}>
             <SectionRule />
@@ -209,10 +220,9 @@ export function ShurangamaMantra() {
               also held each year, open to all.
             </BodyPara>
             <BodyPara mb="0">
-              Those wanting to learn the Mantra will find both romanisation
-              versions above. A copy of the Shurangama Sutra, which contains the
-              full Mantra text with Master Hua's commentary, is available in the
-              monastery library and through the links on our{" "}
+              A copy of the Shurangama Sutra, which contains the full Mantra
+              text with Master Hua's commentary, is available in the monastery
+              library and through the links on our{" "}
               <InlineLink href="/resources">Resources page</InlineLink>.
             </BodyPara>
           </div>
@@ -238,7 +248,7 @@ export function ShurangamaMantra() {
             >
               <iframe
                 src="https://www.youtube.com/embed/dB7Cs7kw55w"
-                title="Shurangama Mantra — practitioner's experience"
+                title="Alan Nicholson on the Shurangama Mantra"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 style={{

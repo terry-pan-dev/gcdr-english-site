@@ -17,6 +17,8 @@
 
 import amitabhaImage from "@/assets/Amituofo.webp";
 import guanYinImage from "@/assets/GuanYinRetreat.webp";
+import shurangamaBellImage from "@/assets/ShurangamaBell.webp";
+import shurangamaBellMobileImage from "@/assets/ShurangamaBellMobile.webp";
 import { getEvent, getToday, isPast, type ScheduleEvent } from "@/data/events";
 
 export type FeaturedEventContent = {
@@ -35,6 +37,7 @@ export type FeaturedEventContent = {
   /** Names only. The card adds "Led by " in front. */
   ledBy?: string;
   image: { src: string };
+  mobileImage?: { src: string };
   imageAlt: string;
   /** Tailwind classes for cropping, e.g. "object-[center_45%]" */
   imageClassName?: string;
@@ -72,6 +75,18 @@ export const featuredEvents: FeaturedEventContent[] = [
     imageAlt: "Amitabha Buddha statue at Gold Coast Dharma Realm",
     imageClassName: "object-[center_25%]",
     linkText: "View retreat",
+  },
+  {
+    eventId: "shurangama-12-hour-2027",
+    label: "New Year's Day Event",
+    title: "Making Wishes and Ringing the Bell",
+    subtitle: "12-Hour Shurangama Mantra Recitation",
+    description:
+      "Everyone is welcome to join us on New Year's Day. Come and ring the Shurangama Bell and make a wish for the new year, or join twelve hours of Shurangama Mantra recitation, praying for world peace and for the Buddha's teachings to remain in the world.",
+    image: shurangamaBellImage,
+    mobileImage: shurangamaBellMobileImage,
+    imageAlt: "Ringing the Shurangama Bell at Gold Coast Dharma Realm",
+    linkText: "View event",
   },
 ];
 

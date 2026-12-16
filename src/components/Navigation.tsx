@@ -226,6 +226,7 @@ export function Navigation() {
             { name: "Talks on the Shurangama", href: "/shurangama-talks" },
           ],
         },
+        { name: "Mantra Practice", href: "/mantra-practice" },
         { name: "Resources", href: "/resources" },
       ],
     },
@@ -262,6 +263,8 @@ export function Navigation() {
             <img
               src={logo}
               alt="Gold Coast Dharma Realm"
+              width={247}
+              height={70}
               className="h-12 w-auto object-contain transition-all duration-300"
               style={{
                 filter:

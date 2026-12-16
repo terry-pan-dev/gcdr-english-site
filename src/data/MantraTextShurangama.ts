@@ -5,7 +5,7 @@
 
 export type MantraScript = "pinyin" | "phonetic";
 
-export const mantraPinyin: string[] = [
+export const shurangamaPinyin: string[] = [
   "na mo sa dan tuo",
   "su qie duo ye",
   "e la he di",
@@ -562,7 +562,7 @@ export const mantraPinyin: string[] = [
   "suo po he",
 ];
 
-export const mantraPhonetic: string[] = [
+export const shurangamaPhonetic: string[] = [
   "na mwo sa dan two",
   "su chye dwo ye",
   "e la he di",
@@ -1120,6 +1120,6 @@ export const mantraPhonetic: string[] = [
 ];
 
 export const mantraLines: Record<MantraScript, string[]> = {
-  pinyin: mantraPinyin,
-  phonetic: mantraPhonetic,
+  pinyin: shurangamaPinyin,
+  phonetic: shurangamaPhonetic,
 };

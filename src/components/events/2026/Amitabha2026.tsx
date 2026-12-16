@@ -26,6 +26,7 @@ const schedule = [
 
 const REGISTRATION_HREF =
   "https://docs.google.com/forms/d/e/1FAIpQLSdrHSiZ6_yg5DUcLdeaQp3FeyeP15Iw0OqtQyyUm0IT6aS2xQ/viewform";
+const DAY_REGISTRATION_HREF = "https://forms.gle/XD31bh2NRgfq4zf98";
 const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
 const PLAQUE_EMAIL = "gcdrpaiwei@gmail.com";
 
@@ -41,6 +42,22 @@ const headingStyle = {
   color: "var(--heading-foreground)",
   fontSize: "clamp(1.5rem, 3vw, 2rem)",
   marginBottom: "1.25rem",
+};
+
+const filledButtonStyle = {
+  backgroundColor: "var(--color-accent)",
+  color: "var(--primary-foreground)",
+  padding: "0.7rem 1rem",
+  borderRadius: "var(--radius)",
+  fontWeight: 500,
+};
+
+const outlineButtonStyle = {
+  border: "1px solid var(--color-accent)",
+  color: "var(--heading-foreground)",
+  padding: "0.7rem 1rem",
+  borderRadius: "var(--radius)",
+  fontWeight: 500,
 };
 
 function CalendarIcon() {
@@ -99,7 +116,7 @@ function MapIcon() {
   );
 }
 
-function AttendanceButtons({
+function RegistrationButtons({
   registrationHref,
 }: AmitabhaBuddhaRecitation2026Props) {
   return (
@@ -109,32 +126,45 @@ function AttendanceButtons({
         target="_blank"
         rel="noopener noreferrer"
         className="type-body inline-block"
-        style={{
-          backgroundColor: "var(--color-accent)",
-          color: "var(--primary-foreground)",
-          padding: "0.7rem 1rem",
-          borderRadius: "var(--radius)",
-          fontWeight: 500,
-        }}
+        style={filledButtonStyle}
       >
-        Register to Attend in Person {"\u2192"}
+        Register to Stay {"\u2192"}
       </a>
 
       <a
-        href={ZOOM_HREF}
+        href={DAY_REGISTRATION_HREF}
         target="_blank"
         rel="noopener noreferrer"
         className="type-body inline-block"
-        style={{
-          border: "1px solid var(--color-accent)",
-          color: "var(--heading-foreground)",
-          padding: "0.7rem 1rem",
-          borderRadius: "var(--radius)",
-          fontWeight: 500,
-        }}
+        style={filledButtonStyle}
       >
-        Join on Zoom {"\u2192"}
+        Register for the Day {"\u2192"}
       </a>
+    </>
+  );
+}
+
+function ZoomButton() {
+  return (
+    <a
+      href={ZOOM_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="type-body inline-block"
+      style={outlineButtonStyle}
+    >
+      Join on Zoom {"\u2192"}
+    </a>
+  );
+}
+
+function AttendanceButtons({
+  registrationHref,
+}: AmitabhaBuddhaRecitation2026Props) {
+  return (
+    <>
+      <RegistrationButtons registrationHref={registrationHref} />
+      <ZoomButton />
     </>
   );
 }
@@ -156,7 +186,7 @@ export function AmitabhaBuddhaRecitation2026({
           <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-x-10 md:gap-x-12 gap-y-6 items-start">
             <div>
               <h1
-                className="type-page-title"
+                className="type-page-title heading-flush"
                 style={{
                   color: "var(--heading-foreground)",
                   marginBottom: "0.6rem",
@@ -416,7 +446,7 @@ export function AmitabhaBuddhaRecitation2026({
                 </p>
 
                 <p style={{ margin: "0.5rem 0 0" }}>
-                  Approximate pronunciation: Ah-mee-tuu-oh-foh
+                  Approximate pronunciation: Ah-mee-twoah-foh
                 </p>
 
                 <p style={{ margin: "0.35rem 0 0" }}>
@@ -611,6 +641,18 @@ export function AmitabhaBuddhaRecitation2026({
               advance so that the kitchen can adjust meal preparations
               accordingly.
             </p>
+            <p>
+              For more about attending as a day visitor or overnight guest, see
+              the{" "}
+              <a href="/retreat-guide" className="type-link">
+                Retreat Guide
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-4">
+            <RegistrationButtons registrationHref={registrationHref} />
           </div>
 
           <h3
@@ -625,12 +667,11 @@ export function AmitabhaBuddhaRecitation2026({
           </h3>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            The full retreat will be live streamed on Zoom. You are welcome to
-            join any session online (Meeting ID 127598942).
+            Sessions can be joined online via Zoom.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-4">
-            <AttendanceButtons registrationHref={registrationHref} />
+          <div className="mt-6 flex flex-wrap gap-4">
+            <ZoomButton />
           </div>
         </div>
       </div>

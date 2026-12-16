@@ -1,0 +1,479 @@
+import shurangamaBell from "@/assets/ShurangamaBell.webp";
+import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
+
+// Dates and the recitation time come from src/data/events.ts. Do not type them in by hand. Keep this note in future files.
+const event = getEvent("shurangama-12-hour-2027");
+
+// The recitation time is read from events.ts. The bell tower hours are not stored there,
+// so they live here. Confirm them each year.
+const BELL_TOWER_HOURS = "8:00 am – 3:00 pm";
+
+const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
+const MANTRA_HREF = "/shurangama-mantra";
+const PLAQUE_EMAIL = "gcdrpaiwei@gmail.com";
+
+// Keeps am/pm lowercase so the schedule is consistent.
+function normaliseAmPm(text: string) {
+  return text.replace(/\b(am|pm)\b/gi, (match) => match.toLowerCase());
+}
+
+const recitationTime = normaliseAmPm(
+  Array.isArray(event.time) ? event.time.join(", ") : (event.time ?? ""),
+);
+
+const headingStyle = {
+  color: "var(--heading-foreground)",
+  fontSize: "clamp(1.5rem, 3vw, 2rem)",
+  marginBottom: "1.25rem",
+};
+
+function CalendarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="25"
+      height="25"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="27"
+      height="27"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle cx="12" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function MapIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="27"
+      height="27"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m3 6 5-2 8 3 5-2v13l-5 2-8-3-5 2V6Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path d="M8 4v13M16 7v13" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function EventButtons() {
+  return (
+    <a
+      href={ZOOM_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="type-body inline-block"
+      style={{
+        backgroundColor: "var(--color-accent)",
+        color: "var(--primary-foreground)",
+        padding: "0.7rem 1rem",
+        borderRadius: "var(--radius)",
+        fontWeight: 500,
+      }}
+    >
+      Join on Zoom {"\u2192"}
+    </a>
+  );
+}
+
+export function NewYearShurangama() {
+  const schedule = [
+    {
+      time: recitationTime,
+      en: "12-hour Shurangama Mantra recitation",
+    },
+    {
+      time: BELL_TOWER_HOURS,
+      en: "Shurangama Bell Tower open to the public to ring the bell and make a New Year’s wish",
+    },
+  ];
+
+  return (
+    <section style={{ backgroundColor: "var(--background)" }}>
+      {/* Hero */}
+      <div
+        className="pt-nav py-12 md:py-16"
+        style={{
+          backgroundColor: "var(--muted)",
+          borderBottom: "0.5px solid var(--border)",
+        }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-x-10 md:gap-x-12 gap-y-6 items-start">
+            <div>
+              <h1
+                className="type-page-title heading-flush"
+                style={{
+                  color: "var(--heading-foreground)",
+                  marginBottom: "0.6rem",
+                  fontSize: "clamp(1.8rem, 3.2vw, 2.8rem)",
+                  lineHeight: 1.12,
+                }}
+              >
+                <span style={{ display: "block" }}>
+                  Making Wishes and Ringing the Bell
+                </span>{" "}
+                <span style={{ display: "block", fontSize: "0.85em" }}>
+                  12-Hour Shurangama Mantra Recitation
+                </span>
+              </h1>
+
+              <p
+                className="type-subtitle"
+                style={{
+                  color: "var(--heading-foreground)",
+                  opacity: 0.9,
+                  marginBottom: "1.25rem",
+                }}
+              >
+                <span lang="zh-Hant">元旦楞嚴咒法會</span>
+              </p>
+
+              <div
+                aria-hidden="true"
+                style={{
+                  width: "2.1rem",
+                  height: "2px",
+                  backgroundColor: "var(--color-accent)",
+                  marginBottom: "1.25rem",
+                }}
+              />
+
+              <p
+                className="type-body"
+                style={{
+                  color: "var(--foreground)",
+                  fontSize: "1.04rem",
+                  lineHeight: 1.7,
+                  marginBottom: "1.5rem",
+                }}
+              >
+                Begin the new year with twelve hours of Shurangama Mantra
+                recitation together with the community, and ring the Shurangama
+                Bell to make a New Year&apos;s wish.
+                <span
+                  style={{
+                    display: "block",
+                    marginTop: "0.75rem",
+                    fontSize: "0.94rem",
+                  }}
+                >
+                  Pray for world peace and an end to disasters and calamities (
+                  <span lang="zh-Hant">祈求世界和平，消弭天災人禍</span>).
+                </span>
+              </p>
+
+              <div
+                style={{
+                  border: "1px solid var(--border)",
+                  padding: "1rem",
+                }}
+              >
+                <div className="grid grid-cols-[26px_1fr] gap-x-3 gap-y-4 items-start">
+                  <div style={{ color: "var(--color-icon-accent)" }}>
+                    <CalendarIcon />
+                  </div>
+
+                  <div>
+                    <p
+                      className="type-body"
+                      style={{
+                        margin: 0,
+                        color: "var(--heading-foreground)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {formatLongDateRange(event)}
+                    </p>
+
+                    <p
+                      className="type-body"
+                      style={{
+                        margin: "0.15rem 0 0",
+                        color: "var(--foreground)",
+                        fontSize: "0.94rem",
+                      }}
+                    >
+                      {recitationTime}
+                    </p>
+                  </div>
+
+                  <div style={{ color: "var(--color-icon-accent)" }}>
+                    <PinIcon />
+                  </div>
+
+                  <div>
+                    <p
+                      className="type-body"
+                      style={{
+                        margin: 0,
+                        color: "var(--heading-foreground)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Gold Coast Dharma Realm
+                    </p>
+
+                    <p
+                      className="type-body"
+                      style={{
+                        margin: "0.15rem 0 0",
+                        color: "var(--foreground)",
+                        fontSize: "0.94rem",
+                      }}
+                    >
+                      106 Bonogin Road, Bonogin QLD 4213
+                    </p>
+                  </div>
+
+                  <div style={{ color: "var(--color-icon-accent)" }}>
+                    <MapIcon />
+                  </div>
+
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="type-link"
+                    style={{
+                      alignSelf: "center",
+                      width: "fit-content",
+                    }}
+                  >
+                    Get Directions {"\u2192"}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
+              <img
+                src={shurangamaBell.src}
+                alt="Ringing the Shurangama Bell at Gold Coast Dharma Realm"
+                className="w-full h-auto block md:absolute md:inset-0 md:h-full md:object-cover"
+                style={{ objectPosition: "center" }}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-3 md:col-start-1">
+              <EventButtons />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* About the Day */}
+      <div
+        className="pt-10 pb-14 border-t"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="type-section-title" style={headingStyle}>
+            About the Day
+          </h2>
+
+          <div
+            className="type-body space-y-5"
+            style={{ color: "var(--foreground)" }}
+          >
+            <p>
+              On {formatDateRange(event)}, the community recites the Shurangama
+              Mantra for twelve hours, offering the merit for world peace and
+              for the Buddha's teachings to remain in the world. Everyone is
+              welcome to join in the recitation.
+            </p>
+
+            <p>
+              During the day, the Shurangama Bell Tower is open to the public
+              from {BELL_TOWER_HOURS}. Everyone is welcome to ring the bell and
+              make their New Year&apos;s wish.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Schedule */}
+      <div className="pt-10 pb-14">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="type-section-title" style={headingStyle}>
+            Schedule
+          </h2>
+
+          <ul
+            className="list-none p-0 m-0"
+            style={{ borderBottom: "0.5px solid var(--border)" }}
+          >
+            {schedule.map((item) => (
+              <li
+                key={item.en}
+                className="grid grid-cols-1 sm:grid-cols-[11rem_1fr] gap-x-6 gap-y-1 py-4"
+                style={{ borderTop: "0.5px solid var(--border)" }}
+              >
+                <p
+                  className="type-body"
+                  style={{
+                    margin: 0,
+                    color: "var(--heading-foreground)",
+                    fontWeight: 600,
+                  }}
+                >
+                  {item.time}
+                </p>
+
+                <p
+                  className="type-body"
+                  style={{ margin: 0, color: "var(--foreground)" }}
+                >
+                  {item.en}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* The Shurangama Mantra */}
+      <div
+        className="pt-10 pb-14 border-t"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="type-section-title" style={headingStyle}>
+            The Shurangama Mantra
+          </h2>
+
+          <div
+            className="type-body space-y-5"
+            style={{ color: "var(--foreground)" }}
+          >
+            <p>
+              The Shurangama Mantra (<span lang="zh-Hant">楞嚴咒</span>) comes
+              from the Shurangama Sutra and is recited in the Chinese Buddhist
+              tradition.
+            </p>
+
+            <p>
+              To learn more about the mantra, including its background, visit
+              our{" "}
+              <a href={MANTRA_HREF} className="type-link">
+                Shurangama Mantra page
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Join */}
+      <div
+        className="pt-10 pb-14 border-t"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="type-section-title" style={headingStyle}>
+            Join Us
+          </h2>
+
+          <p className="type-body" style={{ color: "var(--foreground)" }}>
+            Join us at Gold Coast Dharma Realm, in person or online.
+          </p>
+
+          <p
+            className="type-body"
+            style={{
+              color: "var(--foreground)",
+              marginTop: "1.25rem",
+            }}
+          >
+            A transference plaque can be arranged. Please email{" "}
+            <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
+              {PLAQUE_EMAIL}
+            </a>{" "}
+            for details.
+          </p>
+
+          <h3
+            className="type-subtitle"
+            style={{
+              color: "var(--heading-foreground)",
+              marginTop: "1.75rem",
+              marginBottom: "1rem",
+            }}
+          >
+            In Person
+          </h3>
+
+          <div
+            className="type-body space-y-5"
+            style={{ color: "var(--foreground)" }}
+          >
+            <p>
+              Everyone is welcome to attend, and there is no charge. The
+              monastery is grateful for the generosity of all those who help
+              sustain its activities.
+            </p>
+
+            <p>
+              Day visitors joining the mantra recitation are welcome to stay for
+              lunch. The lunch registration form will be available here soon.
+            </p>
+
+            <p>
+              For more about attending for the day, see the{" "}
+              <a href="/day-attendee-guide" className="type-link">
+                Day Attendee Guide
+              </a>
+              .
+            </p>
+          </div>
+
+          <h3
+            className="type-subtitle"
+            style={{
+              color: "var(--heading-foreground)",
+              marginTop: "1.75rem",
+              marginBottom: "1rem",
+            }}
+          >
+            Joining Online
+          </h3>
+
+          <p className="type-body" style={{ color: "var(--foreground)" }}>
+            The recitation will be live streamed on Zoom.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            <EventButtons />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
