@@ -163,7 +163,7 @@ export function Yoga() {
           <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr] gap-10 md:gap-12 items-stretch">
             <div>
               <h1
-                className="type-page-title"
+                className="type-page-title heading-flush"
                 style={{
                   color: "var(--heading-foreground)",
                   marginBottom: "1.6rem",

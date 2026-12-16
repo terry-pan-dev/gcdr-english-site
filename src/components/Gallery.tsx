@@ -63,61 +63,61 @@ export function Gallery({
 
   return (
     <main id="gallery" className="gallery">
-      <header className="gallery-wrap gallery-hero">
-        <div className="gallery-intro">
-          <p className="gallery-eyebrow">Gold Coast Dharma Realm</p>
-          <h1>Gallery</h1>
-          <p>
+      <header className="pt-nav pb-10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+          <h1 className="type-page-title mb-6">Gallery</h1>
+          <p className="type-body">
             Explore the monastery through photographs of its temples, gardens
             and ceremonies.
           </p>
           <div className="gallery-jumps">
             {photos.length > 0 && (
-              <a href="#gallery-photos">
+              <a className="type-link" href="#gallery-photos">
                 Browse photos <ArrowDown size={16} aria-hidden="true" />
               </a>
             )}
             {albums.length > 0 && (
-              <a href="#gallery-albums">
+              <a className="type-link" href="#gallery-albums">
                 Browse albums <ArrowDownRight size={17} aria-hidden="true" />
               </a>
             )}
           </div>
         </div>
         {hero && heroIndex >= 0 && (
-          <button
-            type="button"
-            className="gallery-hero-photo"
-            aria-haspopup="dialog"
-            onClick={() =>
-              setSession({ photos, index: heroIndex, title: ALL_PHOTOS })
-            }
-          >
-            <img
-              src={hero}
-              alt=""
-              fetchPriority="high"
-              width={photos[heroIndex].width}
-              height={photos[heroIndex].height}
-            />
-            <span className="gallery-hero-caption">
-              <span>{photos[heroIndex].alt}</span>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              className="gallery-hero-photo"
+              aria-haspopup="dialog"
+              onClick={() =>
+                setSession({ photos, index: heroIndex, title: ALL_PHOTOS })
+              }
+            >
+              <img
+                src={hero}
+                alt={photos[heroIndex].alt}
+                fetchPriority="high"
+                width={photos[heroIndex].width}
+                height={photos[heroIndex].height}
+              />
               <span className="gallery-expand">
                 <Expand size={18} aria-hidden="true" />
               </span>
-            </span>
-          </button>
+            </button>
+          </div>
         )}
       </header>
 
       {photos.length > 0 && (
         <section
-          className="gallery-wrap gallery-section"
+          className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 gallery-section"
           id="gallery-photos"
           aria-labelledby="gallery-photos-title"
         >
           <div className="gallery-section-head">
-            <h2 id="gallery-photos-title">Around the monastery</h2>
+            <h2 className="type-section-title" id="gallery-photos-title">
+              Around the monastery
+            </h2>
             <p className="gallery-count" role="status">
               Showing {Math.min(limit, filtered.length)} of {filtered.length}{" "}
               photos
@@ -160,7 +160,7 @@ export function Gallery({
                   <span className="gallery-tile-image">
                     <img
                       src={photo.thumbnail}
-                      alt=""
+                      alt={photo.alt}
                       width={photo.width}
                       height={photo.height}
                       loading={index < 3 ? "eager" : "lazy"}
@@ -170,7 +170,6 @@ export function Gallery({
                       <Expand size={16} aria-hidden="true" />
                     </span>
                   </span>
-                  <span className="gallery-tile-caption">{photo.alt}</span>
                 </button>
               </li>
             ))}
@@ -193,12 +192,14 @@ export function Gallery({
 
       {albums.length > 0 && (
         <section
-          className="gallery-wrap gallery-section gallery-archive"
+          className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 gallery-section gallery-archive"
           id="gallery-albums"
           aria-labelledby="gallery-albums-title"
         >
           <div className="gallery-section-head">
-            <h2 id="gallery-albums-title">Photo albums</h2>
+            <h2 className="type-section-title" id="gallery-albums-title">
+              Photo albums
+            </h2>
           </div>
           <ul className="gallery-albums">
             {albums.map(({ slug, title, photos: albumPhotos }) => (
@@ -359,10 +360,7 @@ function Lightbox({
             </button>
           )}
           <p role="status">
-            <span>{photo.alt}</span>{" "}
-            <span>
-              {index + 1} / {count}
-            </span>
+            {index + 1} / {count}
           </p>
           {count > 1 && (
             <button type="button" aria-label="Next photo" onClick={() => go(1)}>

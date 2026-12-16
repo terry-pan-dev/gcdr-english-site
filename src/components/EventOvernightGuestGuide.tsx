@@ -32,6 +32,10 @@ const overnightItems: Item[] = [
     body: "Please come prepared for communal living, with consideration for one another's comfort, rest and privacy. Food and drinks are kept to the dining area and not the sleeping quarters, which helps keep the rooms clean and free of pests.",
   },
   {
+    title: "When to arrive",
+    body: "Retreats usually begin in the morning of the first day, so we recommend arriving the day before, unless the retreat page says otherwise. This gives you time to settle in and be ready for the start. Please let the organisers know when you expect to arrive when you register.",
+  },
+  {
     title: "Arriving early or staying longer",
     body: "If you'd like to stay extra nights before or after the retreat, ask the organisers about availability when you register.",
   },

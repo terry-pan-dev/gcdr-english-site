@@ -5,7 +5,9 @@ export function VisitIntro() {
     <section id="visit" style={{ backgroundColor: "var(--background)" }}>
       <div className="pt-nav pb-4">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="type-page-title mb-6">Visiting the Monastery</h1>
+          <h1 className="type-page-title heading-flush mb-6">
+            Visiting the Monastery
+          </h1>
           <p className="type-body" style={{ color: "var(--foreground)" }}>
             Visitors are welcome to come during visiting hours, to attend
             activities, or just be here as the monastery goes about its day. For

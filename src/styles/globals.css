@@ -413,6 +413,10 @@
   }
 }
 
+.heading-flush {
+  --heading-hang: 0px;
+}
+
 h1.type-page-title:not(.text-center, .text-center *),
 .type-section-title {
   margin-left: calc(-1 * var(--heading-hang));

@@ -32,7 +32,7 @@ export function MasterBio() {
       <section className="pt-nav pt-12 pb-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1
-            className="type-page-title mb-6"
+            className="type-page-title heading-flush mb-6"
             style={{
               ...headingStyle,
             }}

@@ -1486,7 +1486,9 @@ export function MantraPractice() {
 
       {!isFullscreen && (
         <div className="mantra-practice-inline">
-          <h1 className="type-page-title mb-6">Mantra Practice</h1>
+          <h1 className="type-page-title heading-flush mb-6">
+            Mantra Practice
+          </h1>
           <div className="mantra-practice-reader">
             <div className="mantra-practice-toolbar">
               <div

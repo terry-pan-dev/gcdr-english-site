@@ -533,7 +533,7 @@ export function Posters() {
             />
           </div>
           <h2
-            className="type-section-title text-4xl mb-4"
+            className="type-section-title heading-flush text-4xl mb-4"
             style={{ color: "var(--heading-foreground)" }}
           >
             Temple Notice Board

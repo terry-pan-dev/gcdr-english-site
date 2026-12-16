@@ -5,7 +5,7 @@ export function EventsIntro() {
     <section id="events" style={{ backgroundColor: "var(--background)" }}>
       <div className="pt-nav pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="type-page-title mb-6">
+          <h1 className="type-page-title heading-flush mb-6">
             Activities, Events &amp; Retreats
           </h1>
           <p

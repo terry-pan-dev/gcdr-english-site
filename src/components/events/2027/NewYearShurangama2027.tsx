@@ -10,8 +10,6 @@ const BELL_TOWER_HOURS = "8:00 am – 3:00 pm";
 
 const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
 const MANTRA_HREF = "/shurangama-mantra";
-// TODO: replace with the real registration form link
-const REGISTRATION_HREF = "https://example.com/registration-form";
 const PLAQUE_EMAIL = "gcdrpaiwei@gmail.com";
 
 // Keeps am/pm lowercase so the schedule is consistent.
@@ -358,20 +356,6 @@ export function NewYearShurangama() {
               </li>
             ))}
           </ul>
-
-          <p
-            className="type-body"
-            style={{
-              color: "var(--foreground)",
-              marginTop: "1.25rem",
-            }}
-          >
-            A transference plaque can be arranged. Please email{" "}
-            <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
-              {PLAQUE_EMAIL}
-            </a>{" "}
-            for details.
-          </p>
         </div>
       </div>
 
@@ -421,6 +405,20 @@ export function NewYearShurangama() {
             Join us at Gold Coast Dharma Realm, in person or online.
           </p>
 
+          <p
+            className="type-body"
+            style={{
+              color: "var(--foreground)",
+              marginTop: "1.25rem",
+            }}
+          >
+            A transference plaque can be arranged. Please email{" "}
+            <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
+              {PLAQUE_EMAIL}
+            </a>{" "}
+            for details.
+          </p>
+
           <h3
             className="type-subtitle"
             style={{
@@ -444,16 +442,7 @@ export function NewYearShurangama() {
 
             <p>
               Day visitors joining the mantra recitation are welcome to stay for
-              lunch. Please{" "}
-              <a
-                href={REGISTRATION_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-link"
-              >
-                register in advance
-              </a>
-              .
+              lunch. The lunch registration form will be available here soon.
             </p>
 
             <p>
