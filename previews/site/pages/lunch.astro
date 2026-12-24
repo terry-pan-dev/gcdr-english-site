@@ -1,0 +1,12 @@
+---
+import Layout from "../Layout.astro";
+import html from "../../lunch.html?raw";
+import {getEvent} from "../../../src/data/events";
+const events=['shurangama-12-hour-2027','amitabha-retreat-2027'].map(getEvent);
+const body=html.slice(html.indexOf("<aside>"),html.indexOf("</html>")).replace("/*EVENTS*/[]",JSON.stringify(events).replaceAll("<","\\u003c"));
+const css=html.split("<style>")[1].split("</style>")[0].replace(/@import[^\n]+/,'');
+---
+<Layout title="Lunch registration">
+<div class="lunch"><style is:inline set:html={'@scope (.lunch) {'+css+'}'}/><div class="lunch-language"><button id="lang">繁體中文</button></div><Fragment set:html={body}/></div>
+</Layout>
+<style>.lunch-language{max-width:740px;margin:auto;text-align:right;padding:16px 22px}.lunch{font:17px/1.65 Lora,Georgia,serif;color:var(--foreground)}.lunch :global(p){margin-block:1em}</style>

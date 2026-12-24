@@ -1,0 +1,11 @@
+---
+import "../../src/styles/globals.css";
+import { Navigation } from "../../src/components/Navigation";
+import { Footer } from "../../src/components/Footer";
+import {getGoogleFontsUrl} from "../../src/config/fonts";
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>{Astro.props.title} | Gold Coast Dharma Realm</title><link rel="stylesheet" href={getGoogleFontsUrl()}/></head>
+<body><Navigation client:load/><div class="pt-nav"><slot/></div><Footer/></body>
+</html>

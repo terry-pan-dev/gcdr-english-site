@@ -9,16 +9,16 @@ const MAPS_URL =
 
 const dayItems: Item[] = [
   {
+    title: "What to wear",
+    body: "Please wear comfortable, modest clothing that covers your shoulders and knees.",
+  },
+  {
     title: "Lunch",
     body: "Some events include lunch. It is a vegetarian meal served at 11 am, with vegan options available. Lunch and the cleanup afterwards finish at around 12:30 pm. To join, please register on the page for the event before noon the day before so the kitchen knows how many people to prepare for. If your plans change, please let the monastery know as soon as possible.",
   },
   {
     title: "Cost",
     body: "Events and retreats are free for day visitors. Donations are welcome to support the monastery.",
-  },
-  {
-    title: "What to wear",
-    body: "Please wear comfortable, modest clothing that covers your shoulders and knees.",
   },
 ];
 

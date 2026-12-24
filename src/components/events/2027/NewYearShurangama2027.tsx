@@ -412,7 +412,7 @@ export function NewYearShurangama() {
               marginTop: "1.25rem",
             }}
           >
-            A transference plaque can be arranged. Please email{" "}
+            Blessings or memorial plaques can be arranged. Please email{" "}
             <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
               {PLAQUE_EMAIL}
             </a>{" "}

@@ -1,0 +1,246 @@
+.gc-form {
+  color: var(--foreground);
+  background: var(--background);
+  font:
+    17px/1.65 Lora,
+    Georgia,
+    serif;
+  scroll-margin-top: var(--nav-offset);
+}
+.gc-form .bound {
+  max-width: 780px;
+  margin: auto;
+  padding: 24px clamp(18px, 4vw, 42px);
+}
+.gc-form .content {
+  padding-block: 34px 70px;
+}
+.gc-form .intro {
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.gc-form .intro .bound {
+  padding-bottom: 32px;
+}
+.gc-form .bar,
+.gc-form .options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gc-form .options {
+  justify-content: flex-start;
+  gap: 4px 22px;
+}
+.gc-form .two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+.gc-form h1 {
+  font-size: clamp(36px, 6vw, 50px);
+  margin: 16px 0 10px;
+}
+.gc-form h2,
+.gc-form h3 {
+  font: 600 32px/1.18 var(--font-serif);
+  color: var(--heading-foreground);
+  margin: 22px 0 12px;
+}
+.gc-form h3 {
+  font-size: 26px;
+}
+.gc-form p {
+  margin: 10px 0 16px;
+}
+.gc-form small {
+  font: 14px/1.5 system-ui;
+  color: #59685c;
+}
+.gc-form label {
+  display: block;
+  margin: 10px 0;
+  font-weight: 500;
+}
+.gc-form input,
+.gc-form textarea,
+.gc-form select,
+.gc-form button {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  display: block;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  margin: 5px 0;
+  border: 1px solid #b6c3ba;
+  border-radius: 6px;
+  background: white;
+  font: 16px/1.45 system-ui;
+  color: #25372d;
+}
+.gc-form button,
+.gc-form input[type="file"]::file-selector-button {
+  display: inline-block;
+  width: auto;
+  cursor: pointer;
+  padding-inline: 16px;
+}
+.gc-form button:hover {
+  filter: brightness(0.94);
+}
+.gc-form .primary {
+  background: var(--dark-bg);
+  color: white;
+  margin-left: auto;
+}
+.gc-form :focus-visible {
+  outline: 2px solid #816742;
+  outline-offset: 3px;
+}
+.gc-form input:is([type="radio"], [type="checkbox"]) {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  margin: 4px 0 0;
+  flex: none;
+  accent-color: #37513e;
+}
+.gc-form label.check,
+.gc-form .options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.gc-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 14px 0;
+  min-width: 0;
+}
+.gc-form legend,
+.gc-form summary {
+  font-weight: 600;
+}
+.gc-form summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.gc-form .mealbox,
+.gc-form details,
+.gc-form .guest {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 6px;
+}
+.gc-form progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 8px;
+  accent-color: #48654e;
+}
+.gc-form .portrait {
+  max-width: 140px;
+  max-height: 160px;
+  object-fit: contain;
+  margin-top: 10px;
+}
+.gc-form [role="alert"] {
+  color: #993714;
+}
+.gc-form [aria-invalid="true"] {
+  outline: 2px solid #993714;
+}
+.gc-form [hidden] {
+  display: none !important;
+}
+@media (max-width: 560px) {
+  .gc-form .two {
+    grid-template-columns: 1fr;
+  }
+  .gc-form {
+    font-size: 16px;
+  }
+  .gc-form .options {
+    gap: 0 12px;
+  }
+  .gc-form .options label {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .gc-form small {
+    max-width: 65%;
+  }
+}
+.gc-form .lunch-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0;
+}
+.gc-form .lunch-week button {
+  width: 100%;
+  padding: 8px 0;
+  display: grid;
+  font-size: 13px;
+  text-align: center;
+}
+.gc-form .lunch-week b {
+  font-size: 20px;
+}
+.gc-form .lunch-week button[aria-pressed="true"] {
+  background: var(--dark-bg);
+  color: white;
+}
+.gc-form button:disabled {
+  cursor: default;
+}
+.gc-form .bar button:disabled {
+  opacity: 0.4;
+}
+.gc-form a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent-on-light, #715633);
+}
+.gc-form .review-data {
+  overflow-wrap: anywhere;
+}
+.gc-form .review-data dt {
+  color: #5b685e;
+  font: 15px system-ui;
+  margin-top: 12px;
+}
+.gc-form .review-data dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.gc-form .week-range {
+  flex: 1;
+  text-align: center;
+  font: 600 16px/1.45 system-ui;
+}
+.gc-form .lunch-week button {
+  min-width: 0;
+}
+.gc-form .guest-days label {
+  display: grid;
+  text-align: center;
+  font-size: 13px;
+  gap: 4px;
+  min-width: 0;
+}
+.gc-form .guest-days input {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 0;
+  text-align: center;
+  appearance: textfield;
+}
+.gc-form .guest-days input::-webkit-inner-spin-button {
+  appearance: none;
+}

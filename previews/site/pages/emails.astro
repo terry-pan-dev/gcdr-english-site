@@ -1,0 +1,25 @@
+---
+import {getEvent} from "../../../src/data/events";
+import Emails from "../Emails";
+const single = getEvent("shurangama-12-hour-2027");
+const retreat = getEvent("amitabha-retreat-2027");
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>Registration emails | Gold Coast Dharma Realm</title></head>
+<body><Emails client:load single={single} retreat={retreat}/></body></html>
+<style is:global>
+ *{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#25362d;font:16px/1.55 system-ui}
+ main{max-width:740px;margin:auto;padding:20px 16px 50px}
+ header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ h1,h2{font:normal 32px Georgia,serif;margin:10px 0}h2{font-size:26px}
+ button,select{font:inherit;border:1px solid #aab5ad;border-radius:6px;background:white;color:#314b3d;padding:10px;cursor:pointer}
+ select{flex:1;min-width:0;max-width:100%}small{color:#59685f}
+ article{background:white;border-radius:10px;border:1px solid #dde1dc;overflow:hidden;margin-top:18px}
+ .envelope{padding:18px 24px;display:grid;gap:4px}.envelope strong{font-size:19px}
+ .brand{background:#2c3830;color:#fff;font:22px Georgia,serif;padding:18px 24px;border-bottom:3px solid #b4945a}
+ .message{padding:12px 24px 26px}.message a,button.main{display:inline-block;color:white;background:#345342;border-radius:6px;padding:11px 18px;text-decoration:none;margin-right:8px}
+ .summary{padding:12px 16px;background:#eef3ec;margin:16px 0;border-left:3px solid #566e59}
+ .waiting{background:#fffaef;border-color:#b4945a}
+ .decision{padding:18px;margin:12px 0;background:#faf7ed}
+ </style>

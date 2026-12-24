@@ -47,7 +47,7 @@ const MANTRAS = {
       {
         id: "cttb",
         label: "CTTB Recording",
-        src: "/assets/audio/great_compassion_mantra_CTTB.mp3",
+        src: "/assets/audio/great_compassion_mantra_HQ.mp3?v=2",
       },
     ],
   },
@@ -345,7 +345,8 @@ function useAudioPlayer() {
   });
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // All controls use original recording seconds, including during a source swap.
+  // Keep position in original seconds across speed changes. Convert to playback
+  // seconds at the controls so the clock advances once per second.
   const activeSource = useRef({ track: "", scale: 1 });
   const pendingPosition = useRef<number | null>(null);
   const scale = speed < 0.625 ? 0.5 : speed < 0.875 ? 0.75 : 1;
@@ -413,7 +414,7 @@ function useAudioPlayer() {
 
   const handleLoadedMetadata = () => {
     const audio = audioRef.current;
-    if (!audio || !Number.isFinite(audio.duration)) return;
+    if (!audio || audio.readyState < 1 || !Number.isFinite(audio.duration)) return;
     audio.playbackRate = rate;
     setDuration(audio.duration * scale);
     const position = pendingPosition.current;
@@ -445,13 +446,13 @@ function useAudioPlayer() {
   };
 
   const skip = (seconds: number) => {
-    seek(Math.max(0, Math.min(duration, currentTime + seconds)));
+    seek(Math.max(0, Math.min(duration, currentTime + seconds * speed)));
   };
 
   const resetToBeginning = () => seek(0);
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    seek(parseFloat(e.target.value));
+    seek(parseFloat(e.target.value) * speed);
   };
 
   const handleSpeedPreset = (s: number) => {
@@ -473,8 +474,8 @@ function useAudioPlayer() {
     setTrackIndex,
     setIsPlaying,
     isPlaying,
-    currentTime,
-    duration,
+    currentTime: currentTime / speed,
+    duration: duration / speed,
     speed,
     customSpeed,
     audioRef,
@@ -1482,6 +1483,7 @@ export function MantraPractice() {
         onPause={() => player.setIsPlaying(false)}
         onTimeUpdate={player.handleTimeUpdate}
         onLoadedMetadata={player.handleLoadedMetadata}
+        onDurationChange={player.handleLoadedMetadata}
         onEnded={player.handleEnded}
       />
 
