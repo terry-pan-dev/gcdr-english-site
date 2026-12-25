@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "../styles/globals.css";
 import "../styles/blog-content.css";
 import { Navigation } from "../components/Navigation";
@@ -49,10 +50,12 @@ const socialImageURL = post.data.image
 ---
 
 <!doctype html>
-<html lang="en">
+<html transition:animate="none" lang="en" style="background-color: var(--background, #fbfbfa)">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <ClientRouter fallback="swap" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
