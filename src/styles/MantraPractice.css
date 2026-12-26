@@ -248,7 +248,21 @@
   height: 100%;
   opacity: 0;
 }
-.mp-choice:focus-within {
+.mp button.mp-choice {
+  padding-inline: 0;
+  font-size: 0.83rem;
+}
+.mp-sections-menu [data-radix-select-viewport] {
+  max-height: min(
+    22rem,
+    calc(var(--radix-select-content-available-height) - 8px)
+  );
+}
+.mp-sections-menu [role="option"] {
+  font-size: 0.9rem;
+}
+.mp button.mp-choice:focus-visible,
+label.mp-choice:focus-within {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }

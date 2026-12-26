@@ -335,6 +335,13 @@
         padding: 8px 2px;
       }
     }
+    .breakdown :is(th,td):not(:first-child) {
+      text-align:right;
+      font-variant-numeric:tabular-nums;
+      vertical-align:middle;
+    }
+    .breakdown td:not(:first-child) { padding-block:0; height:44px }
+    .breakdown .meal-count { display:block; width:100%; min-height:40px; min-width:24px; text-align:right; padding:0; font:inherit; border:0; color:#345342; text-decoration:underline; text-underline-offset:3px; background:transparent }
     .phone { display:none }
     @media(max-width:660px){
       .phone { display:block }
@@ -407,7 +414,11 @@
     .status-group {display:flex;flex-direction:column;align-items:flex-end;margin-left:auto}
     .email-check {display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0;cursor:pointer}
     .email-check input {display:inline;width:20px;height:20px;vertical-align:middle;min-height:0}
+    .organiser-note {margin:8px 0 16px}
+    .organiser-note p {white-space:pre-wrap;overflow-wrap:anywhere;background:#eff3eb;padding:12px;border-radius:8px}
+    #organiserNote {display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
     @media print {
+      .organiser-note, #noteForm {display:none!important}
       header,nav,footer,#application>.row,.decision {display:none}
       main, #application {margin:0;padding:0;border:none}
       .person {break-inside:avoid}
@@ -435,6 +446,50 @@
     #names td {overflow-wrap:anywhere}
     #names summary {padding:8px 0}
     #names details {padding-top:4px;margin-top:4px}
+    #future tr.event-day td:first-child,.grid button.event-day {box-shadow:inset 3px 0 #bc995e}
+    #future tr.event-day:not(.selected) td:first-child,.grid button.event-day:not(.on) {background:#faf5e9}
+    .application-heading {gap:0 14px}
+    #work:empty {display:none}
+    #work button,#directory #tools,#selectMany {min-height:36px;padding:0;font-size:14px}
+    #directory .past-option,#multi label {display:inline-flex;align-items:center;gap:7px;margin:0;font-weight:400;min-height:36px}
+    #directory #past,#directory #allPicked {margin:0;min-height:0;padding:0}
+    #directory .picker-line {gap:0 8px}
+    .picker-line label[for=retreat] {margin:0}
+    #directory #beds {margin:12px 0 0;padding:12px 0;border-block:1px solid #e3e6df}
+    #directory #results h3 {margin:14px 0 0;padding:11px 14px;border-left:3px solid #b38d54;background:#f8eedb;border-radius:0 6px 6px 0;color:#284637;font:600 16px/1.35 system-ui}
+    #results h3 small {display:block;font:500 14px/1.45 system-ui;color:#506451;margin-top:3px}
+    #results h3 + .stay,#results h3 + label .stay {border-top:0}
+    #results .stay b {color:#19251e;font:600 16px/1.4 system-ui}
+    #results .stay small {color:#5c6561;font:400 14px/1.45 system-ui;margin-top:3px}
+    #results .stay {padding:14px 4px}
+    #results .stay span:first-child {min-width:0;overflow-wrap:anywhere}
+    #beds summary:focus:not(:focus-visible) {outline:none}
+    #directory .list-actions {gap:0 12px;margin-top:4px}
+    #notifyList .row,.notify-entry {display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+    #notifyList span {overflow-wrap:anywhere}
+    #notifyList button {flex:none;font-size:14px}
+    #notifyList:empty {display:none}
+    .notify-entry input {margin:0;flex:1}
+    #popup label[for=notify] {margin-bottom:5px}
+    #popup form>small {display:block;margin-top:6px}
+    @media(max-width:660px){
+      .application-heading {gap:0 8px}
+      #directory .application-heading h2 {font-size:25px;margin:0}
+      #work {gap:8px}
+      #work button {font-size:13px}
+      #directory .retreat-picker {margin-top:4px}
+      #directory .picker-line label {font-size:13px}
+    }
+    #results h3 {font:600 16px/1.4 system-ui;color:#345342;margin:22px 0 6px}
+    .pickrow{display:flex;align-items:center;gap:10px}
+    .pickrow input,#past,#allPicked {width:18px;height:18px;flex:none;vertical-align:middle}
+    #multi select,#lateMode,#stayGender{display:block;width:100%;padding:10px;font:inherit;background:white;color:inherit;border:1px solid #c9d0c8;border-radius:6px}
+    #multi {background:#f2f5ef;padding:12px;margin:10px 0}
+    #beds {margin:12px 0}
+    #beds input{max-width:155px}
+    #beds td,#beds th {padding:6px 3px;text-align:center}
+    #beds td:first-child,#beds th:first-child{text-align:left}
+    #beds td button{padding:5px}
     #periodFields {border:0;padding:0;min-width:0}
     #groups button:first-child {border:0}
     #groups {padding-block:6px}
@@ -472,10 +527,12 @@
     </div>
   </header>
   <main>
+    <p id="stayWarning" role="alert" hidden>Unable to refresh overnight applications. Please reload before making changes.</p>
+    <p id="visitorWarning" role="alert" hidden>Day visitor lunches could not refresh. Check the preview server.</p>
     <p id="syncWarning" role="alert" hidden>Volunteer lunches could not refresh. Check the preview server before using these totals.</p>
     <nav><button id="kTab" class="on" onclick="switchView(false)">Kitchen</button>
     <button id="pTab" onclick="showPlans()">People</button>
-    <button id="rTab" onclick="switchView(true)">Registrations</button></nav>
+    <button id="rTab" onclick="switchView(true)">Registrations</button><button hidden disabled id="preferences" aria-label="Settings" title="Settings" onclick="preferencesDialog()" style="margin-left:auto;flex:none;width:40px;padding:0;font:24px Arial">⚙</button></nav>
     <div id="plans" hidden>
       <h1>People</h1>
       <section id="groups">
@@ -488,17 +545,25 @@
         <div class="row"><h2 id="groupTitle"></h2><button class="link" onclick="showPlans()">‹ All groups</button></div>
         <div class="row"><input type="search" id="findPlan" aria-label="Search by name" placeholder="Search by name" oninput="listPlans()">
         <button id="addPerson"></button></div>
+        <p id="volunteerTotal" hidden></p>
         <div id="planList"></div>
       </section>
     </div>
     <div id="registrations" hidden>
-      <section id="directory"><h2>Overnight applications</h2>
-      <div id="work"></div>
+      <section id="directory">
+      <div class="row application-heading"><h2>Applications</h2><div id="work"></div></div>
       <div class="retreat-picker">
-        <label for="retreat">Select a retreat</label>
+        <div class="row picker-line">
+          <label for="retreat">Select a retreat</label>
+          <div id="moreOptions" hidden><label class="past-option"><input id="past" type="checkbox" onchange="retreatOptions();changeRetreat()">Include past retreats</label></div>
+        </div>
         <select id="retreat" onchange="changeRetreat()"></select>
       </div>
-      <button id="tools" aria-expanded="false" aria-controls="filters" onclick="toggleFilters()">Search & filter</button>
+      <details id="beds" hidden><summary>Overnight numbers</summary>
+        <p class="muted">Approved guests and staying volunteers across all retreats. Select a number to see names. Departure night is excluded.</p>
+        <div class="row"><button onclick="moveBeds(-7)" aria-label="Previous week">‹</button><input aria-label="First night" type="date" id="nightDate" onchange="renderBeds()"><button onclick="moveBeds(7)" aria-label="Next week">›</button></div>
+        <div id="nights"></div></details>
+      <div class="row list-actions"><button id="tools" aria-expanded="false" aria-controls="filters" onclick="toggleFilters()">Search & filter</button><button hidden class="link" id="selectMany" onclick="bulkMode=!bulkMode;listStays()">Select multiple</button></div>
       <div id="filters" hidden>
         <div class="row"><input id="search" type="search" aria-label="Search guest names" placeholder="Search guest names" oninput="listStays()">
         <select id="filter" aria-label="Application status" onchange="listStays()">
@@ -516,6 +581,9 @@
             <option value="Declined">Declined · Email sent</option>
           </optgroup>
         </select></div></div>
+        <div id="multi" hidden><label><input id="allPicked" type="checkbox" onchange="pickAll(this.checked)"> Select all shown</label>
+        <select aria-label="Bulk action" id="bulkAction"><option value="Approved">Approve</option><option value="Declined">Decline</option><option value="Pending">Return to pending</option><option value="sent">Mark email sent</option><option value="unsent">Mark email needed</option></select>
+        <button class="primary" onclick="applyBulk()" id="applyBulk">Apply</button></div>
         <div id="results"></div>
       </section>
       <section id="application" hidden></section>
@@ -534,11 +602,11 @@
           <button id="cal" onclick="mode(true)">Calendar</button>
         </div>
       </div>
-      <div id="future"></div>
+      <small class="muted">Gold marks event days</small><div id="future"></div>
     </section>
     </div>
     <footer class="muted">
-      Preview only. Today is set to 5 December 2026. Reload to reset organiser edits. Volunteer form entries last until the preview server restarts. No
+      Preview only. Today is set to 5 December 2026. Reload to reset organiser edits. Form entries last until the preview server restarts. No
       emails are sent.
     </footer>
   </main>
@@ -555,7 +623,7 @@
     function kitchenDate(i, compact = false) {
       if (i === 0 || i === 1) {
         const label = i === 0 ? "Today" : "Tomorrow";
-        return label + ", " + fmt(i, {day:"numeric", month:"long"});
+        return label + ", " + fmt(i, {day:"numeric", month:"long",year:"numeric"});
       }
       return compact ? short(i) + " " + date(i).getUTCFullYear() : title(i);
     }
@@ -577,9 +645,56 @@
       label +
       "</button>";
     let selected = 0,
+      listStart = 0,
       days = 7,
       month = 0,
       calendar = false;
+    const connected=document.documentElement.dataset.connected==="yes";
+    let approvalRequired=true,notifications="",retentionDays=90,eventDates=[],bookStamp={},packAfter=660,loading=0;
+    async function loadBook(command={action:"dashboard"},first=false){
+      const token=++loading;
+      try{
+        const response=await fetch("/preview-book",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...bookStamp,...command})});
+        const data=await response.json();
+        if(!response.ok)throw Error(data.message);
+        if(token!==loading)return false;
+
+        $("syncWarning").hidden=true;
+        const previous=stays[activeStay]?.id;
+        bookStamp={revision:data.revision,session:data.session};
+        packAfter=data.pack;
+        retentionDays=data.retention;eventDates=data.events;approvalRequired=data.reviewLate;notifications=data.notifications;
+        retreats.splice(0,retreats.length,...data.retreats);
+        retreatOptions();
+        $("preferences").disabled=false;
+        edits.splice(0,edits.length,...data.edits);
+        masters.splice(0,masters.length,...data.people.filter(p=>p.group==="Dharma Masters"));
+        volunteers.splice(0,volunteers.length,...data.people.filter(p=>p.group==="Volunteers"));
+        stays.splice(0,stays.length,...data.stays);
+        linked=data.visitors;
+        queue.length=0;
+        for(const {id,name,version,rows} of linked)for(const {date,confirmed,pending} of rows){
+          const base={id,name,version,date,i:(date-start)/day};
+          if(confirmed)queue.push({...base,n:confirmed,status:"Approved"});
+          if(pending)queue.push({...base,n:pending});
+        }
+        render();workCounts();
+        if(kind)listPlans();
+        const requested=first&&location.hash.startsWith("#stay=")?location.hash.slice(6):null;
+        const j=stays.findIndex(s=>s.id===(requested||previous));
+        if(requested&&j>=0)openStay(j);
+        else if(!$("registrations").hidden&&!pop.open){
+          if(!$("application").hidden&&j>=0)openStay(j);else listStays();
+        }
+        if(pop.open&&pop.querySelector(".request"))review(reviewDate);
+        return true;
+      }catch(error){
+        const target=pop.open&&(pop.querySelector('[role="alert"]')||pop.querySelector('[role="status"]'))||$("syncWarning");
+        target.textContent=error.message+" Please reload to check the current data.";
+        target.hidden=false;
+        return false;
+      }
+    }
     const edits = [
       { from: 0, to: 0, note: "Friends visiting", v: [3, 0, 0, 0] },
       { from: 0, to: 0, note: "Two away for lunch", v: [-2, 0, 0, 0] },
@@ -624,21 +739,23 @@
           extra:p.dates.map(index),away:p.away.map(([a,b])=>[index(a),index(b||a)]),guests:p.guests
         }));
         snapshot=next;
-        const expanded=$("hero").querySelector("details")?.open;
         render();
-        if(expanded)$("hero").querySelector("details").open=true;
         if(kind==="volunteer")listPlans();
       }catch{
         if(request===revision)$("syncWarning").hidden=false;
       }
     }
+    function eats(v,i,k=0){
+      if(awayOn(v,i))return false;
+      const stay=v.stay;
+      if(stay && i>=stay.from && (stay.until===null || i<=stay.until) && stay.meals.includes(k))return true;
+      return k===0 && ((i>=(v.from??-Infinity)&&(v.until==null||i<=v.until)&&v.weekly.includes(date(i).getUTCDay()))||v.extra.includes(i));
+    }
+    function guestSummary(v){
+      return Object.entries(v.guests||{}).sort().map(([d,n])=>short(index(d))+" · "+n+(n===1?" guest":" guests")+" ("+(n+1)+" lunches)").join(" / ");
+    }
     function helpers(i,k=0){
-      return volunteers.concat(submitted).filter(v=>{
-        if(awayOn(v,i))return false;
-        const stay=v.stay;
-        if(stay && i>=stay.from && (stay.until===null || i<=stay.until) && stay.meals.includes(k))return true;
-        return k===0 && ((i>=(v.from??-Infinity)&&v.weekly.includes(date(i).getUTCDay()))||v.extra.includes(i));
-      });
+      return volunteers.concat(submitted).filter(v=>eats(v,i,k));
     }
     let kind="";
     function openGroup(type){
@@ -662,56 +779,193 @@
       $("members").hidden=true;
       $("groups").hidden=false;
     }
-    const visitors=()=>[...new Set(queue.filter(r=>!r.status||r.status==="Approved").map(r=>r.name))];
+    let linked=[],visitorRevision=0,visitorSnapshot="";
+    async function visitorAPI(payload){
+      const response=await fetch("/preview-visitor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!response.ok)throw Error();
+      return response.json();
+    }
+    async function syncVisitors(){
+      if(connected)return loadBook();
+      const request=++visitorRevision;
+      try{
+        const bookings=await visitorAPI({action:"visitors"});
+        if(request!==visitorRevision)return;
+        $("visitorWarning").hidden=true;
+        const next=JSON.stringify(bookings);
+        if(next===visitorSnapshot)return;
+        linked=bookings;visitorSnapshot=next;
+        for(let j=queue.length-1;j>=0;j--)if(queue[j].id)queue.splice(j,1);
+        for(const {id,name,version,rows} of linked)for(const {date,confirmed,pending} of rows){
+          const base={id,name,version,date,i:(date-start)/day};
+          if(confirmed)queue.push({...base,n:confirmed,status:"Approved"});
+          if(pending)queue.push({...base,n:pending});
+        }
+        render();
+        if(kind==="visitor")listPlans();
+        if(pop.open&&pop.querySelector(".request"))review(reviewDate);
+      }catch{if(request===visitorRevision)$("visitorWarning").hidden=false}
+    }
+    const visitors=()=>[...new Set(queue.filter(r=>!r.id&&(!r.status||r.status==="Approved")).map(r=>r.name))];
     function listPlans(){
       const term=$("findPlan").value.trim().toLowerCase();
+      const total=$("volunteerTotal");
+      total.hidden=kind!=="volunteer";
+      if(!total.hidden){
+        const people=helpers(selected);
+        const guests=people.reduce((sum,v)=>sum+countFor(v,selected)-1,0);
+        const portions=people.length+guests;
+        total.textContent=kitchenDate(selected)+" · "+portions+(portions===1?" lunch":" lunches")+" ("+people.length+(people.length===1?" volunteer":" volunteers")+" + "+guests+(guests===1?" guest":" guests")+")";
+      }
       const list=$("planList");
       list.replaceChildren();
-      function entry(type,name,description,open){
+      function entry(type,name,description,open,counts=""){
         if(kind && type!==kind || !name.toLowerCase().includes(term))return;
         const row=document.createElement("button");
         row.className="plan";
         row.onclick=open;
         row.innerHTML='<span><b></b><small></small></span><span aria-hidden="true">›</span>';
         row.querySelector("b").textContent=name;
-        row.querySelector("small").textContent=description;
+        row.querySelector("small").textContent=[description,counts].filter(Boolean).join(" · ");
         list.append(row);
       }
       masters.forEach((m,j)=>entry("house",m.name,
         (mastersAtLunch(0).includes(m)?"Lunch today":"No lunch today")+(m.away.length?" · Dates away":""),()=>editMaster(j)));
       for(const name of visitors()){
-        const rows=queue.filter(r=>r.name===name&&(!r.status||r.status==="Approved"));
+        const rows=queue.filter(r=>!r.id&&r.name===name&&(!r.status||r.status==="Approved"));
         const sizes=[...new Set(rows.map(r=>r.n))];
         const dates=rows.length===1?short(rows[0].i):rows.length+" dates";
         const qty=sizes.length===1?sizes[0]+(sizes[0]===1?" person":" people"):"Group size varies";
         entry("visitor",name,`${dates} · ${qty}${rows.some(r=>!r.status)?" · Pending":""}`,()=>editVisitor(name));
       }
+      linked.forEach(({name,rows,id,email,photo,event})=>{
+        const info=rows.map(r=>title((r.date-start)/day)+" · "+[r.confirmed&&r.confirmed+" confirmed",r.pending&&r.pending+" pending",r.declined&&r.declined+" declined"].filter(Boolean).join(", "));
+        entry("visitor",name,rows.length+(rows.length===1?" date":" dates")+(rows.some(r=>r.pending)?" · Pending":""),()=>{
+          pop.innerHTML='<div class="row"><h2></h2>'+btn("Close","pop.close()","link")+'</div>';
+          pop.querySelector("h2").textContent=name;
+          if(connected){
+            const line=document.createElement("p");line.textContent=[email,photo,event].join(" · ");pop.append(line);
+            const edit=document.createElement("button");edit.textContent="Edit lunch dates";edit.onclick=()=>visitorMeals(id);pop.append(edit);
+
+          }
+          info.forEach(text=>{const line=document.createElement("p");line.textContent=text;pop.append(line)});
+          if(rows.some(r=>r.pending))pop.insertAdjacentHTML("beforeend",btn("Review requests","review()"));
+          pop.showModal();
+        });
+      });
       volunteers.forEach((v,j)=>{
         const period=v.stay ? "Staying from "+short(v.stay.from)+(v.stay.until===null?" · Ongoing":" to "+short(v.stay.until)) : "";
         const summary=[period,v.weekly.map(k=>weekdays[k]).join(", "),...v.extra.map(short)].filter(Boolean).join(" · ");
-        entry("volunteer",v.name,(summary||"No meals planned")+(v.away.length?" · Dates away":""),()=>editVolunteer(j));
+        entry("volunteer",v.name,(summary||"No meals planned")+(v.away.length?" · Dates away":""),()=>editVolunteer(j),guestSummary(v));
       });
       submitted.forEach(v=>{
         const regular=v.weekly.length?v.weekly.map(k=>weekdays[k]).join(", ")+" from "+short(v.from):"";
         const dates=[regular,...v.extra.map(short)].filter(Boolean).join(" · ")||"No lunches planned";
-        entry("volunteer",v.name,dates+" · Volunteer form",()=>{
+        entry("volunteer",v.name,[dates,guestSummary(v)].filter(Boolean).join(" · "),()=>{
           pop.innerHTML='<div class="row"><h2></h2>'+btn("Close","pop.close()","link")+'</div><p></p>';
           pop.querySelector("h2").textContent=v.name;
           pop.querySelector("p").textContent=dates;
           const note=text=>{const p=document.createElement("p");p.textContent=text;pop.append(p)};
           v.away.forEach(([a,b])=>note("Away · "+short(a)+(a===b?"":" to "+short(b))));
-          Object.entries(v.guests).sort().forEach(([d,n])=>note(short(index(d))+" · "+n+(n===1?" guest":" guests")));
+          if(guestSummary(v))note(guestSummary(v));
           note("Open the volunteer form using this name to change these lunches.");
           pop.showModal();
         });
       });
       if(!list.childElementCount)list.textContent="No matching names.";
     }
-    function planForm(heading,content,save){
+    function settingsForm(heading,body,command){
+      pop.innerHTML='<form><h2></h2>'+body+'<p role="alert"></p><div class="row"><button type="button" onclick="pop.close()">Cancel</button><button class="primary">Save changes</button></div></form>';
+      pop.querySelector("h2").textContent=heading;
+      pop.querySelector("form").onsubmit=async e=>{
+        e.preventDefault();
+        const form=e.currentTarget, payload=command(form);
+        if(!payload)return;
+        const submit=form.querySelector(".primary");
+        submit.disabled=true;
+        if(await loadBook(payload)&&form.isConnected)pop.close();
+        submit.disabled=false;
+      };
+      pop.showModal();
+    }
+    async function checkEmailQuota(){
+      const button=$("checkQuota"),status=$("quotaStatus");
+      button.disabled=true;
+      status.textContent="Checking…";
+      try {
+        const response=await fetch("/preview-book",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"emailQuota"})});
+        if(!response.ok)throw Error();
+        const quota=await response.json();
+        if(quota.connected===false)status.textContent="No sending account connected.";
+        else if(quota.unlimited)status.textContent="No daily sending limit.";
+        else if(Number.isSafeInteger(quota.remaining)&&quota.remaining>=0)
+          status.textContent=quota.remaining.toLocaleString("en-AU")+" recipient"+(quota.remaining===1?"":"s")+" remaining · rolling 24 hours";
+        else throw Error();
+      } catch {
+        status.textContent="Couldn’t check the allowance. Please try again.";
+      } finally {
+        button.disabled=false;
+      }
+    }
+    function preferencesDialog(){
+      const addresses=new Set(notifications.split(",").map(a=>a.trim()).filter(Boolean));
+      function renderAddresses(){
+        const list=$("notifyList");
+        list.replaceChildren();
+        for(const address of addresses){
+          const row=document.createElement("div"),text=document.createElement("span"),remove=document.createElement("button");
+          row.className="row";
+          text.textContent=address;
+          remove.type="button";remove.className="link";remove.textContent="Remove";
+          remove.setAttribute("aria-label","Remove "+address);
+          remove.onclick=()=>{addresses.delete(address);renderAddresses()};
+          row.append(text,remove);list.append(row);
+        }
+      }
+      function addAddresses(){
+        const input=$("notify");
+        if(!input.reportValidity())return false;
+        for(const email of input.value.split(",").map(a=>a.trim()).filter(Boolean))addresses.add(email);
+        input.value="";renderAddresses();return true;
+      }
+      settingsForm("Settings",`<label>Pack dinner for arrivals after<input id="packTime" required type="time" value="${String(Math.floor(packAfter/60)).padStart(2,'0')}:${String(packAfter%60).padStart(2,'0')}"></label>
+        <label>Late day visitor lunch requests<select id="lateMode"><option value="review">Require approval</option><option value="auto">Confirm automatically</option></select></label>
+        <small>Applies to new requests and extra portions. Existing pending requests stay in the queue.</small>
+        <label for="notify">Organiser notification emails</label>
+        <div id="notifyList" aria-live="polite"></div>
+        <div class="notify-entry"><input id="notify" type="email" multiple placeholder="Email address"><button type="button" id="addNotify">Add</button></div>
+        <small>Preview only. No emails are sent.</small>
+        <div class="row" style="margin-top:12px"><b>Email allowance</b><button type="button" id="checkQuota" onclick="checkEmailQuota()">Refresh</button></div>
+        <small id="quotaStatus" role="status"></small>
+        <label>Keep private application details for (days)<input id="keepDays" type="number" required min="1" max="3650" value="${retentionDays}"></label>
+        <small>Count from the end of the retreat or departure, whichever is later. After this, the preview clears health details, contact details, emergency contacts and the photo reference.</small><p><a href="/spreadsheet.xlsx">Download sample spreadsheet</a></p>`,()=>{
+          if(!addAddresses())return;
+          const days=$("keepDays").valueAsNumber;
+          if(days<retentionDays&&!confirm("Shortening this period can immediately clear older records’ private details. Continue?"))return;
+          return {action:"retention",days,packTime:$("packTime").value,reviewLate:$("lateMode").value==="review",notifications:[...addresses].join(", ")};
+        });
+      checkEmailQuota();
+      $("lateMode").value=approvalRequired?"review":"auto";
+      renderAddresses();
+      $("addNotify").onclick=()=>{if(addAddresses())$("notify").focus()};
+      $("notify").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("addNotify").click()}};
+    }
+    function visitorMeals(id){
+      const visitor=linked.find(v=>v.id===id);
+      const [,event,first,last]=eventDates.find(e=>e[0]===visitor.event);
+      let body="<p>"+escapeText(event)+"</p><small>Include the contact. Leave blank for no lunch. Review pending requests separately.</small>";
+      for(let date=Date.parse(first);date<=Date.parse(last);date+=day){
+        const row=visitor.rows.find(r=>r.date===date);
+        const i=(date-start)/day;
+        body+=`<label class="qty">${short(i)}${row?.pending?" · Pending":""}<input name="${iso(i)}" type="number" min="0" max="5" value="${row?.confirmed||""}" ${row?.pending?"disabled":""}></label>`;
+      }
+      settingsForm(visitor.name,body,form=>({action:"visitorMeals",id,counts:Object.fromEntries(Array.from(new FormData(form),([date,n])=>[date,+n]))}));
+    }
+    function planForm(heading,content,save,getPerson){
       pop.innerHTML=`<form><h2></h2>${content}<p role="alert" id="warning"></p><div class="row">
         <button type="button" onclick="pop.close()">Cancel</button><button class="primary">Save changes</button></div></form>`;
       pop.querySelector("h2").textContent=heading;
-      pop.querySelector("form").onsubmit=e=>{
+      pop.querySelector("form").onsubmit=async e=>{
         e.preventDefault();
         const undo=save();
         if(!undo)return;
@@ -722,6 +976,11 @@
             $("warning").textContent="Check manual adjustments for "+short(i)+" before saving.";
             return;
           }
+        }
+        if(connected&&getPerson){
+          const person=getPerson();
+          undo();
+          if(!await loadBook({action:"plan",person}))return;
         }
         pop.close();render();listPlans();
       };
@@ -764,13 +1023,13 @@
           const record={name,from:index($("firstLunch").value),until:$("lastLunch").value?index($("lastLunch").value):null,away:readAbsences()};
           if(j<0)masters.push(record);else masters[j]=record;
           return ()=>j<0?masters.pop():masters[j]=old;
-        });
+        },()=>({...masters[j<0?masters.length-1:j],id:old.id,group:"Dharma Masters"}));
       $("masterName").value=old.name;
       $("firstLunch").oninput=()=> $("lastLunch").min=$("firstLunch").value;
       setupAbsences(old);
     }
     function editVisitor(name){
-      const rows=queue.filter(r=>r.name===name&&(!r.status||r.status==="Approved"));
+      const rows=queue.filter(r=>!r.id&&r.name===name&&(!r.status||r.status==="Approved"));
       const dates=Array.from({length:7},(_,i)=>i);
       planForm(name,`<p>Day visitor · Amitabha Recitation Retreat</p>
         <small>Count everyone including the contact. Leave unused days blank. Clear a number to cancel that lunch.</small>
@@ -804,32 +1063,59 @@
               <label>From<input id="vFrom" type="date" min="${iso(0)}" value="${old.stay?iso(old.stay.from):""}"></label>
               <label>Until (optional)<input id="vUntil" type="date" value="${old.stay?.until!=null?iso(old.stay.until):""}"></label>
             </div>
-            <small>Meals continue daily through the end date or indefinitely if blank.</small>
+            <label>Gender for overnight arrangements<select id="stayGender"><option value="">Not specified</option>${["Male","Female","Other"].map(g=>'<option '+(old.stay?.gender===g?'selected':'')+'>'+g+'</option>').join("")}</select></label>
+            <small>Until is the departure date. Meals include that day. Leave blank for an ongoing stay.</small>
             <div class="week">${[[3,"Breakfast"],[0,"Lunch"],[1,"Dinner"]].map(([k,label])=>`<label><input type="checkbox" value="${k}" ${(old.stay?.meals??[]).includes(k)?"checked":""}>${label}</label>`).join("")}</div>
             <small>Dates away pause all meals. Lunch is counted once even if already scheduled.</small>
           </fieldset>
         </details>
+        <details id="guestSection"><summary>Lunch guests</summary>
+        <div id="guestRows"></div><button type="button" id="addGuest">+ Add guests</button></details>
         <div id="awayDays"></div>`,()=>{
           const name=$("volName").value.trim();
           const weekly=[...pop.querySelectorAll("#regularDays input:checked")].map(el=>+el.value);
           const fieldset=$("periodFields");
-          if(!$("vFrom").value&&($("vUntil").value||fieldset.querySelector(":checked"))){
+          if(!$("vFrom").value&&($("vUntil").value||fieldset.querySelector("input:checked"))){
             fieldset.closest("details").open=true;
             $("warning").textContent="Please choose a start date for the stay.";return;
           }
           const stay=$("vFrom").value?{
-            from:index($("vFrom").value),until:$("vUntil").value?index($("vUntil").value):null,
+            gender:$("stayGender").value,from:index($("vFrom").value),until:$("vUntil").value?index($("vUntil").value):null,
             meals:[...pop.querySelectorAll("#periodFields input:checked")].map(el=>+el.value)
           }:null;
           if(stay&&!stay.meals.length){fieldset.closest("details").open=true;$("warning").textContent="Choose a daily meal for this stay.";return}
           if(!name||(!stay&&!weekly.length&&!extra.size&&j<0)){
             $("warning").textContent="Enter a name and choose lunch dates, regular days or a stay.";return;
           }
-          const record={name,stay,weekly,extra:[...extra].sort((a,b)=>a-b),away:readAbsences()};
+          const record={name,stay,weekly,from:old.from??0,until:old.until??null,extra:[...extra].sort((a,b)=>a-b),away:readAbsences()};
+          record.guests={};
+          for(const row of $("guestRows").children){
+            const [d,n]=row.querySelectorAll("input");
+            if(!eats({...record,away:[]},index(d.value))||record.guests[d.value]){
+              $("guestSection").open=true;
+              $("warning").textContent="Please enter guests once per date and select the volunteer’s lunch for that day.";return;
+            }
+            record.guests[d.value]=Number(n.value);
+          }
           if(j<0)volunteers.push(record);else volunteers[j]=record;
           return ()=>j<0?volunteers.pop():volunteers[j]=old;
-        });
+        },()=>({...volunteers[j<0?volunteers.length-1:j],id:old.id,group:"Volunteers"}));
       $("volName").value=old.name;
+      function addGuest(d="",n=1){
+        $("guestSection").open=true;
+        const row=document.createElement("div");
+        row.innerHTML='<div class="pair dates"><label>Lunch date<input type="date" required></label><label>Guests excluding volunteer<input type="number" min="1" required></label></div><button type="button" class="link">Remove</button>';
+        const [dateField,count]=row.querySelectorAll("input");
+        dateField.min=iso(0);dateField.value=d;count.value=n;
+        row.querySelector("button").onclick=()=>row.remove();
+        $("guestRows").append(row);
+      }
+      $("addGuest").onclick=()=>{
+        const incomplete=$("guestRows").querySelector("input:invalid");
+        if(incomplete){incomplete.focus();incomplete.reportValidity();return}
+        addGuest();
+      };
+      Object.entries(old.guests||{}).forEach(([d,n])=>addGuest(d,n));
       function updateStay(){
         $("vUntil").min=$("vFrom").value||iso(0);
       }
@@ -865,8 +1151,9 @@
        ["Amy Chen", "3:45 pm"], ["Daniel Chen", "3:45 pm"]],
       [["Grace Wong", "1:15 pm"]],
     ];
+    if(connected)packedArrivals.length=0;
     function meals(i) {
-      let overnight = [
+      let overnight = connected?[0,0,0,0]:[
         [20, 24, packedArrivals[0].length, 18],
         [25, 25, packedArrivals[1].length, 25],
         [23, 23, 0, 25],
@@ -903,6 +1190,8 @@
       return { rows, l, d, p, b, total: l + d, pending };
     }
     function render() {
+
+      const expanded=$("hero").querySelector("details")?.open;
       const { rows, l, d, p, b, total, pending } = meals(selected);
       $("requests").textContent = `Lunch requests (${queue.filter(r => !r.status).length})`;
       $("hero").innerHTML =
@@ -917,8 +1206,8 @@
  <span class="wide">${pendingButton(selected, pending)}</span></div>
  <div class="row actions"><span class="phone">${pendingButton(selected, pending)}</span>${btn("Adjust meals", "adjust()", "primary")}</div></div>
  ${stays.filter(s=>s.from===selected&&s.status==="Approved"&&!s.time&&s.guests.some(g=>g[3].includes("D"))).map(s=>btn("Check arrival time for dinner · "+escapeText(s.guests[0][0]),"openStay("+stays.indexOf(s)+")","link")).join("")}
- <details><summary>Meal breakdown & notes</summary><button class="link" onclick="roster(${selected})">View meal list</button><p class="muted">Breakfast · ${b}<br>Packed dinners for late arrivals are included in the total.</p><table class="breakdown"><tr><th>Source</th><th>Total</th><th>Lunch</th><th>Dinner</th><th>Pack</th><th>B’fast</th></tr>
- ${rows.map((v, j) => "<tr><td>" + ["Dharma Masters", "Overnight guests", "Day visitors", "Volunteers", "Manual adjustments"][j] + "</td><td>" + (v[0] + v[1]) + "</td>" + v.map((x) => "<td>" + x + "</td>").join("") + "</tr>").join("")}</table><div id="notes"></div></details></section>`;
+ <details${expanded?" open":""}><summary>Meal breakdown</summary><button class="link" onclick="roster(${selected})">View meal list</button><p class="muted">Breakfast · ${b}</p><table class="breakdown"><tr><th>Source</th><th>Total</th><th>Lunch</th><th>Dinner</th><th>Pack</th><th>Brekky</th></tr>
+ ${rows.map((v,j)=>`<tr><td>${mealGroups[j]}</td>${[v[0]+v[1],...v].map((n,k)=>mealCell(n,j,k-1)).join("")}</tr>`).join("")}</table><p class="muted">Packed dinners for late arrivals are included in the total.</p><div id="notes"></div></details></section>`;
       document
         .querySelector(".prev")
         .setAttribute("aria-label", "Previous day");
@@ -952,10 +1241,14 @@
       });
       upcoming();
     }
-    function selectDay(i) {
+    function setKitchenDay(i,anchor=false) {
       selected = i;
+      if(anchor||i===0||i<listStart||i>=listStart+days)listStart=i;
       month =
         (date(i).getUTCFullYear() - 2026) * 12 + date(i).getUTCMonth() - 11;
+    }
+    function selectDay(i) {
+      setKitchenDay(i);
       render();
       window.scrollTo(0, 0);
     }
@@ -963,19 +1256,21 @@
       calendar = c;
       upcoming();
     }
+    function eventsOn(i){const d=iso(i);return eventDates.filter(e=>d>=e[2]&&d<=e[3])}
     function upcoming() {
       $("list").className = calendar ? "" : "on";
       $("cal").className = calendar ? "on" : "";
       if (!calendar) {
         $("future").innerHTML =
           '<table><tr><th>Date</th><th><span class="wide">Total lunch<br>portions</span><span class="phone">Portions</span></th><th>Pending<span class="wide"><br>portions</span></th><th class="wide">Lunch</th><th class="wide">Dinner</th><th>Pack</th><th class="wide">Breakfast</th></tr>' +
-          Array.from({ length: days }, (_, i) => {
+          Array.from({ length: days }, (_, offset) => {
+            const i=listStart+offset;
             const m = meals(i);
-            return `<tr class="${i === selected ? "selected" : ""}"><td>${btn(short(i), "selectDay(" + i + ")", "link")}</td><td>${m.total}</td><td>${pendingButton(i, m.pending, true)}</td><td class="wide">${m.l}</td><td class="wide">${m.d}</td><td>${packButton(i, m.p, true)}</td><td class="wide">${m.b}</td></tr>`;
+            return `<tr class="${eventsOn(i).length?"event-day ":""}${i === selected ? "selected" : ""}"><td>${btn(short(i), "selectDay(" + i + ")", "link")}</td><td>${m.total}</td><td>${pendingButton(i, m.pending, true)}</td><td class="wide">${m.l}</td><td class="wide">${m.d}</td><td>${packButton(i, m.p, true)}</td><td class="wide">${m.b}</td></tr>`;
           }).join("") +
           '</table><div class="center">' +
           btn("See 7 more days", "days+=7;upcoming()") +
-          (days > 7 ? " " + btn("Show first week", "days=7;upcoming()") : "") +
+          (days > 7 ? " " + btn("Show first week", "days=7;if(selected>=listStart+days)listStart=selected;upcoming()") : "") +
           "</div>";
         return;
       }
@@ -997,7 +1292,7 @@
         html += btn(
           date(i).getUTCDate() + "<b>" + meals(i).total + "</b>",
           "selectDay(" + i + ")",
-          (i === selected ? "on " : "") + (i === 0 ? "today" : ""),
+          (eventsOn(i).length?"event-day ":"")+(i === selected ? "on " : "") + (i === 0 ? "today" : ""),
         );
       $("future").innerHTML = html + "</div>";
     }
@@ -1017,11 +1312,11 @@
       const label = `${count} dinner${count === 1 ? "" : "s"} to pack`;
       return `<button class="pack" aria-label="${label} on ${title(i)}. View arrivals" onclick="showPacking(${i})">${compact ? count : label}</button>`;
     }
-    function showPacking(i) {
-      const arrivals = [...(packedArrivals[i] || []),...stays.flatMap(s=>s.status==="Approved" && s.from===i ? s.guests.filter(g=>needsPack(s,g)).map(g=>[g[0],s.time]) : [])];
+    function showPacking(i,focus=-1) {
+      const arrivals = focus===4?[]:[...(packedArrivals[i] || []),...stays.flatMap(s=>s.status==="Approved" && s.from===i ? s.guests.filter(g=>needsPack(s,g)).map(g=>[g[0],s.time]) : [])];
       arrivals.sort((a,b)=>arrivalMinutes(a[1])-arrivalMinutes(b[1]));
-      const changes = edits.filter(e => e.from <= i && i <= e.to && e.v[2]);
-      pop.innerHTML = `<div class="row"><h2>Dinners to pack · ${meals(i).p}</h2>${btn("Close","pop.close()","link")}</div>
+      const changes = focus===1?[]:edits.filter(e => e.from <= i && i <= e.to && e.v[2]);
+      pop.innerHTML = `<div class="row"><h2>Dinners to pack · ${focus<0?meals(i).p:meals(i).rows[focus][2]}</h2>${btn("Close","pop.close()","link")}</div>
         <small>${title(i)}</small>
         ${arrivals.length ? '<table><tr><th>Guest</th><th>Arrival</th></tr></table>' : ""}
         ${changes.length ? '<p>Manual adjustments</p>' : ""}`;
@@ -1057,7 +1352,7 @@
  <label>Note (optional)<input id="note" placeholder="E.g. JMS away for lunch"></label>
  <div id="err" role="alert"></div><div class="row"><button type="button" onclick="pop.close()">Cancel</button><button class="primary">Save changes</button></div></form>`;
       $("note").value = e.note;
-      pop.querySelector("form").onsubmit = (event) => {
+      pop.querySelector("form").onsubmit = async (event) => {
         event.preventDefault();
         const from = index($("from").value),
           to = index($("to").value || $("from").value),
@@ -1074,7 +1369,7 @@
         const old = edits.slice();
         if (j >= 0) edits.splice(j, 1);
         if (v.some(Boolean))
-          edits.push({ from, to, v, note: $("note").value.trim() });
+          edits.push({ id:e.id,from, to, v, note: $("note").value.trim() });
         for (const range of [{ from, to }, e])
           for (let i = range.from; i <= range.to; i++) {
             const { l, d, p, b } = meals(i);
@@ -1087,6 +1382,11 @@
               return;
             }
           }
+        if(connected){
+          const proposed=edits.slice();
+          edits.splice(0,edits.length,...old);
+          if(!await loadBook({action:"adjust",edits:proposed}))return;
+        }
         pop.close();
         selectDay(from);
         document.querySelector("details").open = true;
@@ -1107,7 +1407,7 @@
       const items = overnight + queue.map((r, j) => {
         if (r.status || (i !== undefined && i !== r.i)) return "";
         return `<div class="request">
-          <div class="row"><b>${r.name}</b><span>${i === undefined ? short(r.i) + " · " : ""}${r.n>1?`<strong class="pack">${r.n} lunches</strong>`:"1 lunch"}</span></div>
+          <div class="row"><b>${escapeText(r.name)}</b><span>${i === undefined ? (r.id?title(r.i):short(r.i)) + " · " : ""}${r.n>1?`<strong class="pack">${r.n} lunches</strong>`:"1 lunch"}</span></div>
           ${btn(r.n>1?`Approve ${r.n} & email`:"Approve & email", `decide(${j},true)`, "primary")}${btn("Decline", `decide(${j},false)`)}
         </div>`;
       }).join("");
@@ -1118,13 +1418,30 @@
         <p class="muted">Preview only. No emails are sent.</p>`;
       if (!pop.open) pop.showModal();
     }
-    function decide(j, ok) {
+    async function decide(j, ok) {
+      const item=queue[j];
+      if(item.id){
+        const dialog=pop.firstElementChild;
+        pop.querySelectorAll(".request button").forEach(b=>b.disabled=true);
+        let message;
+        try{
+          await visitorAPI({action:"decide",id:item.id,date:item.date,version:item.version,approve:ok});
+          if(ok)setKitchenDay(item.i,true);
+          message=item.name+" · "+(ok?"Approved":"Declined")+" · "+title(item.i);
+        }catch{message="Could not save. Please check the latest request."}
+        await syncVisitors();
+        if(pop.open&&(pop.firstElementChild===dialog||pop.querySelector(".request")||pop.querySelector("[role=status]"))){
+          review(reviewDate);pop.querySelector("[role=status]").textContent=message;
+        }
+        return;
+      }
+      if(ok)setKitchenDay(item.i,true);
       queue[j].status = ok ? "Approved" : "Declined";
       render();
       review(reviewDate);
       pop.querySelector("[role=status]").textContent = queue[j].name + " · " + queue[j].status;
     }
-    const retreats = ["Amitabha Recitation Retreat · 5–11 Dec 2026","Guan Yin Retreat · 9–11 Jan 2027"];
+    const retreats = ["Amitabha Recitation Retreat · 5–11 Dec 2026","Guan Yin Retreat · 9–11 Jan 2027","Amitabha Buddha Recitation Retreat · 12–18 Dec 2027"];
     retreats.forEach((name,j)=>$("retreat").add(new Option(name,j)));
     $("retreat").add(new Option("All retreats","all"));
     const stays = [
@@ -1143,7 +1460,31 @@
     ];
     // Fictional names for the sample kitchen totals.
     const guestNames = ["Alice Wu","Ben Lau","Carol Lim","Dean Lu","Ella Ho","Finn Li","Grace Tan","Helen Lam","Ian Lee","Joan Ng","Ken Ma","Lily Sun","Max Yu","Nina Ko","Oscar Lu","Penny Gu","Quinn Yan","Ruby Hu","Simon Lo","Tina Fan",...packedArrivals.flat().map(a=>a[0])];
-    function roster(i,k=0){
+    const mealGroups=["Dharma Masters","Overnight guests","Day visitors","Volunteers","Manual adjustments"];
+    function mealCell(n,j,k){
+      if(!n)return "<td>0</td>";
+      const label=["total","lunch","dinner","packed dinners","breakfast"][k+1];
+      const action=k===2?"showPacking("+selected+","+j+")":"roster("+selected+","+k+","+j+")";
+      return `<td><button class="meal-count" aria-label="${mealGroups[j]}, ${label} ${n}" onclick="${action}">${n}</button></td>`;
+    }
+    function roster(i,k=0,focus=-1){
+      if(k===-1){
+        const lists=[];
+        for(const meal of [0,1]){
+          roster(i,meal,focus);
+          const section=$("names").querySelector("details");
+          if(section){
+            section.querySelector("summary").prepend(meal===0?"Lunch · ":"Dinner · ");
+            lists.push(section);
+          }
+        }
+        pop.querySelector("h2").textContent=mealGroups[focus];
+        pop.querySelector(".meal-tabs").remove();
+        const row=meals(i).rows[focus];
+        pop.querySelector("p b").textContent=(row[0]+row[1])+" portions";
+        $("names").replaceChildren(...lists);
+        return;
+      }
       const m=meals(i);
       const labels=["Lunch","Dinner","Pack","Breakfast"];
       const lines=[];
@@ -1174,20 +1515,29 @@
       <p>${title(i)}</p><div class="meal-tabs">${[0,1,3].map(x=>btn(labels[x],`roster(${i},${x})`,x===k?"on":"")).join("")}</div>
       <p><b>${[m.l,m.d,m.p,m.b][k]} confirmed</b></p>
       <div id="names"></div>`;
-      let table;
+      let table,skip=false;
       for(const [name,n,heading] of lines){
         if(heading){
+          skip=focus>=0&&mealGroups[focus]!==name;
+          if(skip)continue;
           const section=document.createElement("details");
+          section.open=focus>=0;
           section.innerHTML='<summary></summary><table><tr><th>Name or entry</th><th>Meals</th></tr></table>';
           section.querySelector("summary").textContent=name+" · "+n;
           table=section.querySelector("table");
-          if(name==="Day visitors"||name==="Volunteers") table.insertAdjacentHTML("beforebegin","<small>Each contact’s total includes their guests.</small>");
+          if(name==="Volunteers")table.insertAdjacentHTML("beforebegin","<small>Each volunteer's total includes their guests.</small>");
+          if(name==="Day visitors") table.insertAdjacentHTML("beforebegin","<small>Each contact’s total includes their guests.</small>");
           $("names").append(section);
           continue;
         }
+        if(skip)continue;
         const row=table.insertRow();
         row.insertCell().textContent=name;
         row.insertCell().textContent=n;
+      }
+      if(focus>=0){
+        pop.querySelector("p b").textContent=mealGroups[focus]+" · "+m.rows[focus][k];
+        pop.querySelector(".meal-tabs").replaceChildren(document.createTextNode(labels[k]));
       }
       if(!pop.open)pop.showModal();
       pop.scrollTop=0;
@@ -1198,7 +1548,14 @@
       return (h%12+(period==="pm"?12:0))*60+m;
     }
     function needsPack(s,g){
-      return Boolean(s.time)&&arrivalMinutes(s.time)>660 && g[3].includes("D");
+      return Boolean(s.time)&&arrivalMinutes(s.time)>packAfter && g[3].includes("D");
+    }
+    function firstMealDay(s){
+      // Arrival and departure can have different selections to the days between.
+      for(const i of [s.from,Math.min(s.from+1,s.to),s.to]){
+        if(stayMeals(s,i).some(Boolean))return i;
+      }
+      return s.from;
     }
     function stayMeals(s,i) {
       if(i<s.from || i>s.to) return [0,0,0,0];
@@ -1231,8 +1588,8 @@
       return `<span class="${cls}">${label}${arrow}</span>`;
     }
     function workCounts(){
-      const pending=stays.filter(s=>!s.status).length;
-      const emails=stays.filter(needsEmail).length;
+      const pending=stays.filter(s=>visibleEvent(s.event)&&!s.status).length;
+      const emails=stays.filter(s=>visibleEvent(s.event)&&needsEmail(s)).length;
       $("rTab").textContent="Registrations"+(pending+emails?" ("+(pending+emails)+")":"");
       const active=$("retreat").value==="all"?$("filter").value:"";
       $("work").innerHTML=[[pending,"Pending","Awaiting approval"],[emails,unsent,"Emails to send"]]
@@ -1252,12 +1609,111 @@
       $("filter").value=reset?"":email?unsent:"Pending";
       listStays();
     }
-    function markSent(j,checked){
-      stays[j].sent=checked;
+    let stayRevision=0,activeStay=-1;
+    async function stayAPI(action,record){
+      const response=await fetch("/preview-stay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,record})});
+      if(!response.ok)throw Error();
+      return response.json();
+    }
+    async function syncStays(first=false){
+      const request=++stayRevision;
+      try{
+        const items=await stayAPI("list");
+        if(request!==stayRevision)return;
+        let changed=false;
+        for(const item of items){
+          const j=stays.findIndex(s=>s.id===item.id);
+          if(j<0){stays.push(item);changed=true}
+          else if(stays[j].version<item.version){stays[j]=item;changed=true}
+        }
+        if(changed){
+          render();workCounts();
+          if(!$("registrations").hidden){
+            if(!$("directory").hidden)listStays();
+            else if(!pop.open&&activeStay>=0)openStay(activeStay);
+          }
+        }
+        if(first&&location.hash.startsWith("#stay=")){
+          const j=stays.findIndex(s=>s.id===location.hash.slice(6));
+          if(j<0)throw Error();
+          openStay(j);
+        }
+      }catch{$("stayWarning").hidden=false}
+    }
+    async function persistStay(j,draft){
+      if(!draft.id){stays[j]=draft;return true}
+      try{
+        const {organiserNote,...publicDraft}=draft;const saved=await stayAPI("update",publicDraft);
+        stays[j]=saved;
+        if(connected&&!await loadBook())return false;
+        return true;
+      }catch{
+        $("stayWarning").hidden=false;
+        return false;
+      }
+    }
+    async function markSent(j,checked){
+      if(!await persistStay(j,{...stays[j],sent:checked})){openStay(j);return}
       workCounts();
       $("currentStatus").innerHTML=statusBadge(stays[j]);
     }
+    let bulkMode=false;
+    const eventFor=j=>eventDates.find(e=>e[1]===retreats[j]);
+    function visibleEvent(j){return !connected||$("past").checked||eventFor(j)?.[3]>=iso(0)}
+    function retreatOptions(){
+      const field=$("retreat"),was=field.value;
+      field.replaceChildren(new Option("All retreats","all"));
+      retreats.forEach((title,j)=>{if(visibleEvent(j))field.add(new Option(title,j))});
+      field.value=was!=="all"&&visibleEvent(+was)?was:"all";
+    }
+    function pickAll(value){document.querySelectorAll(".picked").forEach(n=>n.checked=value);pickedCount()}
+    function pickedCount(){
+      const all=[...document.querySelectorAll(".picked")],n=all.filter(el=>el.checked).length;
+      $("allPicked").checked=n>0&&n===all.length;
+      $("allPicked").indeterminate=n>0&&n<all.length;
+      $("applyBulk").disabled=!n;$("applyBulk").textContent="Apply ("+n+")";
+    }
+    async function applyBulk(){
+      const items=[...document.querySelectorAll(".picked:checked")].map(el=>stays[+el.value]);
+      const change=$("bulkAction").value;
+      if(!items.length||!confirm($("bulkAction").selectedOptions[0].text+" for "+items.length+" application(s)? No emails will be sent."))return;
+      $("applyBulk").disabled=true;
+      if(await loadBook({action:"bulk",change,ids:items.map(s=>s.id)})){bulkMode=false;listStays()}
+      else pickedCount();
+    }
+    function sleepers(i){
+      const result=[];
+      for(const s of stays){
+        if(s.status!=="Approved"||i<s.from||i>=s.to)continue;
+        const event=eventFor(s.event);
+        const partial=event&&(iso(s.from)>event[2]||iso(s.to)<event[3]);
+        for(const [name,gender] of s.guests)result.push({name,gender,info:short(s.from)+" – "+short(s.to)+(partial?" · Partial retreat":"")});
+      }
+      for(const v of volunteers){
+        const a=v.stay;
+        if(a&&i>=a.from&&(a.until==null||i<a.until)&&!awayOn(v,i))result.push({name:v.name,gender:a.gender,info:"Volunteer · "+short(a.from)+(a.until==null?" onwards":" – "+short(a.until))});
+      }
+      return result;
+    }
+    function moveBeds(delta){$("nightDate").value=iso(index($("nightDate").value||iso(0))+delta);renderBeds()}
+    function bedGroup(i,key){return sleepers(i).filter(p=>key==="Total"||key===(["Male","Female"].includes(p.gender)?p.gender:"Other"))}
+    function bedNames(i,key){
+      pop.innerHTML='<div class="row"><h2>'+title(i)+'</h2>'+btn("Close","pop.close()")+'</div>'+bedGroup(i,key).map(p=>'<p><b>'+escapeText(p.name)+'</b><br>'+escapeText(p.info)+'</p>').join("");
+      pop.showModal();
+    }
+    function renderBeds(){
+      const first=index($("nightDate").value||iso(0));
+      const group=["Male","Female","Other","Total"];
+      const dates=Array.from({length:7},(_,n)=>first+n);
+      if(!dates.some(i=>bedGroup(i,"Other").length))group.splice(2,1);
+      $("nights").innerHTML="<table><tr><th>Night</th>"+group.map(k=>"<th>"+({Male:"Men",Female:"Women"}[k]||k)+"</th>").join("")+"</tr>"+dates.map(i=>"<tr><td>"+short(i)+"</td>"+group.map(k=>{
+        const n=bedGroup(i,k).length;
+        return "<td>"+(n?btn(n,"bedNames("+i+",'"+k+"')","link"):"–")+"</td>";
+      }).join("")+"</tr>").join("")+"</table>"+(group.includes("Other")?"<small>Other includes unspecified gender.</small>":"");
+    }
     function changeRetreat(){
+      const selectedEvent=eventFor(+$("retreat").value);
+      $("nightDate").value=selectedEvent?iso(index(selectedEvent[2])-1):iso(0);
       $("filter").value="";
       $("search").value="";
       listStays();
@@ -1270,19 +1726,37 @@
       const filter=$("filter").value;
       $("tools").textContent=!$("filters").hidden?"Clear & close":filter?"Show all statuses":"Search & filter";
       $("tools").onclick=$("filters").hidden && filter ? changeRetreat : toggleFilters;
-      $("results").innerHTML=stays.map((s,j)=>{
-        if($("retreat").value!=="all" && (s.event??0)!==Number($("retreat").value))return "";
-        const state=statusOf(s);
-        if((filter===unsent ? !needsEmail(s) : filter && filter!==state) || !s.guests.some(g=>g[0].toLowerCase().includes(term))) return "";
-        return `<button class="stay" onclick="openStay(${j})"><span><b>${s.guests.map(g=>escapeText(g[0])).join(" &amp; ")}</b><small>${$("retreat").value==="all"?retreats[s.event??0].split(" · ")[0]+" · ":""}${short(s.from)} to ${short(s.to)} · ${s.to-s.from} nights</small></span>${statusBadge(s," ›")}</button>`;
+      if(connected){
+        $("selectMany").hidden=$("beds").hidden=$("moreOptions").hidden=false;
+        if(!$("nightDate").value)$("nightDate").value=iso(0);
+        renderBeds();
+      }
+      $("multi").hidden=!bulkMode;
+      $("selectMany").textContent=bulkMode?"Cancel selection":"Select multiple";
+      $("results").innerHTML=retreats.map((name,k)=>{
+        if(!visibleEvent(k)||($("retreat").value!=="all"&&k!==Number($("retreat").value)))return "";
+        const rows=stays.map((s,j)=>{
+          if((s.event??0)!==k)return "";
+          const state=statusOf(s);
+          if((filter===unsent?!needsEmail(s):filter&&filter!==state)||!s.guests.some(g=>g[0].toLowerCase().includes(term)))return "";
+          const names=s.guests.map(g=>escapeText(g[0])).join(" &amp; ");
+          const body=`<span><b>${names}</b><small>${short(s.from)} to ${short(s.to)} · ${s.to-s.from} nights</small></span>${statusBadge(s,bulkMode?"":" ›")}`;
+          return bulkMode?`<label class="pickrow"><input class="picked" type="checkbox" onchange="pickedCount()" value="${j}"><span class="stay">${body}</span></label>`:`<button class="stay" onclick="openStay(${j})">${body}</button>`;
+        }).join("");
+        const [title,...range]=name.split(" · ");
+        const dates=range.length?"<small>"+escapeText(range.join(" · "))+"</small>":"";
+        return rows?"<h3>"+escapeText(title)+dates+"</h3>"+rows:"";
       }).join("") || (term?"<p>No matching guests.</p>":(filter===unsent || filter.endsWith("Email needed"))?"<p>No emails left to send.</p>":filter==="Pending"?"<p>No applications awaiting approval.</p>":"<p>No applications for this selection.</p>");
+      pickedCount();
     }
-    function ageAtArrival(dob, arrival) {
-      const [day, month, year] = dob.split(" ");
-      const birthMonth = "January February March April May June July August September October November December".split(" ").indexOf(month);
-      const beforeBirthday = arrival.getUTCMonth() < birthMonth ||
-        (arrival.getUTCMonth() === birthMonth && arrival.getUTCDate() < Number(day));
-      return arrival.getUTCFullYear() - Number(year) - Number(beforeBirthday);
+    function ageAtApplication(dob,submitted){
+      const applied=new Date(submitted||iso(0));
+      if(!Number.isFinite(applied.getTime()))return "–";
+      const [year,month,day]=applied.toLocaleDateString("en-CA",{timeZone:"Australia/Brisbane"}).split("-").map(Number);
+      const [d,m,y]=dob.split(" ");
+      const birthMonth="January February March April May June July August September October November December".split(" ").indexOf(m)+1;
+      if(!birthMonth||!Number(y)||!Number(d))return "–";
+      return year-Number(y)-Number(month<birthMonth||(month===birthMonth&&day<Number(d)));
     }
     function escapeText(value){
       const span=document.createElement("span");
@@ -1302,6 +1776,7 @@
         return (h%12||12)+":"+m+(+h<12?" am":" pm");
       };
       const fields={phone:"Phone",email:"Email",health:"Health & special needs",contact:"Emergency contact and relationship",emergency:"Emergency phone",practice:"Buddhist background",remarks:"Remarks"};
+      if(s.cleared)for(const key of ["phone","email","contact","health","emergency"])delete fields[key];
       pop.innerHTML=`<form id="stayEdit">
       <div class="row"><h2>Edit application</h2><button type="button" onclick="pop.close()">Cancel</button></div>
       <p>${escapeText(s.guests[0][0])} · ${retreats[s.event??0]}</p>
@@ -1322,7 +1797,7 @@
       for(const key of Object.keys(fields))$("edit-"+key).value=s[key]??"0491 570 009";
       const form=$("stayEdit");
       form.addEventListener("invalid",e=>{const section=e.target.closest("details");if(section)section.open=true},true);
-      form.onsubmit=e=>{
+      form.onsubmit=async e=>{
         e.preventDefault();
         const from=index($("arrive").value),to=index($("depart").value);
         const warn=message=>$("editWarning").textContent=message;
@@ -1344,13 +1819,39 @@
             return warn("Check meal adjustments for "+short(i)+" before changing this stay.");
           }
         }
+        stays[j]=s;
+        if(!await persistStay(j,draft))return warn("Unable to save. Reload the latest application.");
         render();
         openStay(j);
       };
       pop.showModal();
       pop.scrollTop=0;
     }
+    function editOrganiserNote(j){
+      const s=stays[j];
+      pop.innerHTML=`<form id="noteForm">
+        <h2>Organiser note</h2>
+        <p>${escapeText(s.guests[0][0])}</p>
+        <label>Internal note<textarea rows="5" maxlength="4000" id="organiserNote"></textarea></label>
+        <p class="muted">Only for organisers. Please keep health and contact details in their own fields so they can be cleared on schedule.</p>
+        <div role="alert"></div>
+        <div class="row"><button type="button" onclick="pop.close()">Cancel</button><button class="primary" type="submit">Save note</button></div>
+      </form>`;
+      $("organiserNote").value=s.organiserNote||"";
+      $("noteForm").onsubmit=async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const text=$("organiserNote").value;
+        form.querySelectorAll("button").forEach(b=>b.disabled=true);
+        const ok=await loadBook({action:"note",id:s.id,text});
+        if(ok)openStay(stays.findIndex(r=>r.id===s.id));
+        else form.querySelectorAll("button").forEach(b=>b.disabled=false);
+      };
+      pop.showModal();
+      $("organiserNote").focus();
+    }
     function openStay(j){
+      activeStay=j;
       if(pop.open)pop.close();
       switchView(true);
       $("directory").hidden=true;
@@ -1365,22 +1866,26 @@
         ${s.status?`<label class="email-check"><input type="checkbox" ${s.sent?"checked":""} onchange="markSent(${j},this.checked)"> ${s.status==="Approved"?"Approval":"Decline"} email sent</label>`:""}</div></div>
         <p>${retreats[s.event??0]} · ${s.to-s.from} nights</p>
         <p><b>Arrival</b> · ${short(s.from)}, ${s.time||"Time to confirm"}<br><b>Departure</b> · ${short(s.to)}, ${s.leave||"Time to confirm"}</p>
-        <p>${escapeText(s.phone)} · ${escapeText(s.email)}</p>
+        ${s.cleared?'<p class="muted">Health and contact details and the photo reference have been cleared.</p>':'<p>'+escapeText(s.phone)+' · '+escapeText(s.email)+'</p>'}
+        ${connected?`<div class="organiser-note">${s.organiserNote?"<b>Organiser note</b><p>"+escapeText(s.organiserNote)+"</p>":""}${btn(s.organiserNote?"Edit note":"+ Add note","editOrganiserNote("+j+")","link")}</div>`:""}
         ${s.guests.map(([name,gender,dob,a,f,d,photo],k)=>`<div class="person"><h3>${k?"Accompanying guest":"Applicant"} · ${escapeText(name)}</h3>
-        ${gender} · Age ${ageAtArrival(dob, date(s.from))} on arrival · Born ${dob}<br>Photography · ${photo}
+        ${escapeText(gender)} · Age ${ageAtApplication(dob,s.submitted)} · Born ${escapeText(dob)}<br>Photography · ${escapeText(photo)}
         <dl><dt>Arrival</dt><dd>${mealNames(a)}</dd><dt>Departure</dt><dd>${mealNames(d)}</dd><dt>Each day in between</dt><dd>${mealNames(f)}</dd></dl></div>`).join("")}
         ${s.guests.some(g=>needsPack(s,g))?`<b>Dinners to pack on arrival · ${stayMeals(s,s.from)[2]}</b>`:''}
-        <h3>Health & special needs</h3>${escapeText(s.health)}
-        <h3>Emergency contact</h3>${escapeText(s.contact)} · ${escapeText(s.emergency??"0491 570 009")}
+        ${s.id?`<dl>${Object.entries({dharma:"Dharma name",address:"Address",nationality:"Nationality",occupation:"Occupation",refuge:"Refuge",five:"Five Precepts",bodhi:"Bodhisattva Precepts"}).map(([key,label])=>s[key]?"<dt>"+label+"</dt><dd>"+escapeText(s[key])+"</dd>":"").join("")}</dl>${s.cleared?"":"<small>Photo reference · "+escapeText(s.photoRef||"Browser only")+"</small>"}`:""}
+        ${s.submitted?"<small>Submitted · "+escapeText(s.submitted)+"</small>":""}
+        ${!s.cleared?`<h3>Health & special needs</h3>${escapeText(s.health)}
+        <h3>Emergency contact</h3>${escapeText(s.contact)} · ${escapeText(s.emergency??"0491 570 009")} ${escapeText(s.emergencyEmail||"")}
+        ${s.expires?"<small style='display:block'>Health and contact details and the photo reference clear on "+title(index(s.expires))+".</small>":""}`:""}
         <h3>Buddhist background</h3>${escapeText(s.practice)}
         <h3>Remarks</h3>${escapeText(s.remarks)}
         <h3>Acknowledgements</h3>Agreed to daily service and the $50 per person nightly fee payable on arrival.
         </article>
         <div class="decision"><p>Overnight correspondence is manual. Approval updates the kitchen totals for the whole stay.</p>
         ${s.status ? `<b>${s.status}</b> ${btn("Change decision","setStay("+j+",'')","link")}` : `<div class="row">${btn("Approve stay","setStay("+j+",'Approved')","primary")}${btn("Decline","setStay("+j+",'Declined')")}</div>`}
-        ${s.status==="Approved"?btn("View arrival day in Kitchen","switchView(false);selectDay("+s.from+")","link"):""}</div>`;
+        ${s.status==="Approved"?btn("View Kitchen · "+title(firstMealDay(s)),"switchView(false);selectDay("+firstMealDay(s)+")","link"):""}</div>`;
     }
-    function setStay(j,status){
+    async function setStay(j,status){
       const s=stays[j],old=s.status;
       s.status=status;
       for(let i=s.from;i<=s.to;i++){
@@ -1391,17 +1896,37 @@
           pop.showModal();return;
         }
       }
-      s.sent=false;
+      s.status=old;
+      if(!await persistStay(j,{...s,status,sent:false}))return;
+      if(status==="Approved")setKitchenDay(firstMealDay(s),true);
       render();
       openStay(j);
+    }
+    if(connected){
+      edits.length=queue.length=volunteers.length=masters.length=stays.length=0;
+      $("preferences").hidden=false;
+      $("retreat").value="all";
+      document.querySelector("footer").textContent="Local preview · Today is 5 December 2026. Changes last until server restart. No emails are sent.";
     }
     render();
     workCounts();
     if(location.protocol.startsWith("http")){
+      const requestedDay=location.hash.slice(1);
+      if(/^202[67]-\d\d-\d\d$/.test(requestedDay)&&Number.isFinite(index(requestedDay)))selectDay(index(requestedDay));
+      if(connected){
+        loadBook({action:"dashboard"},true);
+        window.addEventListener("focus",()=>{if(!pop.open||!pop.querySelector("form"))loadBook()});
+      }else{
+      syncStays(true);
+      window.addEventListener("focus",()=>syncStays());
+      syncVisitors();
+      window.addEventListener("focus",syncVisitors);
       refreshVolunteers();
       window.addEventListener("focus",refreshVolunteers);
+      }
     }
     if(location.hash==="#plans")showPlans();
+    if(location.hash==="#volunteers"){showPlans();openGroup("volunteer")}
     if (location.hash === "#registrations") switchView(true);
   </script>
 </html>

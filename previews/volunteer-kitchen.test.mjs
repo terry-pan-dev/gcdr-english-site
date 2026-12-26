@@ -66,9 +66,37 @@ test("Kitchen includes volunteer guests, recurring days, dates away and cancella
   w.openGroup("volunteer");
   assert.match(
     w.document.querySelector("#planList").textContent,
-    /Test Volunteer/,
+    /Test Volunteer.*2 guests .*3 lunches/,
   );
   await save(1, blank);
   assert.deepEqual(Array.from(meals()), base);
+  w.close();
+});
+
+test("Organiser can include guests for a manual volunteer lunch", async () => {
+  const { window: w } = new JSDOM(
+    await readFile(new URL("./registration.html", import.meta.url), "utf8"),
+    { runScripts: "dangerously" },
+  );
+  const el = (id) => w.document.getElementById(id);
+  w.HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  w.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  const before = w.eval("meals(0).total");
+  w.openGroup("volunteer");
+  w.editVolunteer(-1);
+  el("volName").value = "Manual";
+  w.document.querySelector('#regularDays input[value="6"]').checked = true;
+  el("addGuest").click();
+  el("guestRows").querySelector("input").value = "2026-12-05";
+  el("guestRows").querySelector("input[type=number]").value = 2;
+  el("popup")
+    .querySelector("form")
+    .onsubmit({ preventDefault() {} });
+  assert.equal(w.eval("meals(0).total"), before + 3);
+  assert.match(el("planList").textContent, /Manual.*2 guests .*3 lunches/);
   w.close();
 });

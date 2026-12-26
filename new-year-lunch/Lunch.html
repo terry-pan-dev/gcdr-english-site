@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Lunch registration | Gold Coast Dharma Realm</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Lora:wght@400;600&display=swap");
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fbfbfa;
+      color: #26362e;
+      font:
+        17px/1.65 Lora,
+        Georgia,
+        serif;
+    }
+    header {
+      background: #2c3830;
+      color: white;
+    }
+    header div,
+    main,
+    aside {
+      max-width: 740px;
+      margin: auto;
+      padding: 18px 22px;
+    }
+    header div,
+    aside,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header div,
+    h1,
+    h2 {
+      font:
+        600 29px/1.15 "Cormorant Garamond",
+        Georgia,
+        serif;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 51px);
+      margin: 0 0 12px;
+    }
+    h2 {
+      margin: 0 0 15px;
+      font-size: 30px;
+    }
+    aside,
+    button,
+    input,
+    select,
+    small {
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    aside {
+      background: #f1f2ec;
+      padding-block: 10px;
+    }
+    button,
+    input,
+    select {
+      border: 1px solid #b8c4bc;
+      border-radius: 6px;
+      padding: 10px;
+      background: white;
+      color: inherit;
+      min-height: 44px;
+    }
+    input,
+    select {
+      font-size: 16px;
+    }
+    input:not([type="checkbox"], [type="radio"]) {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+    }
+    button,
+    select,
+    label {
+      cursor: pointer;
+    }
+    button:hover {
+      filter: brightness(0.95);
+    }
+    header button {
+      background: none;
+      border-color: #adb7ad;
+    }
+    section {
+      border-top: 1px solid #d9ddd7;
+      padding: 24px 0 12px;
+      margin-top: 15px;
+    }
+    main {
+      padding-block: 34px 55px;
+    }
+    label {
+      display: block;
+      margin: 14px 0;
+    }
+    .choice {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 12px 0;
+    }
+    input:is([type="checkbox"], [type="radio"]) {
+      accent-color: #345342;
+      width: 19px;
+      height: 19px;
+      min-height: 0;
+      flex-shrink: 0;
+      margin: 5px 0;
+    }
+    small {
+      color: #526459;
+    }
+    .gold {
+      color: #805f31;
+    }
+    .primary {
+      background: #345342;
+      color: white;
+      border: 0;
+      padding: 13px 24px;
+      font-size: 17px;
+    }
+    .link {
+      background: none;
+      border: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #checkExisting {
+      font: inherit;
+      padding: 0;
+    }
+    #error {
+      color: #932f1e;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #result section {
+      padding: 18px;
+      border: 0;
+      border-left: 4px solid #44684d;
+      background: #edf2ea;
+    }
+    #result h2 {
+      margin-bottom: 8px;
+    }
+    #result .pending {
+      color: #664609;
+      background: #fff5de;
+      border-color: #c29240;
+    }
+    #result ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    #local {
+      font: 14px system-ui;
+      color: #526459;
+    }
+    .late {
+      color: #805510;
+      display: block;
+    }
+    #deadline strong {
+      font-weight: 600;
+    }
+    @media (max-width: 525px) {
+      header div {
+        font-size: 21px;
+      }
+      header div,
+      main,
+      aside {
+        padding-inline: 16px;
+      }
+      body {
+        font-size: 16px;
+      }
+      aside {
+        font-size: 13px;
+      }
+      .primary {
+        width: 100%;
+      }
+    }
+
+    a,
+    .link {
+      color: #345342;
+    }
+    a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 48px);
+    }
+    .gold {
+      margin: 0.2em 0 1em;
+    }
+    nav {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid #cad5cd;
+      margin: 24px 0;
+    }
+    nav button {
+      border: 0;
+      background: none;
+      flex: 1;
+    }
+    nav button[aria-pressed="true"] {
+      color: #294935;
+      font-weight: 600;
+      border-radius: 5px 5px 0 0;
+      border-bottom: 3px solid #345342;
+      background: #eef2eb;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    #summary {
+      border-radius: 8px;
+      background: #edf2ea;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    #summary.pending {
+      background: #fff3db;
+    }
+    #summary h2 {
+      font: 600 20px/1.4 system-ui;
+      margin: 0;
+    }
+    #summary p {
+      margin: 0.45em 0;
+    }
+    #summary p:empty {
+      display: none;
+    }
+    #notice {
+      font-size: 16px;
+    }
+    #cancel {
+      color: #823d26;
+    }
+    #message {
+      scroll-margin-top: 16px;
+    }
+    #save {
+      margin-top: 12px;
+    }
+    small {
+      display: block;
+    }
+  </style>
+  <header>
+    <div>Gold Coast Dharma Realm<button id="lang">繁體中文</button></div>
+  </header>
+  <main>
+    <h1 data-en="Lunch registration" data-zh="午餐登記"></h1>
+    <div
+      data-en="Making Wishes and Ringing the Bell: 12-Hour Shurangama Mantra Recitation"
+      data-zh="新年祈願撞鐘暨十二小時持誦楞嚴咒"
+    ></div>
+    <p class="gold" id="date"></p>
+    <p
+      data-en="Day visitors joining all or part of the recitation are welcome to stay for lunch."
+      data-zh="歡迎參加全程或部分誦咒共修的日間訪客留下來用午餐。"
+    ></p>
+    <p
+      data-en="Lunch is vegetarian, with vegan options. We eat at 11 am and ask everyone to help with clean-up afterwards, finishing around 12:30 pm."
+      data-zh="午餐為素食，亦有純素選擇。上午十一時用餐，飯後請大家幫忙清理，約於中午十二時半結束。"
+    ></p>
+    <a
+      target="_blank"
+      rel="noopener"
+      href="https://gcdr.org.au/day-attendee-guide"
+      data-en="Day Attendee Guide"
+      data-zh="日間訪客指南（英文）"
+    ></a>
+    <p id="notice"></p>
+    <nav>
+      <button id="new" data-en="Register" data-zh="登記"></button>
+      <button id="find" data-en="Check or change" data-zh="查詢或更改"></button>
+    </nav>
+    <form id="form">
+      <fieldset
+        id="fields"
+        style="border: 0; margin: 0; padding: 0; min-width: 0"
+      >
+        <div id="summary" tabindex="-1" role="status" hidden>
+          <h2 id="status"></h2>
+          <p id="counts"></p>
+          <p id="next"></p>
+        </div>
+        <small id="existingNote">
+          <span data-en="Already registered?" data-zh="已經登記？"></span>
+          <button
+            type="button"
+            class="link"
+            id="checkExisting"
+            data-en="Check or change"
+            data-zh="查詢或更改"
+          ></button>
+        </small>
+        <label id="nameRow"
+          ><span data-en="Full name" data-zh="姓名"></span
+          ><input id="full" required maxlength="100" autocomplete="off"
+        /></label>
+        <label
+          ><span data-en="Email address" data-zh="電郵地址"></span
+          ><input
+            id="email"
+            type="email"
+            required
+            maxlength="254"
+            autocomplete="off"
+        /></label>
+        <small id="hint"></small>
+        <label id="rememberRow" class="choice"
+          ><input id="remember" type="checkbox" /><small
+            data-en="Remember my email"
+            data-zh="記住我的電郵"
+          ></small
+        ></label>
+        <button
+          type="button"
+          class="link"
+          id="forget"
+          hidden
+          data-en="Forget my details"
+          data-zh="清除我的資料"
+        ></button>
+        <div id="amount">
+          <div class="row">
+            <label
+              for="guests"
+              data-en="Number of guests joining you"
+              data-zh="同行人數（不包括您）"
+            ></label
+            ><select id="guests">
+              <option>0</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+          </div>
+          <small id="total"></small>
+        </div>
+        <div id="consent">
+          <section>
+            <h2 data-en="Photography and media" data-zh="攝影及影像使用"></h2>
+            <p
+              data-en="Photos from the event may appear on our website and social media. Please choose your preference."
+              data-zh="活動照片可能刊登於本寺網站及社交平台。請選擇您的意願。"
+            ></p>
+            <label class="choice"
+              ><input required type="radio" name="photo" value="Allowed" /><span
+                data-en="I agree to the publication of photos in which I appear."
+                data-zh="我同意刊登有我入鏡的照片。"
+              ></span
+            ></label>
+            <label class="choice"
+              ><input type="radio" name="photo" value="Group only" /><span
+                data-en="Group or general photos only. Please do not name or tag me."
+                data-zh="只同意刊登團體或活動紀錄照片，請勿公開我的姓名或標註我。"
+              ></span
+            ></label>
+            <label class="choice"
+              ><input type="radio" name="photo" value="No photos" /><span
+                data-en="I do not agree to the publication of photos in which I appear."
+                data-zh="我不同意刊登有我入鏡的照片。"
+              ></span
+            ></label>
+            <small
+              data-en="To change or withdraw consent, email gcdr.staff@gmail.com. We’ll try to remove published photos from our channels but may not be able to remove copies shared by others."
+              data-zh="如需更改或撤回同意，請電郵 gcdr.staff@gmail.com。我們會盡力移除已刊登的照片，但可能無法移除他人轉載的副本。"
+            ></small>
+          </section>
+          <label class="choice"
+            ><input type="checkbox" id="agree" required /><span
+              data-en="If my plans change, I’ll update my registration as soon as I can to help the kitchen prepare the right amount."
+              data-zh="若行程有變，我會盡早更新登記，方便廚房準備適量的餐食。"
+            ></span
+          ></label>
+        </div>
+        <p id="message" role="alert" style="color: #8a3420"></p>
+        <button id="save" class="primary"></button>
+        <button
+          type="button"
+          id="edit"
+          hidden
+          data-en="Edit registration"
+          data-zh="修改登記"
+        ></button>
+        <button
+          type="button"
+          id="discard"
+          hidden
+          data-en="Discard changes"
+          data-zh="放棄修改"
+        ></button>
+        <button
+          type="button"
+          id="cancel"
+          class="link"
+          hidden
+          data-en="Cancel lunch"
+          data-zh="取消午餐"
+        ></button>
+      </fieldset>
+    </form>
+  </main>
+  <script>
+    const endpoint = "__GCDR_ENDPOINT__";
+    const eventDate = "2027-01-01";
+    const starts = Date.parse(eventDate + "T11:00:00+10:00");
+    const cutoff = starts - 23 * 3600000;
+    const $ = (id) => document.getElementById(id);
+    const t = (en, cn) => (zh ? cn : en);
+    let zh = false,
+      mode = "new",
+      booking = null,
+      busy = false;
+    const storage = "gcdr.newyear.lunch." + eventDate;
+    let savedEmail = "";
+    try {
+      savedEmail = JSON.parse(localStorage.getItem(storage))?.email || "";
+      if (savedEmail) {
+        mode = "find";
+        $("email").value = savedEmail;
+      }
+    } catch {}
+    function draw() {
+      document.documentElement.lang = zh ? "zh-Hant" : "en";
+      document
+        .querySelectorAll("[data-en]")
+        .forEach((el) => (el.textContent = zh ? el.dataset.zh : el.dataset.en));
+      $("lang").textContent = t("繁體中文", "English");
+      $("date").textContent = new Date(starts).toLocaleDateString(
+        zh ? "zh-TW" : "en-AU",
+        { dateStyle: "full", timeZone: "Australia/Brisbane" },
+      );
+      const creating = mode === "new",
+        find = mode === "find",
+        editing = mode === "edit",
+        view = mode === "view",
+        late = Date.now() >= cutoff;
+      $("notice").textContent =
+        Date.now() >= starts
+          ? t(
+              "Lunch has started. Please speak to the organiser.",
+              "午餐已開始，請聯絡主辦人。",
+            )
+          : late
+            ? t(
+                "You’re welcome to request lunch. The kitchen has started planning, so please check back for approval before relying on a place.",
+                "仍可申請午餐。廚房已開始準備，請稍後回來查詢是否已確認。",
+              )
+            : t(
+                "Please register before noon the day before your visit so the kitchen knows how many people to prepare for.",
+                "請在到訪前一天中午十二時前登記，方便廚房準備適量的餐食。",
+              );
+      $("new").setAttribute("aria-pressed", String(creating));
+      $("find").setAttribute("aria-pressed", String(!creating));
+      $("existingNote").hidden =
+        $("nameRow").hidden =
+        $("consent").hidden =
+        $("full").disabled =
+          !creating;
+      $("consent")
+        .querySelectorAll("input")
+        .forEach((el) => (el.disabled = !creating));
+      $("rememberRow").hidden = !creating;
+      $("forget").hidden = !find || !savedEmail;
+      $("amount").hidden = !creating && !editing;
+      $("email").readOnly = editing || view;
+      $("hint").textContent = creating
+        ? t(
+            "One booking per email. Anyone with this address can check or change the lunch count. Please check your status here.",
+            "每個電郵地址只限一次登記。知道此地址的人可查詢及更改人數。請在此查詢登記狀態。",
+          )
+        : t(
+            "Use the email entered when registering. Only lunch numbers and status are shown.",
+            "請使用登記時的電郵地址。只顯示午餐人數及狀態。",
+          );
+      $("total").textContent =
+        t("Including you: ", "包括您共 ") +
+        (1 + Number($("guests").value)) +
+        t("", " 人");
+      $("summary").hidden = !booking;
+      if (booking) {
+        const { confirmed: c, pending: p, declined: d, n } = booking;
+        $("summary").className = p ? "pending" : "";
+        $("status").textContent = !n
+          ? t("Lunch cancelled", "午餐已取消")
+          : p
+            ? t("Pending kitchen approval", "待廚房確認")
+            : d
+              ? t("Request declined", "申請未獲批准")
+              : t("Lunch confirmed", "午餐已確認");
+        $("counts").textContent = [
+          c && t(c + " confirmed", c + " 人已確認"),
+          p && t(p + " awaiting approval", p + " 人待確認"),
+          d && t(d + " unavailable", d + " 人未獲批准"),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        $("next").textContent = !n
+          ? t(
+              "We understand plans change. Thank you for letting us know.",
+              "我們明白計劃有變，謝謝您的通知。",
+            )
+          : p
+            ? t(
+                "We’ll check with the kitchen and email you with the decision. You can also return here and select Check or change.",
+                "我們會與廚房確認，再以電郵通知您。您亦可返回本頁，選擇「查詢或更改」查看結果。",
+              )
+            : d
+              ? t(
+                  "We’re sorry we can’t provide the requested extra places. You’re still welcome to attend the event.",
+                  "很抱歉無法提供所申請的額外午餐，仍歡迎參加活動。",
+                )
+              : t(
+                  "Lunch is served at 11 am. To make changes, return here and choose Check or change.",
+                  "午餐於上午十一時開始。如需更改，請返回本頁並選擇「查詢或更改」。",
+                );
+      }
+      $("save").hidden = view;
+      $("save").textContent = find
+        ? t("Check registration", "查詢登記")
+        : editing
+          ? t("Save changes", "儲存更改")
+          : late
+            ? t("Request lunch", "申請午餐")
+            : t("Register for lunch", "登記午餐");
+      $("edit").hidden = !view || booking.closed;
+      $("discard").hidden = !editing;
+      $("cancel").hidden = (!view && !editing) || booking.closed || !booking.n;
+    }
+    function reset(next) {
+      if (next === "new" && mode !== "new") $("form").reset();
+      if (next === "find" && mode === "new") $("email").value = savedEmail;
+      mode = next;
+      booking = null;
+      $("message").textContent = "";
+      draw();
+    }
+    $("new").onclick = () => reset("new");
+    $("find").onclick = () => reset("find");
+    $("checkExisting").onclick = () => {
+      reset("find");
+      $("email").focus();
+    };
+    $("guests").onchange = draw;
+    $("lang").onclick = () => {
+      zh = !zh;
+      draw();
+    };
+    $("forget").onclick = () => {
+      try {
+        localStorage.removeItem(storage);
+      } catch {}
+      $("full").value = $("email").value = "";
+      $("remember").checked = false;
+      savedEmail = "";
+      reset("find");
+    };
+    $("edit").onclick = () => {
+      mode = "edit";
+      draw();
+    };
+    $("discard").onclick = () => {
+      $("guests").value = Math.max(0, booking.n - 1);
+      $("message").textContent = "";
+      mode = "view";
+      draw();
+    };
+    let refreshing = false;
+    async function refreshBooking() {
+      if (document.hidden || refreshing || busy || mode !== "view" || !booking)
+        return;
+      const previous = booking;
+      const email = $("email").value.trim();
+      const stillViewing = () =>
+        !busy &&
+        mode === "view" &&
+        booking === previous &&
+        $("email").value.trim() === email;
+      refreshing = true;
+      try {
+        const data = await api({ action: "lookup", email });
+        if (!stillViewing()) return;
+        if (data.error) throw new Error(data.error);
+        booking = data;
+        $("guests").value = Math.max(0, data.n - 1);
+        $("message").textContent = "";
+        draw();
+      } catch {
+        if (stillViewing())
+          $("message").textContent = t(
+            "We couldn’t update your status. Showing the last known status. Select Check or change to try again.",
+            "未能更新，目前顯示上次的狀態。請選擇「查詢或更改」再試。",
+          );
+      } finally {
+        refreshing = false;
+      }
+    }
+    window.addEventListener("focus", refreshBooking);
+    document.addEventListener("visibilitychange", refreshBooking);
+    $("cancel").onclick = () => {
+      if (
+        confirm(
+          t(
+            "Cancel all lunches for this booking?",
+            "確定取消此登記的所有午餐？",
+          ),
+        )
+      )
+        submitLunch("cancel");
+    };
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      if (mode !== "view")
+        submitLunch(
+          mode === "new" ? "register" : mode === "find" ? "lookup" : "change",
+        );
+    };
+    async function api(payload) {
+      if (window.google?.script?.run)
+        return new Promise((resolve, reject) =>
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .lunch(payload),
+        );
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        credentials: "omit",
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw Error();
+      return res.json();
+    }
+    async function submitLunch(action) {
+      if (busy) return;
+      const email = $("email").value.trim();
+      if (action === "register" && !$("full").value.trim()) {
+        $("message").textContent = t("Please enter your name.", "請輸入姓名。");
+        return;
+      }
+      busy =
+        $("fields").disabled =
+        $("new").disabled =
+        $("find").disabled =
+          true;
+      $("message").textContent = t("Please wait…", "請稍候…");
+      try {
+        const data = await api({
+          action,
+          email,
+          n: 1 + Number($("guests").value),
+          version: booking?.version || "",
+          ...(action === "register"
+            ? {
+                name: $("full").value.trim(),
+                photo: document.querySelector("[name=photo]:checked").value,
+                agree: $("agree").checked,
+              }
+            : {}),
+        });
+        if (data.error) {
+          const messages = {
+            missing: t(
+              "We couldn’t find a booking. Please check the email address.",
+              "找不到登記，請確認電郵地址。",
+            ),
+            duplicate: t(
+              "Already registered. Select Check or change to see your lunch.",
+              "已登記。請選擇「查詢或更改」。",
+            ),
+            refresh: t(
+              "The booking changed. Please check it again.",
+              "登記已更新，請重新查詢。",
+            ),
+            closed: t(
+              "Lunch has started. Please speak to the organiser.",
+              "午餐已開始，請聯絡主辦人。",
+            ),
+            invalid: t(
+              "Please check your details and try again.",
+              "請檢查資料後再試。",
+            ),
+          };
+          if (data.error === "duplicate" || data.error === "refresh")
+            reset("find");
+          $("message").textContent =
+            messages[data.error] ||
+            t("Please try again shortly.", "請稍後重試。");
+          return;
+        }
+        if (action === "register")
+          try {
+            if ($("remember").checked) {
+              localStorage.setItem(storage, JSON.stringify({ email }));
+              savedEmail = email;
+            }
+          } catch {}
+        booking = data;
+        mode = "view";
+        $("guests").value = Math.max(0, data.n - 1);
+        $("message").textContent = "";
+        draw();
+        $("summary").focus();
+        $("summary").scrollIntoView({ block: "center" });
+      } catch {
+        $("message").textContent = t(
+          "We couldn’t verify your booking. Please check your registration before trying again.",
+          "未能核實登記，請先查詢再重試。",
+        );
+        if (endpoint.startsWith("https://script.google.com/")) {
+          const link = document.createElement("a");
+          link.href = endpoint;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = t(" Open the alternative form", " 開啟備用表格");
+          $("message").append(link);
+        }
+      } finally {
+        busy =
+          $("fields").disabled =
+          $("new").disabled =
+          $("find").disabled =
+            false;
+      }
+    }
+    draw();
+  </script>
+</html>

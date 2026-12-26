@@ -22,6 +22,21 @@ The regular player reads the validated intervals from
 The importer accepts the reviewed array or a draft with every line checked.
 Recheck timing if the recording changes.
 
+## Master Hua line-by-line recording
+
+Run `python3 scripts/mantra/review.py --master-hua` and open
+http://127.0.0.1:8784/ to adjust the independent line timings. The editor
+loads `src/data/GreatCompassionMasterHuaTimings.json`. Master Hua exports
+include the recording name so the same import command targets that file.
+The draft preview query applies only to full recitation.
+
+These cuts were aligned from the supplied mono 22.05 kHz take using the
+MMS character paths for both scripts, local quiet points and listening
+checks. Do not apply the HQ tempo filter to this irregular recitation.
+The lead-in is excluded. The original has a high sound over line 43.
+The 50% and 75% variants use Rubber Band R3 offline time stretching
+at the original pitch and LAME mono 80 kbps encoding.
+
 ## Reproduce the original draft
 
 Only regenerate for the current HQ take. The tempo filter, initial lead-in

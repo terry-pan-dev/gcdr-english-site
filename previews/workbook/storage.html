@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Spreadsheet layout preview</title>
+  <style>
+    body {
+      margin: 3%;
+      font: 16px/1.5 system-ui;
+      color: #24372d;
+      background: #f8f7f2;
+    }
+    a {
+      color: #315844;
+    }
+    select {
+      font: inherit;
+      padding: 8px;
+    }
+    div {
+      overflow: auto;
+      max-height: 70vh;
+      margin-top: 16px;
+    }
+    table {
+      background: white;
+      border-spacing: 0;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 10px 16px;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #315844;
+      color: white;
+      position: sticky;
+      top: 0;
+    }
+    td:nth-child(2) {
+      font-weight: 600;
+    }
+  </style>
+  <a href="/registration/">Back to organiser</a>
+  <h2>Spreadsheet layout</h2>
+  <p>Read-only sample · Fictional records · Refresh to see changes</p>
+  <label
+    >Sheet
+    <select></select
+  ></label>
+  <div><table></table></div>
+  <script>
+    async function preview() {
+      const { schema, data } = await fetch("/preview-book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "grid" }),
+      }).then((r) => r.json());
+      const select = document.querySelector("select"),
+        table = document.querySelector("table");
+      const details = new Map(
+        data["Applicant details"].map(([id, ...fields]) => [id, fields]),
+      );
+      for (const [key, title] of Object.entries({
+        Registrations: "Registrations",
+        Guests: "Overnight guests",
+        "Day visitors": "Day visitors",
+        "Visitor dates": "Day visitor dates",
+        People: "People",
+        "Specific dates": "People · Specific dates",
+        "Dates away": "People · Dates away",
+        Adjustments: "Adjustments",
+        Events: "Events",
+        Settings: "Settings",
+      }))
+        select.add(new Option(title, key));
+      select.onchange = () => {
+        const name = select.value;
+        const rows = [schema[name].columns, ...data[name]];
+        table.replaceChildren();
+        rows.forEach((source, i) => {
+          const cells = source.slice();
+          if (
+            [
+              "Registrations",
+              "Visitor dates",
+              "Specific dates",
+              "Dates away",
+            ].includes(name)
+          )
+            cells.splice(1, 0, cells.pop());
+          if (name === "Registrations")
+            cells.push(
+              ...(i
+                ? details.get(cells[0])
+                : schema["Applicant details"].columns.slice(1)),
+            );
+          const tr = table.insertRow();
+          for (const value of cells) {
+            const cell = document.createElement(i ? "td" : "th");
+            cell.textContent = value;
+            tr.append(cell);
+          }
+        });
+      };
+      select.onchange();
+    }
+    preview().catch(
+      () =>
+        (document.querySelector("p").textContent =
+          "Unable to load the preview. Please refresh."),
+    );
+  </script>
+</html>

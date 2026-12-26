@@ -1,7 +1,7 @@
 ---
 import Layout from "../Layout.astro";
 import Forms from "../Forms";
-import {getEvent} from "../../../src/data/events";
-const retreat = getEvent("amitabha-retreat-2027");
+import {events} from "../../../src/data/events";
+const retreats=events.filter(e=>e.registration?.overnight);
 ---
-<Layout title="Retreat application"><Forms client:load retreat={retreat}/></Layout>
+<Layout title="Retreat application"><Forms client:load retreats={retreats}/></Layout>

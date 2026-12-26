@@ -1,4 +1,6 @@
 """Serve the local review tool without exposing the repository."""
+import json
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -10,6 +12,11 @@ files = {
 }
 
 
+master = '--master-hua' in sys.argv
+if master:
+    files['/audio'] = (folder.parents[1]/'public/assets/audio/great_compassion_mantra_Master_Hua.mp3','audio/mpeg')
+
+
 class Review(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path not in files:
@@ -17,6 +24,12 @@ class Review(BaseHTTPRequestHandler):
             return
         path, mime = files[self.path]
         data = path.read_bytes()
+        if master and self.path == '/draft':
+            draft = json.loads(data)
+            cuts = json.loads((folder.parents[1]/'src/data/GreatCompassionMasterHuaTimings.json').read_text())
+            draft.update(recording=files['/audio'][0].name, check=[],
+                         starts=[pair[0] for pair in cuts]+[cuts[-1][1]])
+            data = json.dumps(draft).encode()
         self.send_response(200)
         self.send_header('Content-Type',mime)
         self.send_header('Cache-Control','no-store')
@@ -26,5 +39,6 @@ class Review(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    print('Open http://127.0.0.1:8782/',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',8782),Review).serve_forever()
+    port = 8784 if master else 8782
+    print(f'Open http://127.0.0.1:{port}/',flush=True)
+    ThreadingHTTPServer(('127.0.0.1',port),Review).serve_forever()

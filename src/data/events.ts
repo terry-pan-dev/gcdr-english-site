@@ -38,6 +38,8 @@ export type ScheduleEvent = {
   zoomLink?: string;
   href?: string; // the event's own info page, e.g. "/events/2026/amitabha"
   sessions?: Session[];
+  // Registration preview. Enabled forms are available without a separate opening date.
+  registration?: { lunch?: boolean; overnight?: boolean };
 };
 
 export type MonthGroup = {
@@ -156,6 +158,7 @@ export const events: ScheduleEvent[] = [
   },
   {
     id: "amitabha-retreat-2026",
+    registration: { overnight: true },
     start: "2026-12-05",
     end: "2026-12-11",
     time: ["8:00 – 10:00 AM", "1:30 – 3:30 PM"],
@@ -164,6 +167,7 @@ export const events: ScheduleEvent[] = [
   },
   {
     id: "shurangama-12-hour-2027",
+    registration: { lunch: true },
     start: "2027-01-01",
     time: "8:00 AM – 8:00 PM",
     href: "/events/2027/new-year-shurangama",
@@ -259,6 +263,7 @@ export const events: ScheduleEvent[] = [
   },
   {
     id: "amitabha-retreat-2027",
+    registration: { overnight: true, lunch: true },
     start: "2027-12-12",
     end: "2027-12-18",
     time: ["8:00 – 10:00 AM", "1:30 – 3:30 PM"],

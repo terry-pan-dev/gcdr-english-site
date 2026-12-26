@@ -184,6 +184,9 @@
     const $ = (s) => document.querySelector(s);
     async function init() {
       const data = await (await fetch("/draft")).json();
+      const master = data.recording.includes("Master_Hua");
+      if (master)
+        $("header").textContent = "Master Hua · Great Compassion timing review";
       const ctx = new AudioContext();
       const audio = await ctx.decodeAudioData(
         await (await fetch("/audio")).arrayBuffer(),
@@ -390,13 +393,14 @@
       };
       function download(final) {
         const intervals = cuts.slice(1).map((end, j) => [cuts[j], end]);
-        const result = final
-          ? intervals
-          : {
-              recording: data.recording,
-              intervals,
-              reviewedLines: [...done].map((k) => k + 1),
-            };
+        const result =
+          final && !master
+            ? intervals
+            : {
+                recording: data.recording,
+                intervals,
+                reviewedLines: [...done].map((k) => k + 1),
+              };
         const link = document.createElement("a");
         link.href = URL.createObjectURL(
           new Blob([JSON.stringify(result, null, 2)], {
@@ -406,6 +410,7 @@
         link.download = final
           ? "great-compassion-reviewed.json"
           : "great-compassion-draft.json";
+        if (master) link.download = "master-hua-" + link.download;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       }

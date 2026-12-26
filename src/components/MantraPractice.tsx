@@ -1,6 +1,7 @@
 import "../styles/MantraPractice.css";
 import { navigate } from "astro:transitions/client";
 import * as Select from "@radix-ui/react-select";
+import masterHuaCuts from "../data/GreatCompassionMasterHuaTimings.json";
 import reviewedCuts from "../data/GreatCompassionTimings.json";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
@@ -264,13 +265,13 @@ function formatTime(t: number) {
 // Original recording seconds, indexed by printed line number minus one.
 // Add reviewed intervals under the matching recording URL.
 type Timing = readonly [start: number, end: number];
+const MASTER_HUA_SRC = "/assets/audio/great_compassion_mantra_Master_Hua.mp3";
 const timings: Record<string, Timing[]> = {
-  "/assets/audio/great_compassion_mantra_HQ.mp3?v=2": reviewedCuts.map(
+  [MASTER_HUA_SRC]: masterHuaCuts.map(([start, end]): Timing => [start, end]),
+  [MANTRAS.greatCompassion.tracks[0].src]: reviewedCuts.map(
     ([start, end]): Timing => [start, end],
   ),
 };
-const credits =
-  "The romanised texts and audio recordings are courtesy of the Buddhist Text Translation Society.";
 
 function usePreference(key: string, initial: string) {
   const [value, set] = useState(() => localStorage.getItem(key) ?? initial);
@@ -316,13 +317,17 @@ function clipWav(buffer: AudioBuffer, start: number, end: number) {
   view.setUint16(34, 16, true);
   tag(36, "data");
   view.setUint32(40, bytes, true);
+  // The live recording has continuous room noise. Fade just the outer
+  // edges of each clip to prevent clicks without interrupting sections.
+  const fade = Math.round(sampleRate * 0.005);
   for (let c = 0; c < channels; c++) {
     const samples = buffer.getChannelData(c);
     for (let i = 0; i < frames; i++) {
       const value = Math.max(-1, Math.min(1, samples[first + i]));
+      const gain = Math.min(1, i / fade, (frames - 1 - i) / fade);
       view.setInt16(
         44 + 2 * (i * channels + c),
-        Math.round(value * 32767),
+        Math.round(value * gain * 32767),
         true,
       );
     }
@@ -371,7 +376,11 @@ function useClip(src: string, speed: number) {
       const data = await (buffer.current ??= fetch(url)
         .then((r) => r.arrayBuffer())
         .then((bytes) =>
-          new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes),
+          new OfflineAudioContext(
+            1,
+            1,
+            src === MASTER_HUA_SRC ? 22050 : 44100,
+          ).decodeAudioData(bytes),
         ));
       if (id !== request.current) return;
       const player = new Audio(
@@ -410,6 +419,18 @@ export function MantraPractice() {
   const gc = id === "greatCompassion";
   const [mode, setMode] = usePreference("practice-mode", "full");
   const study = gc && mode === "lines";
+  const [lineRecording, setLineRecording] = usePreference(
+    "practice-line-recording",
+    "cttb",
+  );
+  const masterHua = lineRecording === "master-hua";
+  const lineSrc = masterHua
+    ? MASTER_HUA_SRC
+    : MANTRAS.greatCompassion.tracks[0].src;
+  const credits =
+    study && masterHua
+      ? "Recitation by Master Hua. Romanised texts courtesy of the Buddhist Text Translation Society."
+      : "The romanised texts and audio recordings are courtesy of the Buddhist Text Translation Society.";
   const [script, setScript] = usePreference("mantra-script", "pinyin");
   const [size, setSize] = usePreference("practice-size", "17");
   const [highlight, setHighlight] = usePreference("practice-highlight", "yes");
@@ -417,7 +438,7 @@ export function MantraPractice() {
   const [savedRepeat, setRepeat] = usePreference("practice-repeat", "1");
   const repeat = savedRepeat === "21" ? "1" : savedRepeat;
   const lines = mantra.lines[script === "phonetic" ? "phonetic" : "pinyin"];
-  const src = p.tracks[p.trackIndex].src;
+  const src = study ? lineSrc : p.tracks[p.trackIndex].src;
   const [preview, setPreview] = useState<Timing[]>();
   useEffect(() => {
     if (
@@ -441,16 +462,15 @@ export function MantraPractice() {
       );
     }
   }, []);
-  const times = (gc && preview) || timings[src];
+  const times = (gc && !study && preview) || timings[src];
   const timed = times?.length === lines.length;
-  const [lineSpeed, saveLineSpeed] = usePreference(
-    "practice-line-speed",
-    String(p.speed),
-  );
+  const cttbSpeed = usePreference("practice-line-speed", "1");
+  const masterSpeed = usePreference("practice-master-hua-speed", "1");
+  const [lineSpeed, saveLineSpeed] = masterHua ? masterSpeed : cttbSpeed;
   const speed = study ? Number(lineSpeed) : p.speed;
   const setSpeed = (value: number) =>
     study ? saveLineSpeed(String(value)) : p.setSpeed(value);
-  const clip = useClip(src, speed);
+  const clip = useClip(lineSrc, Number(lineSpeed));
   const pointerSelection = useRef(false);
   const settings = useRef<HTMLDialogElement>(null);
   const speeds = useRef<HTMLDialogElement>(null);
@@ -639,25 +659,18 @@ export function MantraPractice() {
       {speed}× <ChevronDown size={14} />
     </button>
   );
-  const picker = study && (
-    <select
-      aria-label="Jump to section"
-      value=""
-      onChange={(e) => {
-        setManual(true);
-        jump(Number(e.target.value));
-      }}
-    >
-      <option disabled value="">
-        Jump to lines
-      </option>
-      {groups.map((i) => (
-        <option key={i} value={i}>
-          {label(i)}
-        </option>
-      ))}
-    </select>
-  );
+  const menuFocus = {
+    onPointerUpCapture: () => {
+      pointerSelection.current = true;
+    },
+    onKeyDownCapture: () => {
+      pointerSelection.current = false;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      if (pointerSelection.current) event.preventDefault();
+      pointerSelection.current = false;
+    },
+  };
   return (
     <main className="mp">
       <audio
@@ -694,16 +707,7 @@ export function MantraPractice() {
               </Select.Trigger>
               <Select.Portal>
                 <Select.Content
-                  onPointerUpCapture={() => {
-                    pointerSelection.current = true;
-                  }}
-                  onKeyDownCapture={() => {
-                    pointerSelection.current = false;
-                  }}
-                  onCloseAutoFocus={(event) => {
-                    if (pointerSelection.current) event.preventDefault();
-                    pointerSelection.current = false;
-                  }}
+                  {...menuFocus}
                   className="mp-mantra-menu"
                   position="popper"
                   align="center"
@@ -746,12 +750,41 @@ export function MantraPractice() {
         )}
         {study ? (
           <div className="mp-study">
-            <label className="mp-choice">
-              <List size={16} />
-              Sections
-              <ChevronDown size={13} />
-              {picker}
-            </label>
+            <Select.Root
+              value=""
+              onValueChange={(value) => {
+                setManual(true);
+                jump(Number(value));
+              }}
+            >
+              <Select.Trigger
+                className="mp-choice"
+                aria-label="Jump to section"
+              >
+                <List size={16} /> Sections{" "}
+                <Select.Icon asChild>
+                  <ChevronDown size={13} />
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content
+                  {...menuFocus}
+                  className="mp-mantra-menu mp-sections-menu"
+                  position="popper"
+                  align="start"
+                  sideOffset={4}
+                  collisionPadding={8}
+                >
+                  <Select.Viewport>
+                    {groups.map((i) => (
+                      <Select.Item key={i} value={String(i)}>
+                        <Select.ItemText>{label(i)}</Select.ItemText>
+                      </Select.Item>
+                    ))}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
             {timed ? (
               <>
                 {speedButton}
@@ -834,7 +867,9 @@ export function MantraPractice() {
             </div>
           </>
         )}
-        {gc && preview && <small>Draft timings · Local preview</small>}
+        {gc && !study && preview && (
+          <small>Draft timings · Local preview</small>
+        )}
         {clip.error && (
           <small role="alert">
             Unable to play this line. Please try again.
@@ -1038,6 +1073,29 @@ export function MantraPractice() {
               <X />
             </button>
           </div>
+          {study && (
+            <fieldset>
+              <legend>Recording</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="line-recording"
+                  checked={!masterHua}
+                  onChange={() => setLineRecording("cttb")}
+                />{" "}
+                CTTB
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="line-recording"
+                  checked={masterHua}
+                  onChange={() => setLineRecording("master-hua")}
+                />{" "}
+                Master Hua
+              </label>
+            </fieldset>
+          )}
           <fieldset>
             <legend>Romanisation</legend>
             <label>
@@ -1098,7 +1156,7 @@ export function MantraPractice() {
               </label>
             </>
           )}
-          {p.tracks.length > 1 && (
+          {id === "shurangama" && p.tracks.length > 1 && (
             <label>
               Recording{" "}
               <select

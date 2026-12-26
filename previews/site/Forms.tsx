@@ -10,7 +10,33 @@ const clock = (s: string) =>
       s.slice(2) +
       (Number(s.slice(0, 2)) >= 12 ? " pm" : " am")
     : "";
-export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
+export default function RetreatPage({
+  retreats,
+}: {
+  retreats: ScheduleEvent[];
+}) {
+  const [id, setId] = useState(retreats.at(-1)?.id);
+  const event = retreats.find((e) => e.id === id);
+  if (!event) return <p>There are no open retreat applications.</p>;
+  return (
+    <>
+      {retreats.length > 1 && (
+        <label>
+          Preview retreat
+          <select value={id} onChange={(e) => setId(e.target.value)}>
+            {retreats.map((e) => (
+              <option value={e.id} key={e.id}>
+                {e.title} · {e.start}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <Forms key={id} retreat={event} />
+    </>
+  );
+}
+function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
   const [zh, language] = useState(false),
     [step, go] = useState(0),
     [done, finish] = useState(false);
@@ -81,7 +107,7 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
     <label>
       {label}
       {!required &&
-        (["occupation", "refuge", "five", "bodhi"].includes(name)
+        (["refuge", "five", "bodhi"].includes(name)
           ? t(" (if applicable)", "（如適用）")
           : optional)}
       <input
@@ -155,7 +181,9 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
       </>
     );
   }
-  function submit(e: React.FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false);
+  const [applicationId, setApplicationId] = useState("");
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const current = e.currentTarget;
     for (const input of current.querySelectorAll<
@@ -188,6 +216,77 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
     save(data);
     if (step < steps.length - 1) move(step + 1);
     else {
+      if (saving) return;
+      setSaving(true);
+      try {
+        const read = (key: string) => String(data.get(key) ?? "").trim();
+        const dayIndex = (date: string) =>
+          (Date.parse(date) - Date.UTC(2026, 11, 5)) / 86400000;
+        const record = {
+          ...Object.fromEntries(
+            [
+              "email",
+              "phone",
+              "health",
+              "practice",
+              "remarks",
+              "address",
+              "occupation",
+              "nationality",
+              "dharma",
+              "refuge",
+              "five",
+              "bodhi",
+              "emergencyEmail",
+            ].map((k) => [k, read(k)]),
+          ),
+          eventId: r.id,
+          from: dayIndex(arrival),
+          to: dayIndex(departure),
+          time: clock(read("time")),
+          leave: clock(read("leave")),
+          contact: [read("contact"), read("relationship")].join(" · "),
+          emergency: read("emergencyPhone"),
+          guests: names.map((id) => [
+            read("name" + id),
+            ({ f: "Female", m: "Male", o: "Other" } as Record<string, string>)[
+              read("gender" + id)
+            ],
+            new Date(read("dob" + id)).toLocaleDateString("en-AU", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            }),
+            ...[0, 1, 2].map((i) =>
+              data
+                .getAll(id + "meal" + i)
+                .map((x) => "BLD"[Number(x)])
+                .join(""),
+            ),
+            ["Photos permitted", "Group photos only", "No photos"][
+              Number(read("consent" + id))
+            ],
+          ]),
+        };
+        const response = await fetch("/preview-stay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "apply", record }),
+        });
+        if (!response.ok) throw Error();
+        setApplicationId((await response.json()).id);
+      } catch {
+        fail(
+          t(
+            "Couldn’t save the preview application. Please check the preview server and try again.",
+            "未能儲存預覽申請，請檢查預覽伺服器並重試。",
+          ),
+        );
+        return;
+      } finally {
+        setSaving(false);
+      }
       finish(true);
       move(step);
     }
@@ -313,7 +412,12 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
             </button>
           </div>
           <h1 className="type-page-title">{title}</h1>
-          <p>{t(r.title, "阿彌陀佛念佛七")}</p>
+          <p>
+            {t(
+              r.title,
+              r.id.startsWith("amitabha-") ? "阿彌陀佛念佛七" : r.title,
+            )}
+          </p>
           <b>
             {date(r.start)} – {date(r.end ?? r.start)}
           </b>
@@ -332,10 +436,17 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
             </h2>
             <p>
               {t(
-                "Preview only. Nothing was sent or saved.",
-                "僅供預覽。未傳送或儲存資料。",
+                "Saved in the local preview until restart. Your photo stays in this browser. No email was sent.",
+                "申請暫存於本機，重啟後即清除。照片僅保留在此瀏覽器。未發送電郵。",
               )}
             </p>
+            <a
+              href={"/registration/#stay=" + applicationId}
+              target="_blank"
+              rel="noopener"
+            >
+              {t("Preview organiser review", "預覽主辦人審核頁面")}
+            </a>
             {receipt ? (
               review
             ) : (
@@ -451,7 +562,7 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
                 {field("address", t("Address", "地址"))}
                 <div className="two">
                   {field("nationality", t("Nationality", "國籍"))}
-                  {field("occupation", t("Occupation", "職業"), "text", false)}
+                  {field("occupation", t("Occupation", "職業"))}
                 </div>
                 <label>
                   {t(
@@ -643,11 +754,15 @@ export default function Forms({ retreat: r }: { retreat: ScheduleEvent }) {
             <p role="alert">{error}</p>
             <div className="bar">
               {step > 0 && (
-                <button type="button" onClick={() => move(step - 1)}>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => move(step - 1)}
+                >
                   {t("Back", "上一步")}
                 </button>
               )}
-              <button className="primary" type="submit">
+              <button className="primary" type="submit" disabled={saving}>
                 {step < steps.length - 1
                   ? t("Continue", "下一步")
                   : t("Submit application (preview)", "提交申請（預覽）")}

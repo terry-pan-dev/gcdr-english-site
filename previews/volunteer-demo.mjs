@@ -1,3 +1,5 @@
+import { stayRequest } from "./stay-demo.mjs";
+import { visitorRequest } from "./visitor-demo.mjs";
 // Local preview only. No connection to the monastery's records.
 // The map is cleared when the preview process stops.
 const schedules = new Map();
@@ -36,6 +38,8 @@ export async function volunteerDemo(req, res) {
       if (body.length > 32768) return send(413);
     }
     const payload = JSON.parse(body);
+    if (req.url === "/preview-stay") return stayRequest(payload, send);
+    if (req.url === "/preview-visitor") return visitorRequest(payload, send);
     if (payload.action === "kitchen")
       return send(200, Array.from(schedules.values()));
     const { name, last, plan, version } = payload;

@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en-AU">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Registration workbook · Gold Coast Dharma Realm</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f3;
+      color: #27362e;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #293a31;
+      color: white;
+    }
+    header div,
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 16px 24px;
+    }
+    header b,
+    h1,
+    h2 {
+      font:
+        normal 24px Georgia,
+        serif;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 12px 0;
+    }
+    h2 {
+      margin: 0;
+    }
+    p {
+      color: #52635a;
+      margin: 10px 0;
+    }
+    header div,
+    .row,
+    nav,
+    .tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row,
+    header div {
+      justify-content: space-between;
+    }
+    nav {
+      margin: 12px 0 20px;
+      gap: 6px;
+    }
+    a {
+      color: #345342;
+    }
+    header a {
+      color: white;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #c6d2c7;
+      border-radius: 6px;
+      background: white;
+      max-width: 100%;
+      padding: 8px 12px;
+      min-height: 41px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover {
+      outline: 2px solid #b7945e;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button[aria-pressed="true"],
+    .primary {
+      background: #345342;
+      color: white;
+      border-color: #345342;
+    }
+    section {
+      border: 1px solid #dddcd1;
+      border-top: 4px solid #b2905d;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+    }
+    #scroll {
+      overflow: auto;
+      max-height: 63vh;
+      margin: 12px 0;
+    }
+    table {
+      border-spacing: 0;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 9px 12px;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 1px solid #e3e8e1;
+      background: white;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #345342;
+      color: white;
+      font-size: 14px;
+      font-weight: 550;
+      z-index: 1;
+    }
+    tr > :first-child {
+      position: sticky;
+      left: 0;
+    }
+    tr > th:first-child {
+      z-index: 2;
+    }
+    td input,
+    td select,
+    td textarea {
+      border-color: #dde7ed;
+      background: #f6fafc;
+      color: #165784;
+      min-width: 120px;
+      width: 100%;
+      padding: 6px 8px;
+    }
+    td input[type="number"] {
+      min-width: 82px;
+      width: 86px;
+    }
+    td input[type="text"] {
+      min-width: 175px;
+    }
+    td textarea {
+      min-width: 260px;
+    }
+    td:has(input, select, textarea) {
+      padding: 4px;
+    }
+    td.changed > * {
+      background: #fff1cf;
+    }
+    .kitchen :is(td, th):not(:first-child) {
+      text-align: right;
+    }
+    .kitchen td:nth-child(2) {
+      background: #edf3e9;
+      font-weight: bold;
+      font-size: 19px;
+      color: #345342;
+    }
+    .alert {
+      background: #ffe4a3;
+    }
+    #status {
+      color: #6a4511;
+      font-weight: 600;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(100px, 30%) 1fr;
+      margin: 12px 0 24px;
+    }
+    dt,
+    dd {
+      padding: 9px;
+      border-bottom: 1px solid #e4e8df;
+      margin: 0;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    dt {
+      font-weight: 600;
+    }
+    small {
+      color: #59695f;
+    }
+    footer {
+      margin: 18px 0;
+    }
+    #record {
+      max-width: 780px;
+      margin: 20px auto;
+    }
+    #record h3 {
+      font:
+        normal 23px Georgia,
+        serif;
+      color: #345342;
+    }
+    #record a {
+      display: inline-block;
+      margin-top: 10px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 650px) {
+      main,
+      header div {
+        padding: 12px;
+      }
+      section {
+        padding: 10px;
+      }
+      button,
+      select {
+        padding: 7px 9px;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 9px 7px;
+      }
+      nav {
+        gap: 4px;
+      }
+      tr > :first-child {
+        max-width: 128px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>Gold Coast Dharma Realm</b
+      ><a href="/registration/" target="_blank">Organiser preview ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="row">
+      <h1>Registration workbook</h1>
+      <div class="tools">
+        <button id="download">Download Excel</button
+        ><input type="file" id="file" accept=".xlsx" hidden /><button
+          id="upload"
+        >
+          Import edited copy
+        </button>
+      </div>
+    </div>
+    <small
+      >Local preview · Fictional data only · Changes are shared with the forms
+      and organiser until the server restarts.</small
+    >
+    <nav id="tabs" aria-label="Workbook"></nav>
+    <section>
+      <div class="row">
+        <h2 id="title">Loading…</h2>
+        <div class="tools">
+          <label id="period"
+            >Starting <input type="date" id="first" value="2026-12-05" /></label
+          ><button id="add" hidden>+ Add row</button
+          ><button id="reset">Refresh</button
+          ><button id="save" class="primary" disabled>Save changes</button>
+        </div>
+      </div>
+      <p id="help"></p>
+      <div id="status" role="status"></div>
+      <div class="tools" id="filters"></div>
+      <div id="scroll"><table></table></div>
+      <div id="record"></div>
+      <small id="guide"
+        >Edit the blue cells, then save. You can make changes on multiple tabs
+        before saving.</small
+      >
+    </section>
+    <footer class="tools">
+      <a href="/volunteer/" target="_blank">Volunteer lunches</a
+      ><a href="/lunch/#mixed" target="_blank">Day visitor lunches</a
+      ><a href="/retreat/" target="_blank">Overnight application</a>
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const table = document.querySelector("table"),
+      hash = new URLSearchParams(location.hash.slice(1));
+    let book,
+      tab = hash.has("booking")
+        ? "Visitor dates"
+        : hash.has("details")
+          ? "Registration details"
+          : "Kitchen",
+      dirty = new Set(),
+      filter = hash.get("booking") || "",
+      applicant = "",
+      retreat = "",
+      busy = false;
+    const note = (text) => ($("status").textContent = text);
+    function node(tag, parent, text) {
+      const el = document.createElement(tag);
+      if (text != null) el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function change() {
+      dirty.add(tab);
+      $("save").disabled = false;
+      $("reset").textContent = "Discard changes";
+      note("Unsaved changes");
+    }
+    function pick(parent, options, current, action) {
+      const el = node("select", parent);
+      for (const [value, label] of options) el.add(new Option(label, value));
+      el.value = current;
+      el.onchange = () => action(el.value);
+      return el;
+    }
+    function details() {
+      const data = book.data;
+      const options = [...new Set(data.Registrations.map((r) => r[1]))];
+      const select = pick(
+        $("filters"),
+        [["", "All retreats"], ...options.map((x) => [x, x])],
+        retreat,
+        (v) => {
+          retreat = v;
+          applicant = "";
+          render();
+        },
+      );
+      select.setAttribute("aria-label", "Retreat");
+      const list = data.Registrations.filter(
+        (r) => !retreat || r[1] === retreat,
+      );
+      if (!list.length) return;
+      const row = list.find((r) => r[0] === applicant) || list[0];
+      applicant = row[0];
+      pick(
+        $("filters"),
+        list.map((r) => [r[0], r[12] + " · " + r[4]]),
+        applicant,
+        (v) => {
+          applicant = v;
+          render();
+        },
+      ).setAttribute("aria-label", "Applicant");
+      const root = $("record");
+      const edit = node("button", root, "Edit contact and background");
+      edit.onclick = () => {
+        tab = "Applicant details";
+        filter = applicant;
+        render();
+      };
+      const guest = node("button", root, "Edit guests and meals");
+      guest.onclick = () => {
+        tab = "Guests";
+        filter = applicant;
+        render();
+      };
+      node("br", root);
+      const link = node("a", root, "Review application in organiser ↗");
+      link.href = "/registration/#stay=" + encodeURIComponent(applicant);
+      link.target = "_blank";
+      function show(title, sheet, r) {
+        node("h3", root, title);
+        const dl = node("dl", root);
+        r.forEach((v, i) => {
+          if (!i || v === "" || (sheet === "Guests" && i === 8)) return;
+          node("dt", dl, book.schema[sheet].columns[i]);
+          node("dd", dl, v);
+        });
+      }
+      show("Stay and decision", "Registrations", row);
+      show(
+        "Contact and background",
+        "Applicant details",
+        data["Applicant details"].find((r) => r[0] === applicant),
+      );
+      for (const g of data.Guests.filter((r) => r[0] === applicant))
+        show(g[8] + " · " + g[1], "Guests", g);
+    }
+    function render() {
+      const def = book.schema[tab],
+        data = book.data[tab];
+      $("title").textContent = tab;
+      $("help").textContent =
+        tab === "People"
+          ? "From and Until cover regular lunches (e.g. Mon, Wed). Stay from and Stay until cover a volunteer’s time living at the monastery. Stay meals apply daily, including the last day. Leave the end blank for an ongoing plan."
+          : def?.help ||
+            "Select a retreat and applicant to read the complete application.";
+      $("tabs").replaceChildren();
+      $("filters").replaceChildren();
+      $("record").replaceChildren();
+      table.replaceChildren();
+      $("period").hidden = tab !== "Kitchen";
+      $("add").hidden = !def?.add;
+      $("guide").hidden = !def || ["Kitchen", "Events"].includes(tab);
+      for (const name of [
+        "Kitchen",
+        "Adjustments",
+        "Registrations",
+        "Registration details",
+      ]) {
+        const button = node("button", $("tabs"), name);
+        button.setAttribute("aria-pressed", name === tab);
+        button.onclick = () => {
+          tab = name;
+          filter = "";
+          render();
+        };
+      }
+      const extras = [
+        "People",
+        "Specific dates",
+        "Dates away",
+        "Day visitors",
+        "Visitor dates",
+        "Guests",
+        "Applicant details",
+        "Events",
+        "Settings",
+      ];
+      const more = pick(
+        $("tabs"),
+        [["", "More sheets"], ...extras.map((k) => [k, k])],
+        extras.includes(tab) ? tab : "",
+        (v) => {
+          if (v) {
+            tab = v;
+            filter = "";
+            render();
+          } else more.value = tab;
+        },
+      );
+      more.setAttribute("aria-label", "Choose a supporting sheet");
+      $("scroll").scrollTop = $("scroll").scrollLeft = 0;
+      if (!def) return details();
+      if (!["Kitchen", "Settings", "Events"].includes(tab)) {
+        const search = node("input", $("filters"));
+        search.type = "search";
+        search.placeholder = "Find a name or ID";
+        search.value = filter;
+        search.oninput = () => {
+          filter = search.value;
+          fill();
+        };
+      }
+      const head = table.createTHead().insertRow();
+      const order = def.columns.map((_, i) => i);
+      if (tab === "Registrations") order.unshift(order.pop());
+      if (
+        tab === "Visitor dates" ||
+        tab === "Specific dates" ||
+        tab === "Dates away"
+      )
+        order.unshift(order.pop());
+      for (const j of order) node("th", head, def.columns[j]);
+      if (def.add) node("th", head, "");
+      const body = table.createTBody();
+      table.className = tab === "Kitchen" ? "kitchen" : "";
+      function fill() {
+        body.replaceChildren();
+        data.forEach((r, i) => {
+          if (
+            filter &&
+            !r.some((x) =>
+              String(x).toLowerCase().includes(filter.toLowerCase()),
+            )
+          )
+            return;
+          const tr = body.insertRow();
+          order.forEach((j) => {
+            const v = r[j];
+            const cell = tr.insertCell(),
+              label = def.columns[j];
+            if (def.locked.includes(j)) {
+              cell.textContent = v;
+              if (tab === "Kitchen" && v && [2, 5, 8].includes(j))
+                cell.className = "alert";
+              if (tab === "Registrations" && j === 12) {
+                cell.textContent = "";
+                const b = node("button", cell, v);
+                b.onclick = () => {
+                  applicant = r[0];
+                  tab = "Registration details";
+                  retreat = filter = "";
+                  render();
+                };
+              }
+              return;
+            }
+            const edit = (x) => {
+              r[j] = x;
+              cell.className = "changed";
+              change();
+            };
+            let input;
+            if (def.choices[j])
+              input = pick(
+                cell,
+                def.choices[j].map((x) => [x, x || "None"]),
+                v,
+                edit,
+              );
+            else if (j === 0) {
+              const refs =
+                book.data[tab === "Visitor dates" ? "Day visitors" : "People"];
+              input = pick(
+                cell,
+                [
+                  ["", "Choose"],
+                  ...refs
+                    .filter(
+                      (x) => tab !== "Specific dates" || x[2] === "Volunteers",
+                    )
+                    .map((x) => [x[0], x[1] + " · " + x[0]]),
+                ],
+                v,
+                edit,
+              );
+            } else {
+              input = node(
+                tab === "Applicant details" && j >= 7 ? "textarea" : "input",
+                cell,
+              );
+              if (input.tagName === "INPUT")
+                input.type =
+                  typeof v === "number"
+                    ? "number"
+                    : [
+                          "Date",
+                          "From",
+                          "Until",
+                          "Birth date",
+                          "Arrival",
+                          "Departure",
+                          "Stay from",
+                          "Stay until",
+                        ].includes(label)
+                      ? "date"
+                      : label.startsWith("Time ") ||
+                          (tab === "Settings" && i < 2)
+                        ? "time"
+                        : "text";
+              input.value = v;
+              input.oninput = () =>
+                edit(
+                  input.type === "number" ? Number(input.value) : input.value,
+                );
+            }
+            input.setAttribute("aria-label", label + " row " + (i + 1));
+          });
+          if (def.add) {
+            const button = node("button", tr.insertCell(), "Remove");
+            button.onclick = () => {
+              data.splice(i, 1);
+              change();
+              fill();
+            };
+          }
+        });
+      }
+      fill();
+    }
+    $("add").onclick = () => {
+      const row = {
+        People: ["", "", "Volunteers", $("first").value, "", "", "", "", ""],
+        Adjustments: ["", $("first").value, "", 0, 0, 0, 0, ""],
+        "Specific dates": ["", "", "Yes", 0, ""],
+        "Dates away": ["", "", "", ""],
+        "Visitor dates": ["", "", 1, 0, 0, 0, "", ""],
+      }[tab];
+      book.data[tab].push(row);
+      change();
+      filter = "";
+      render();
+      $("scroll").scrollTop = $("scroll").scrollHeight;
+    };
+    async function request(action, file) {
+      if (busy) return;
+      busy = true;
+      document.querySelector("main").inert = true;
+      try {
+        const response = await fetch(
+          file ? "/preview-import" : "/preview-book",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": file
+                ? "application/octet-stream"
+                : "application/json",
+            },
+            body:
+              file ||
+              JSON.stringify({
+                action,
+                session: book?.session,
+                revision: book?.revision,
+                first: $("first").value,
+                rows: Object.fromEntries(
+                  [...dirty].map((name) => [name, book.data[name]]),
+                ),
+              }),
+          },
+        );
+        if (!response.ok) throw Error((await response.json()).message);
+        if (action === "export") {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(await response.blob());
+          a.download = "GCDR-local-preview.xlsx";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+          return;
+        }
+        const result = await response.json();
+
+        book = result;
+        $("first").value = book.first;
+        dirty.clear();
+        $("save").disabled = true;
+        $("reset").textContent = "Refresh";
+        render();
+        note(
+          action === "edit" || file
+            ? "Saved. Switch back to the organiser to see the changes."
+            : "",
+        );
+      } catch (e) {
+        note(e.message);
+      } finally {
+        busy = false;
+        document.querySelector("main").inert = false;
+      }
+    }
+    $("save").onclick = () => request("edit");
+    $("reset").onclick = () => {
+      if (!dirty.size || confirm("Discard unsaved workbook changes?"))
+        request("grid");
+    };
+    $("first").onchange = () => {
+      if (!dirty.size && $("first").value) request("grid");
+      else $("first").value = book.first;
+    };
+    $("download").onclick = () =>
+      dirty.size ? note("Save changes before downloading.") : request("export");
+    $("upload").onclick = () =>
+      dirty.size
+        ? note("Save or discard changes before importing.")
+        : $("file").click();
+    $("file").onchange = () => {
+      const file = $("file").files[0];
+      if (file && confirm("Apply edits from this file to the local preview?"))
+        request("import", file);
+      $("file").value = "";
+    };
+    window.addEventListener("beforeunload", (e) => {
+      if (dirty.size) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (book && !dirty.size && !busy) request("grid");
+    });
+    if (/^\d{4}-\d{2}-\d{2}$/.test(hash.get("first")))
+      $("first").value = hash.get("first");
+    request("grid");
+  </script>
+</html>

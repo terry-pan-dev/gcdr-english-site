@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>New Year lunch · Google setup</title>
+  <style>
+    body {
+      background: #f8f7f3;
+      color: #233931;
+      font: 16px/1.55 system-ui;
+      margin: 0;
+    }
+    header {
+      background: #293b33;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      font: 24px Georgia;
+    }
+    main {
+      max-width: 720px;
+      margin: auto;
+      padding: 14px 18px 60px;
+    }
+    h1,
+    h2 {
+      font: normal 32px/1.2 Georgia;
+    }
+    h2 {
+      font-size: 24px;
+    }
+    section {
+      background: white;
+      padding: 2px 20px 18px;
+      border-radius: 12px;
+      border: 1px solid #dce1d9;
+      margin: 14px 0;
+    }
+    button {
+      background: #365646;
+      color: white;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      height: 140px;
+    }
+    a {
+      color: #345342;
+    }
+    li {
+      margin: 10px 0;
+    }
+    small {
+      display: block;
+      margin-top: 10px;
+    }
+    code {
+      background: #f2f4ee;
+      padding: 2px 4px;
+    }
+    summary {
+      cursor: pointer;
+    }
+  </style>
+  <header>Gold Coast Dharma Realm</header>
+  <main>
+    <h1>New Year lunch · Google setup</h1>
+    <p>
+      For Friday 1 January 2027. This page runs locally. Only share the public
+      Google web app link after testing. Emails are sent manually by the
+      organiser.
+    </p>
+    <section>
+      <h2>1. Connect the existing Sheet</h2>
+      <p>
+        Keep the organiser’s <b>NY 2027 Lunch</b> tab and the original script as
+        they are. Copy the spreadsheet address from your browser and paste it
+        below. This page extracts the ID locally. It does not send your link to
+        the preview server or save it. Keep the generated code private.
+      </p>
+      <label for="sheet">Existing Google Sheet link or ID</label>
+      <input
+        id="sheet"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="https://docs.google.com/spreadsheets/d/…"
+        style="
+          display: block;
+          width: 100%;
+          padding: 12px;
+          box-sizing: border-box;
+          margin: 6px 0 14px;
+          font-size: 16px;
+        "
+      />
+      <button>Copy complete script</button>
+      <small role="status"></small>
+      <textarea
+        hidden
+        readonly
+        aria-label="Select and copy this file"
+      ></textarea>
+    </section>
+    <section>
+      <h2>2. Use a standalone script</h2>
+      <p>
+        Open
+        <a
+          href="https://script.google.com/home"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Apps Script</a
+        >
+        under your own account with edit access. Choose <b>New project</b> or
+        use your own empty standalone project. No new Sheet is needed.
+      </p>
+      <p>
+        In <b>Code.gs</b>, replace the default empty function with the copied
+        script. Click the toolbar’s save icon. The form is included.
+      </p>
+    </section>
+    <section>
+      <h2>3. Check the connection</h2>
+      <p>
+        In the toolbar beside Debug, select <b>checkConnection</b> and click
+        <b>Run</b>. Review the Google Sheets permission request. Your account
+        needs ongoing edit access for bookings.
+      </p>
+      <p>
+        Look for
+        <b>Connected to NY 2027 Lunch. Headings match. No changes made.</b> in
+        the execution log. This confirms read access and layout. If it fails,
+        pause before deploying. Do not run setup again.
+      </p>
+    </section>
+    <section>
+      <h2>4. Publish the form</h2>
+      <ol>
+        <li>
+          Choose <b>Deploy → New deployment</b>. Under Select type, choose
+          <b>Web app</b>.
+        </li>
+        <li>
+          Execute as <b>Me</b>. Set access to <b>Anyone</b> so visitors can
+          register without Google sign-in. If your organisation blocks this
+          option, check with its administrator. Keep the Sheet private.
+        </li>
+        <li>
+          Click <b>Deploy</b>. Copy the Web app URL ending in <b>/exec</b>.
+          Never share the script editor or Sheet link with visitors.
+        </li>
+      </ol>
+      <p>
+        <a
+          href="https://developers.google.com/apps-script/guides/web"
+          target="_blank"
+          rel="noopener"
+          >Google’s web app deployment guide</a
+        >
+      </p>
+    </section>
+    <section>
+      <h2>5. Test before sharing</h2>
+      <p>
+        Open the /exec link in a private window while signed out. Use a
+        fictional name and an address such as <code>test@example.org</code>.
+        Register with one guest. Check the Sheet for two portions. Before noon
+        these count immediately. After noon they appear in Awaiting until
+        approved.
+      </p>
+      <p>
+        Open the same link on another device. Choose <b>Check or change</b> and
+        enter that email. Change the guest count, then cancel the test booking.
+        Check that confirmed and pending totals return to their original values.
+      </p>
+      <p>
+        Anyone who knows a registered email can see the counts and change or
+        cancel that booking. This is a temporary arrangement for this event
+        only. The lookup does not return names or photo preferences.
+      </p>
+      <p>
+        Once tested, share the /exec link directly and provide that public link
+        for the website update. You can use the Google link even if the website
+        update takes longer.
+      </p>
+    </section>
+    <section>
+      <h2>For the organiser</h2>
+      <ul>
+        <li>
+          <b>A3</b> is the total to prepare. It includes confirmed lunches and
+          the signed adjustment in <b>D3</b>. Include residents or other groups
+          separately in D3 if needed.
+        </li>
+        <li>
+          From <b>noon on 31 December</b> Brisbane time, check
+          <b>C3</b> regularly. In column D choose <b>Approve</b> or
+          <b>Decline</b> for each pending request. The totals update
+          immediately. Only extra portions need approval when a group grows.
+        </li>
+        <li>
+          Reductions and cancellations take effect immediately. Notes in column
+          J are private. Do not sort part of the table or overwrite the
+          formulas.
+        </li>
+        <li>
+          After a decision, click <b>Email applicant</b> in C to open Gmail.
+          Check the sending account, recipient and numbers, then press Send. For
+          another mail service, copy the recipient from G and the message from
+          L. Record the send in Notes if needed. The link stays available.
+          Nothing sends automatically. Visitors can also check their status on
+          the form. New bookings and changes stop at <b>11 am on 1 January</b>.
+        </li>
+        <li>
+          After the event, archive the web app under
+          <b>Deploy → Manage deployments</b> to stop lookups. Remove the website
+          link and dispose of personal data when no longer needed.
+        </li>
+      </ul>
+    </section>
+    <script>
+      for (const button of document.querySelectorAll("button")) {
+        button.onclick = async () => {
+          const file = "Complete script";
+          const result = document.querySelector("small"),
+            box = document.querySelector("textarea");
+          box.hidden = true;
+          box.value = "";
+          const raw = document.getElementById("sheet").value.trim();
+          const id =
+            raw.match(
+              /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{20,})(?:[/?#]|$)/,
+            )?.[1] ?? raw;
+          if (!/^[a-zA-Z0-9_-]{20,}$/.test(id)) {
+            result.textContent =
+              "Paste the address of the spreadsheet containing NY 2027 Lunch.";
+            return;
+          }
+          let contents;
+          try {
+            const files = await Promise.all(
+              ["Code.gs", "Lunch.html"].map(async (name) => {
+                const response = await fetch("/" + name, { cache: "no-store" });
+                if (!response.ok) throw Error();
+                return response.text();
+              }),
+            );
+            const marker = 'HtmlService.createHtmlOutputFromFile("Lunch")';
+            if (
+              !files[0].includes(marker) ||
+              !files[0].includes("__PRIVATE_SHEET_ID__") ||
+              !files[1].includes("google.script.run")
+            )
+              throw Error();
+            contents = files[0]
+              .replace("__PRIVATE_SHEET_ID__", id)
+              .replace(
+                marker,
+                () =>
+                  "HtmlService.createHtmlOutput(" +
+                  JSON.stringify(files[1]) +
+                  ")",
+              );
+          } catch {
+            result.textContent =
+              "Could not load the script. Please refresh this page and try again.";
+            return;
+          }
+          box.hidden = true;
+          try {
+            await navigator.clipboard.writeText(contents);
+            result.textContent =
+              file + " copied. Paste into the Google script editor.";
+          } catch {
+            box.value = contents;
+            box.hidden = false;
+            box.select();
+            result.textContent =
+              "Press Ctrl+C or Command+C to copy the selected text.";
+          }
+        };
+      }
+    </script>
+  </main>
+</html>

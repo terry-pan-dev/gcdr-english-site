@@ -9,6 +9,8 @@ type Plan = {
   dates: string[];
   weekly: number[];
   start: string;
+  end?: string;
+  stay?: { from: number; until: number | null; meals: number[] };
   away: [string, string][];
   zh: boolean;
 };
@@ -16,14 +18,40 @@ const storageKey = "gcdr.preview.volunteer.v1";
 const shift = (day: string, n: number) =>
   new Date(Date.parse(day) + 86400000 * n).toISOString().slice(0, 10);
 const weekday = (day: string) => (new Date(day).getUTCDay() + 6) % 7;
+function regular(p: Plan, d: string) {
+  const i = (Date.parse(d) - Date.UTC(2026, 11, 5)) / 86400000;
+  return Boolean(
+    (d >= p.start && (!p.end || d <= p.end) && p.weekly.includes(weekday(d))) ||
+    (p.stay &&
+      i >= p.stay.from &&
+      (p.stay.until === null || i <= p.stay.until) &&
+      p.stay.meals.includes(0)),
+  );
+}
 function active(p: Plan, d: string) {
   return (
-    (p.dates.includes(d) || (d >= p.start && p.weekly.includes(weekday(d)))) &&
+    (p.dates.includes(d) || regular(p, d)) &&
     !p.away.some(([a, b]) => a && a <= d && d <= (b || a))
   );
 }
 export default function Volunteer() {
   const today = "2026-12-05";
+  const [deadline, setDeadline] = useState({ cutoff: 720, before: 1 });
+  useEffect(() => {
+    if (!document.documentElement.dataset.connected) return;
+    fetch("/preview-book", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "settings" }),
+    })
+      .then((r) => r.json())
+      .then(setDeadline)
+      .catch(() => {});
+  }, []);
+  const cutoffText =
+    String(Math.floor(deadline.cutoff / 60)).padStart(2, "0") +
+    ":" +
+    String(deadline.cutoff % 60).padStart(2, "0");
   const empty: Plan = {
     name: "",
     last: "",
@@ -139,11 +167,13 @@ export default function Volunteer() {
       return parts;
     });
     const dates = plan.dates.filter((x) => x !== d);
-    const recurring = d >= plan.start && plan.weekly.includes(weekday(d));
+    const recurring = regular(plan, d);
     if (active(plan, d)) {
       if (recurring) away.push([d, ""]);
     } else if (!recurring) dates.push(d);
-    update({ dates: dates.sort(), away });
+    const guests = { ...plan.guests };
+    if (active(plan, d)) delete guests[d];
+    update({ dates: dates.sort(), away, guests });
   }
   function forget() {
     try {
@@ -176,7 +206,7 @@ export default function Volunteer() {
       warn(t("Please enter your first name.", "請輸入名字。"));
       return;
     }
-    const missing = guestDays.find((d) => !active(current, d));
+    const missing = guestDays.find((d) => !active({ ...current, away: [] }, d));
     if (missing) {
       warn(
         t(
@@ -266,8 +296,7 @@ export default function Volunteer() {
       plan.guests[d] + " 位訪客",
     );
   const upcoming = plan.dates.filter(
-    (d) =>
-      active(plan, d) && !(d >= plan.start && plan.weekly.includes(weekday(d))),
+    (d) => active(plan, d) && !regular(plan, d),
   );
   return (
     <main className="gc-form" lang={plan.zh ? "zh-Hant" : "en"}>
@@ -372,10 +401,23 @@ export default function Volunteer() {
             >
               {edit && (
                 <p>
-                  {t(
-                    "Please add or change lunches before noon the day before so the kitchen knows how much to prepare.",
-                    "請於用餐前一天中午前登記或修改，以便廚房準備。",
-                  )}
+                  {deadline.cutoff !== 720 || deadline.before !== 1
+                    ? t(
+                        "Please add or change lunches before " +
+                          cutoffText +
+                          (deadline.before
+                            ? " (" + deadline.before + " days in advance)."
+                            : " on the day."),
+                        "請於用餐前 " +
+                          deadline.before +
+                          " 天 " +
+                          cutoffText +
+                          " 之前登記或修改。",
+                      )
+                    : t(
+                        "Please add or change lunches before noon the day before so the kitchen knows how much to prepare.",
+                        "請於用餐前一天中午前登記或修改，以便廚房準備。",
+                      )}
                 </p>
               )}
               {navigation}

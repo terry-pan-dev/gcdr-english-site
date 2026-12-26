@@ -7,9 +7,11 @@ const input = JSON.parse(readFileSync(file, "utf8"));
 const draft = JSON.parse(
   readFileSync(new URL("./draft.json", import.meta.url), "utf8"),
 );
+const master = input.recording === "great_compassion_mantra_Master_Hua.mp3";
+const duration = master ? 273.946 : draft.starts.at(-1);
 const count = draft.pinyin.length;
 if (!Array.isArray(input)) {
-  assert.equal(input.recording, draft.recording);
+  if (!master) assert.equal(input.recording, draft.recording);
   assert.deepEqual(
     [...input.reviewedLines].sort((a, b) => a - b),
     Array.from({ length: count }, (_, i) => i + 1),
@@ -30,7 +32,7 @@ for (const [i, pair] of data.entries()) {
   );
   const [start, end] = pair;
   assert(
-    start >= 0 && end - start >= 0.07999 && end <= draft.starts.at(-1),
+    start >= 0 && end - start >= 0.07999 && end <= duration,
     "Out of range on line " + (i + 1),
   );
   if (i)
@@ -41,9 +43,12 @@ for (const [i, pair] of data.entries()) {
     );
 }
 const url = new URL(
-  "../../src/data/GreatCompassionTimings.json",
+  master
+    ? "../../src/data/GreatCompassionMasterHuaTimings.json"
+    : "../../src/data/GreatCompassionTimings.json",
   import.meta.url,
 );
+const previous = JSON.parse(readFileSync(url, "utf8"));
 writeFileSync(
   url,
   "[\n" +
@@ -54,6 +59,6 @@ console.log(
   "Validated and imported",
   count,
   "lines,",
-  data.filter(([t], i) => t !== draft.starts[i]).length,
+  data.filter(([t], i) => t !== previous[i][0]).length,
   "adjusted starts",
 );

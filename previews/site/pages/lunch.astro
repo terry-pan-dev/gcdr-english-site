@@ -1,8 +1,8 @@
 ---
 import Layout from "../Layout.astro";
 import html from "../../lunch.html?raw";
-import {getEvent} from "../../../src/data/events";
-const events=['shurangama-12-hour-2027','amitabha-retreat-2027'].map(getEvent);
+import {events as schedule} from "../../../src/data/events";
+const events=schedule.filter(e=>e.registration?.lunch);
 const body=html.slice(html.indexOf("<aside>"),html.indexOf("</html>")).replace("/*EVENTS*/[]",JSON.stringify(events).replaceAll("<","\\u003c"));
 const css=html.split("<style>")[1].split("</style>")[0].replace(/@import[^\n]+/,'');
 ---
