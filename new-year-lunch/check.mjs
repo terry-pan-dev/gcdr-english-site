@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { simulator } from "./simulator.mjs";
 const { rows, request } = simulator();
-const noon = Date.parse("2026-12-31T12:00:00+10:00");
-const start = Date.parse("2027-01-01T11:00:00+10:00");
+const cutoff = Date.parse("2026-12-31T13:00:00+10:00");
+const close = Date.parse("2026-12-31T21:00:00+10:00");
 const sample = {
   action: "register",
   name: "Test",
@@ -15,91 +15,54 @@ const lookup = { action: "lookup", email: "TEST@example.org" };
 const change = (state, n) =>
   request(
     { ...lookup, version: state.version, action: n ? "change" : "cancel", n },
-    noon + 1,
+    cutoff + 1,
   );
 for (const n of [0, 6, 1.5, "2"])
-  assert.equal(request({ ...sample, n }, noon).error, "invalid");
-assert.equal(request({ ...sample, agree: false }, noon).error, "invalid");
-const initial = request(sample, noon - 1);
-assert.equal(initial.confirmed, 2);
-assert.deepEqual(request(lookup, noon), initial);
-assert.equal(
-  request({ ...sample, email: lookup.email }, noon).error,
-  "duplicate",
-);
+  assert.equal(request({ ...sample, n }, cutoff).error, "invalid");
+assert.equal(request({ ...sample, agree: false }, cutoff).error, "invalid");
+const initial = request(sample, cutoff - 1);
+assert.equal(initial.n, 2);
+assert.equal(initial.late, false);
 assert.deepEqual(Object.keys(initial).sort(), [
+  "available",
   "closed",
-  "confirmed",
-  "declined",
+  "late",
   "n",
-  "pending",
   "version",
 ]);
+assert.equal(
+  request({ ...sample, email: lookup.email }, cutoff).error,
+  "duplicate",
+);
+const availability = () => request({ action: "availability" }, cutoff);
+assert.deepEqual(availability(), { available: 5, closed: false, late: true });
+const add = (name, n, time = cutoff) =>
+  request({ ...sample, email: name + "@example.org", n }, time);
+assert.equal(add("a", 5).n, 5);
+assert.equal(add("b", 3).n, 3);
+assert.equal(availability().available, 2);
+assert.equal(add("c", 3).error, "capacity");
+assert.equal(change(initial, 5).error, "capacity");
 const increased = change(initial, 4);
-assert.equal(increased.confirmed, 2);
-assert.equal(increased.pending, 2);
-rows[0][3] = "Decline";
-assert.equal(request(lookup, noon).declined, 2);
-assert.equal(change(increased, 0).error, "refresh");
-rows[0][3] = "Approve";
-const approved = request(lookup, noon);
-assert.equal(approved.confirmed, 4);
-assert.equal(approved.pending, 0);
-const reduced = change(approved, 3);
-assert.equal(reduced.confirmed, 3);
-assert.equal(change(reduced, 0).confirmed, 0);
-assert.equal(rows.length, 1);
+assert.equal(increased.n, 4);
+assert.equal(availability().available, 0);
+assert.equal(change(initial, 0).error, "refresh");
+assert.equal(add("c", 1).error, "capacity");
+assert.equal(rows.length, 3);
+const reduced = change(increased, 3);
+assert.equal(availability().available, 1);
+assert.equal(change(reduced, 0).n, 0);
+assert.equal(availability().available, 2);
+assert.equal(add("c", 2, close - 1).n, 2);
 assert.equal(
-  request({ ...sample, email: "late@example.org" }, noon).pending,
-  2,
+  rows.reduce((sum, r) => sum + r[1], 0),
+  10,
 );
-assert.equal(
-  request({ ...sample, email: "latest@example.org" }, start - 1).pending,
-  2,
-);
-assert.equal(
-  request({ ...sample, email: "closed@example.org" }, start).error,
-  "closed",
-);
-assert.equal(request(lookup, start).closed, true);
-console.log(
-  "New Year registration, edits, late decisions, privacy and cancellation passed.",
-);
-
-const sim = simulator();
-const email = "test+newyear@example.org";
-const original = sim.request({ ...sample, email }, noon - 1);
-const row = sim.rows[0];
-assert.equal(sim.draft(row), "");
-sim.request({ action: "change", email, n: 3, version: original.version }, noon);
-assert.equal(sim.draft(row), "");
-const updated = sim.rows[0];
-assert.ok(updated[2].includes('HYPERLINK("https://mail.google.com/mail/'));
-assert.ok(updated[2].includes("ENCODEURL(L7)"));
-assert.ok(updated[11].includes("still confirmed"));
-assert.match(updated[2], /ENCODEURL\(G7\)/);
-assert.equal(sim.draft(updated), "");
-updated[3] = "Approve";
-const mail = new URL(sim.draft(updated));
-assert.equal(mail.searchParams.get("to"), email);
-assert.match(mail.searchParams.get("body"), /3 people/);
-updated[3] = "Decline";
-assert.match(
-  new URL(sim.draft(updated)).searchParams.get("body"),
-  /2 people is still confirmed/,
-);
-const declined = sim.request({ action: "lookup", email }, noon);
-sim.request({ action: "cancel", email, version: declined.version }, noon);
-assert.equal(sim.draft(sim.rows[0]), "");
-sim.request({ ...sample, email: "visitor@example.org", n: 1 }, noon);
-sim.rows[1][3] = "Decline";
-assert.match(
-  new URL(sim.draft(sim.rows[1])).searchParams.get("body"),
-  /can’t provide lunch/,
-);
-sim.rows[1][3] = "Approve";
-assert.match(
-  new URL(sim.draft(sim.rows[1])).searchParams.get("body"),
-  /1 person\./,
-);
-console.log("Manual decision email checks passed.");
+assert.equal(add("d", 1, close).error, "closed");
+assert.equal(request(lookup, close).closed, true);
+for (const action of ["cancel", "change"])
+  assert.equal(
+    request({ ...lookup, action, n: 1, version: initial.version }, close).error,
+    "closed",
+  );
+console.log("Lunch capacity, timing, edits, privacy and cancellations passed.");

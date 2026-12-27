@@ -1,17 +1,24 @@
 ---
-import html from "../../../new-year-lunch/Lunch.html?raw";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LunchForm from "./_NewYearLunch.astro";
 import { newYearLunchEndpoint } from "../../data/newYearLunch";
 import { getEvent } from "../../data/events";
 
 const event = getEvent("shurangama-12-hour-2027");
-const page = newYearLunchEndpoint
-  ? html
-      .replace("__GCDR_ENDPOINT__", newYearLunchEndpoint)
-      .replace(
-        /const eventDate\s*=\s*"[^"]+";/,
-        `const eventDate = "${event.start}";`,
-      )
-  : '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>New Year lunch</title><p>Lunch registration is not open yet. <a href="/events/2027/new-year-shurangama">Return to the event</a>.</p></html>';
 ---
 
-<Fragment set:html={page} />
+<BaseLayout title="Lunch registration | Gold Coast Dharma Realm">
+  {
+    newYearLunchEndpoint ? (
+      <LunchForm endpoint={newYearLunchEndpoint} eventDate={event.start} />
+    ) : (
+      <main class="mx-auto max-w-3xl px-6 py-16">
+        Lunch registration is not open yet.{" "}
+        <a class="type-link" href="/events/2027/new-year-shurangama">
+          Return to the event
+        </a>
+        .
+      </main>
+    )
+  }
+</BaseLayout>

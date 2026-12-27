@@ -1,9 +1,17 @@
 import "../styles/MantraPractice.css";
 import { navigate } from "astro:transitions/client";
 import * as Select from "@radix-ui/react-select";
+import shurangamaCTTB from "../data/ShurangamaCTTBTimings.json";
+import shurangamaAlternate from "../data/ShurangamaAlternateTimings.json";
 import masterHuaCuts from "../data/GreatCompassionMasterHuaTimings.json";
 import reviewedCuts from "../data/GreatCompassionTimings.json";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import {
   List,
   Repeat,
@@ -22,10 +30,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import {
-  mantraLines as shurangamaLines,
-  type MantraScript,
-} from "../data/MantraTextShurangama";
+import { mantraLines as shurangamaLines } from "../data/MantraTextShurangama";
 
 import { mantraLines as greatCompassionLines } from "../data/MantraTextGreatCompassion";
 
@@ -91,7 +96,39 @@ function playbackSource(src: string, speed: number) {
   };
 }
 
+function usePlaybackWakeLock(playing: boolean) {
+  useEffect(() => {
+    if (!playing || !navigator.wakeLock) return;
+    let lock: WakeLockSentinel | undefined;
+    let disposed = false;
+    async function acquire() {
+      if (document.hidden || (lock && !lock.released)) return;
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (disposed || document.hidden || (lock && !lock.released)) {
+          await next.release();
+        } else {
+          lock = next;
+        }
+      } catch {
+        // Power saving or browser permissions can prevent a wake lock.
+      }
+    }
+    void acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release().catch(() => {});
+    };
+  }, [playing]);
+}
+
 function useAudioPlayer() {
+  const replayTimer = useRef<number | undefined>(undefined);
+  const cancelReplay = () => window.clearTimeout(replayTimer.current);
+  useEffect(() => () => window.clearTimeout(replayTimer.current), []);
+
   const [mantraId, setMantraId] = useState<MantraId>(() => {
     const param = new URLSearchParams(location.search).get("mantra");
     return (
@@ -150,6 +187,7 @@ function useAudioPlayer() {
   }, [track.src, speed, scale, rate, url]);
 
   const resetForSourceChange = () => {
+    cancelReplay();
     bookmarks.current.set(
       track.src,
       pendingPosition.current ?? (audioRef.current?.currentTime ?? 0) * scale,
@@ -205,6 +243,7 @@ function useAudioPlayer() {
   };
 
   const togglePlay = () => {
+    cancelReplay();
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
@@ -215,6 +254,7 @@ function useAudioPlayer() {
   };
 
   const seek = (position: number) => {
+    cancelReplay();
     if (pendingPosition.current !== null) pendingPosition.current = position;
     else if (audioRef.current) audioRef.current.currentTime = position / scale;
     setCurrentTime(position);
@@ -224,7 +264,15 @@ function useAudioPlayer() {
     seek(Math.max(0, Math.min(duration, currentTime + seconds * speed)));
   };
 
-  const resetToBeginning = () => seek(0);
+  const replay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    seek(0);
+    replayTimer.current = window.setTimeout(() => {
+      void audio.play().catch(() => {});
+    }, 500);
+  };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     seek(parseFloat(e.target.value) * speed);
@@ -250,7 +298,8 @@ function useAudioPlayer() {
     handleEnded,
     togglePlay,
     skip,
-    resetToBeginning,
+    replay,
+    cancelReplay,
     handleSeek,
   };
 }
@@ -267,11 +316,28 @@ function formatTime(t: number) {
 type Timing = readonly [start: number, end: number];
 const MASTER_HUA_SRC = "/assets/audio/great_compassion_mantra_Master_Hua.mp3";
 const timings: Record<string, Timing[]> = {
+  [SHURANGAMA_TRACKS[0].src]: shurangamaCTTB.map(([a, b]): Timing => [a, b]),
+  [SHURANGAMA_TRACKS[1].src]: shurangamaAlternate.map(
+    ([a, b]): Timing => [a, b],
+  ),
   [MASTER_HUA_SRC]: masterHuaCuts.map(([start, end]): Timing => [start, end]),
   [MANTRAS.greatCompassion.tracks[0].src]: reviewedCuts.map(
     ([start, end]): Timing => [start, end],
   ),
 };
+
+// Playback queries the current interval every animation frame, including
+// immediately after seeking backwards or changing speed.
+function lineAtTime(intervals: Timing[], seconds: number) {
+  let low = 0;
+  let high = intervals.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (intervals[mid][1] <= seconds) low = mid + 1;
+    else high = mid;
+  }
+  return low < intervals.length && intervals[low][0] <= seconds ? low : -1;
+}
 
 function usePreference(key: string, initial: string) {
   const [value, set] = useState(() => localStorage.getItem(key) ?? initial);
@@ -418,19 +484,16 @@ export function MantraPractice() {
   const mantra = MANTRAS[id];
   const gc = id === "greatCompassion";
   const [mode, setMode] = usePreference("practice-mode", "full");
-  const study = gc && mode === "lines";
+  const study = mode === "lines";
+  const groupSize = gc ? 6 : 5;
   const [lineRecording, setLineRecording] = usePreference(
     "practice-line-recording",
     "cttb",
   );
-  const masterHua = lineRecording === "master-hua";
-  const lineSrc = masterHua
-    ? MASTER_HUA_SRC
-    : MANTRAS.greatCompassion.tracks[0].src;
+  const masterHua = gc && lineRecording === "master-hua";
+  const lineSrc = masterHua ? MASTER_HUA_SRC : p.tracks[p.trackIndex].src;
   const credits =
-    study && masterHua
-      ? "Recitation by Master Hua. Romanised texts courtesy of the Buddhist Text Translation Society."
-      : "The romanised texts and audio recordings are courtesy of the Buddhist Text Translation Society.";
+    "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.";
   const [script, setScript] = usePreference("mantra-script", "pinyin");
   const [size, setSize] = usePreference("practice-size", "17");
   const [highlight, setHighlight] = usePreference("practice-highlight", "yes");
@@ -463,14 +526,23 @@ export function MantraPractice() {
     }
   }, []);
   const times = (gc && !study && preview) || timings[src];
-  const timed = times?.length === lines.length;
+  // The alternate recording ends during line 552. Keep the remaining text
+  // readable without inventing intervals for the missing audio.
+  const expectedLines = src === SHURANGAMA_TRACKS[1].src ? 552 : lines.length;
+  const timed = times?.length === expectedLines;
   const cttbSpeed = usePreference("practice-line-speed", "1");
   const masterSpeed = usePreference("practice-master-hua-speed", "1");
-  const [lineSpeed, saveLineSpeed] = masterHua ? masterSpeed : cttbSpeed;
+  const shurangamaSpeed = usePreference("practice-shurangama-line-speed", "1");
+  const [lineSpeed, saveLineSpeed] = !gc
+    ? shurangamaSpeed
+    : masterHua
+      ? masterSpeed
+      : cttbSpeed;
   const speed = study ? Number(lineSpeed) : p.speed;
   const setSpeed = (value: number) =>
     study ? saveLineSpeed(String(value)) : p.setSpeed(value);
   const clip = useClip(lineSrc, Number(lineSpeed));
+  usePlaybackWakeLock(p.isPlaying || clip.time >= 0);
   const pointerSelection = useRef(false);
   const settings = useRef<HTMLDialogElement>(null);
   const speeds = useRef<HTMLDialogElement>(null);
@@ -482,7 +554,7 @@ export function MantraPractice() {
   const active = !timed
     ? -1
     : study
-      ? times.findIndex(([start, end]) => start <= clip.time && clip.time < end)
+      ? lineAtTime(times, clip.time)
       : playingLine;
   const [returnDirection, setReturnDirection] = useState<"up" | "down" | null>(
     null,
@@ -493,48 +565,66 @@ export function MantraPractice() {
     scrolling.current = true;
     setManual(true);
   }
-  function showReturn(refresh = true) {
-    if (
-      !scrolling.current ||
-      follow !== "yes" ||
-      active < 0 ||
-      (!study && !p.isPlaying)
-    )
-      return;
-    const box = reader.current!;
-    const line = box.querySelector('[data-row="' + active + '"] .mp-line');
-    if (!line) return;
-    const bounds = box.getBoundingClientRect();
-    const row = line.getBoundingClientRect();
-    setReturnDirection(
-      row.bottom <= bounds.top
-        ? "up"
-        : row.top >= bounds.bottom
-          ? "down"
-          : null,
-    );
-    if (!refresh) return;
-    window.clearTimeout(hideReturn.current);
-    hideReturn.current = window.setTimeout(
-      () => setReturnDirection(null),
-      3500,
-    );
-  }
+  const showReturn = useCallback(
+    (refresh = true) => {
+      if (
+        !scrolling.current ||
+        follow !== "yes" ||
+        active < 0 ||
+        (!study && !p.isPlaying)
+      )
+        return;
+      const box = reader.current!;
+      const line = box.querySelector('[data-row="' + active + '"] .mp-line');
+      if (!line) return;
+      const bounds = box.getBoundingClientRect();
+      const row = line.getBoundingClientRect();
+      setReturnDirection(
+        row.bottom <= bounds.top
+          ? "up"
+          : row.top >= bounds.bottom
+            ? "down"
+            : null,
+      );
+      if (!refresh) return;
+      window.clearTimeout(hideReturn.current);
+      hideReturn.current = window.setTimeout(
+        () => setReturnDirection(null),
+        3500,
+      );
+    },
+    [active, follow, study, p.isPlaying],
+  );
   useEffect(() => {
     if (!manual) scrolling.current = false;
     if (!manual || active < 0 || follow !== "yes" || (!study && !p.isPlaying))
       setReturnDirection(null);
     else if (returnDirection) showReturn(false);
-  }, [manual, active, follow, study, p.isPlaying]);
+  }, [manual, active, follow, study, p.isPlaying, returnDirection, showReturn]);
   useEffect(() => () => window.clearTimeout(hideReturn.current), []);
+  const compassionProgress = usePreference(
+    "practice-memorised-greatCompassion",
+    "",
+  );
+  const shurangamaProgress = usePreference("practice-memorised-shurangama", "");
+  const [progress, saveProgress] = gc ? compassionProgress : shurangamaProgress;
+  const memorised = new Set(progress.split(",").filter(Boolean));
+  const sectionKey = (i: number) =>
+    `${i + 1}-${Math.min(i + groupSize, lines.length)}`;
+  function markSection(i: number, checked: boolean) {
+    const next = new Set(memorised);
+    if (checked) next.add(sectionKey(i));
+    else next.delete(sectionKey(i));
+    saveProgress([...next].join(","));
+  }
   const groups = study
-    ? lines.map((_, i) => i).filter((i) => i % 6 === 0)
+    ? lines.map((_, i) => i).filter((i) => i % groupSize === 0)
     : gc
       ? []
       : SECTION_BREAKS;
   const label = (i: number) =>
     study
-      ? "Lines " + (i + 1) + "–" + Math.min(i + 6, lines.length)
+      ? "Lines " + (i + 1) + "–" + Math.min(i + groupSize, lines.length)
       : "Section " + SECTION_NUMERALS[groups.indexOf(i)];
   function jump(i: number, smooth = false) {
     const box = reader.current!;
@@ -556,6 +646,7 @@ export function MantraPractice() {
   }, [key]);
   function save() {
     positions.current.set(key, reader.current!.scrollTop);
+    p.cancelReplay();
     clip.stop();
     p.audioRef.current?.pause();
   }
@@ -575,7 +666,7 @@ export function MantraPractice() {
     let lastLine = -2;
     function tick(now: number) {
       const t = (p.audioRef.current?.currentTime ?? 0) * p.scale;
-      const i = times.findIndex(([a, b]) => a <= t && t < b);
+      const i = t === 0 && !p.isPlaying ? -1 : lineAtTime(times, t);
       if (i !== lastLine) setPlayingLine(i);
       if (
         i >= 0 &&
@@ -594,7 +685,7 @@ export function MantraPractice() {
             jump(i, true);
         } else {
           const left = Math.max(0, i - Number(t < midpoints[i]));
-          const right = Math.min(left + 1, rows.length - 1);
+          const right = Math.min(left + 1, midpoints.length - 1);
           const progress =
             left === right
               ? 0
@@ -632,7 +723,17 @@ export function MantraPractice() {
       cancelAnimationFrame(frame);
       column.style.transform = "";
     };
-  }, [timed, times, study, p.isPlaying, p.scale, pausedTime, manual, follow]);
+  }, [
+    timed,
+    times,
+    study,
+    p.audioRef,
+    p.isPlaying,
+    p.scale,
+    pausedTime,
+    manual,
+    follow,
+  ]);
   useEffect(() => {
     if (study && active >= 0 && !manual && follow === "yes") jump(active, true);
   }, [active, manual, follow, study]);
@@ -652,7 +753,7 @@ export function MantraPractice() {
   }
   const speedButton = (
     <button
-      className="mp-pill"
+      className="mp-speed-trigger"
       aria-label={"Playback speed " + speed + "×"}
       onClick={() => speeds.current?.showModal()}
     >
@@ -735,19 +836,17 @@ export function MantraPractice() {
             <Settings size={21} />
           </button>
         </div>
-        {gc && (
-          <div className="mp-modes">
-            {["full", "lines"].map((m, i) => (
-              <button
-                key={m}
-                aria-pressed={mode === m}
-                onClick={() => changeMode(m)}
-              >
-                {i ? "Line by line" : "Full recitation"}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="mp-modes">
+          {["full", "lines"].map((m, i) => (
+            <button
+              key={m}
+              aria-pressed={mode === m}
+              onClick={() => changeMode(m)}
+            >
+              {i ? "Line by line" : "Full recitation"}
+            </button>
+          ))}
+        </div>
         {study ? (
           <div className="mp-study">
             <Select.Root
@@ -777,8 +876,25 @@ export function MantraPractice() {
                 >
                   <Select.Viewport>
                     {groups.map((i) => (
-                      <Select.Item key={i} value={String(i)}>
-                        <Select.ItemText>{label(i)}</Select.ItemText>
+                      <Select.Item
+                        key={i}
+                        value={String(i)}
+                        textValue={label(i)}
+                      >
+                        <Select.ItemText>
+                          {label(i)}
+                          {memorised.has(sectionKey(i)) && (
+                            <span className="sr-only">memorised</span>
+                          )}
+                        </Select.ItemText>
+                        {memorised.has(sectionKey(i)) && (
+                          <Check
+                            className="mp-memorised"
+                            size={15}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                        )}
                       </Select.Item>
                     ))}
                   </Select.Viewport>
@@ -794,26 +910,41 @@ export function MantraPractice() {
                     Stop
                   </button>
                 ) : (
-                  <label className="mp-choice" title="Repeat">
-                    <Repeat size={16} />
-                    {repeat === "1"
-                      ? "Once"
-                      : repeat === "Infinity"
-                        ? "∞"
-                        : repeat + "×"}
-                    <ChevronDown size={13} />
-                    <select
-                      aria-label="Repeat"
-                      value={repeat}
-                      onChange={(e) => setRepeat(e.target.value)}
-                    >
-                      {[1, 3, 7, Infinity].map((n) => (
-                        <option key={n} value={n}>
-                          Repeat {isFinite(n) ? n + "×" : "∞"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <Select.Root value={repeat} onValueChange={setRepeat}>
+                    <Select.Trigger className="mp-choice" aria-label="Repeat">
+                      <Repeat size={16} />
+                      <Select.Value>
+                        {repeat === "1"
+                          ? "Once"
+                          : repeat === "Infinity"
+                            ? "∞"
+                            : repeat + "×"}
+                      </Select.Value>
+                      <Select.Icon asChild>
+                        <ChevronDown size={13} />
+                      </Select.Icon>
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Content
+                        {...menuFocus}
+                        className="mp-mantra-menu mp-sections-menu"
+                        position="popper"
+                        align="end"
+                        sideOffset={4}
+                        collisionPadding={8}
+                      >
+                        <Select.Viewport>
+                          {[1, 3, 7, Infinity].map((n) => (
+                            <Select.Item key={n} value={String(n)}>
+                              <Select.ItemText>
+                                Repeat {isFinite(n) ? n + "×" : "∞"}
+                              </Select.ItemText>
+                            </Select.Item>
+                          ))}
+                        </Select.Viewport>
+                      </Select.Content>
+                    </Select.Portal>
+                  </Select.Root>
                 )}
               </>
             ) : (
@@ -908,22 +1039,35 @@ export function MantraPractice() {
       >
         <div className="mp-column" style={{ fontSize: size + "px" }}>
           {lines.map((line, i) => {
-            const Row = study && timed ? "button" : "div";
+            const playable = study && timed && i < times.length;
+            const Row = playable ? "button" : "div";
             return (
               <div key={i} data-row={i}>
                 {groups.includes(i) && (
                   <div className={study ? "mp-group" : "mp-section"}>
                     {study ? (
-                      <span>{label(i)}</span>
+                      <label title="Mark as memorised">
+                        <input
+                          type="checkbox"
+                          aria-label={label(i) + " memorised"}
+                          checked={memorised.has(sectionKey(i))}
+                          onChange={(event) =>
+                            markSection(i, event.target.checked)
+                          }
+                        />
+                        {label(i)}
+                      </label>
                     ) : (
                       SECTION_NUMERALS[groups.indexOf(i)]
                     )}
-                    {study && timed && (
+                    {playable && (
                       <button
                         onClick={() =>
                           clip.play(
                             times[i][0],
-                            times[Math.min(i + 5, lines.length - 1)][1],
+                            times[
+                              Math.min(i + groupSize - 1, times.length - 1)
+                            ][1],
                             Number(repeat),
                           )
                         }
@@ -936,21 +1080,29 @@ export function MantraPractice() {
                     )}
                   </div>
                 )}
+                {study &&
+                  timed &&
+                  i === times.length - 1 &&
+                  times.length < lines.length && (
+                    <p>
+                      The alternate recording ends during line {times.length}.
+                      Choose CTTB in Settings to hear the full ending.
+                    </p>
+                  )}
                 <Row
                   className="mp-line"
                   aria-current={
                     i === active && highlight === "yes" ? true : undefined
                   }
                   onClick={
-                    study && timed
+                    playable
                       ? () => clip.play(...times[i], Number(repeat))
                       : undefined
                   }
                 >
                   <small>{i + 1}</small>
                   <span>{line}</span>
-                  {study &&
-                    timed &&
+                  {playable &&
                     (i === active ? (
                       <AudioLines size={17} />
                     ) : (
@@ -964,15 +1116,14 @@ export function MantraPractice() {
             <button
               className="mp-pill"
               onClick={() => {
-                p.resetToBeginning();
                 jump(0);
+                p.replay();
                 setManual(false);
               }}
             >
               Begin another recitation
             </button>
           )}
-          <p>{credits}</p>
         </div>
       </div>
       {manual && returnDirection && active >= 0 && follow === "yes" && (
@@ -1073,7 +1224,29 @@ export function MantraPractice() {
               <X />
             </button>
           </div>
-          {study && (
+          {timed && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={highlight === "yes"}
+                  onChange={(e) =>
+                    setHighlight(e.target.checked ? "yes" : "no")
+                  }
+                />{" "}
+                Highlight current line
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={follow === "yes"}
+                  onChange={(e) => setFollow(e.target.checked ? "yes" : "no")}
+                />{" "}
+                Follow recitation
+              </label>
+            </>
+          )}
+          {gc && study && (
             <fieldset>
               <legend>Recording</legend>
               <label>
@@ -1094,6 +1267,27 @@ export function MantraPractice() {
                 />{" "}
                 Master Hua
               </label>
+            </fieldset>
+          )}
+          {id === "shurangama" && p.tracks.length > 1 && (
+            <fieldset>
+              <legend>Recording</legend>
+              {p.tracks.map((track, index) => (
+                <label key={track.id}>
+                  <input
+                    type="radio"
+                    name="shurangama-recording"
+                    checked={p.trackIndex === index}
+                    onChange={() => {
+                      scrolling.current = false;
+                      setManual(false);
+                      setPlayingLine(-1);
+                      p.setTrackIndex(index);
+                    }}
+                  />{" "}
+                  {track.label}
+                </label>
+              ))}
             </fieldset>
           )}
           <fieldset>
@@ -1134,43 +1328,6 @@ export function MantraPractice() {
               onChange={(e) => setSize(e.target.value)}
             />
           </label>
-          {timed && (
-            <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={highlight === "yes"}
-                  onChange={(e) =>
-                    setHighlight(e.target.checked ? "yes" : "no")
-                  }
-                />{" "}
-                Highlight current line
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={follow === "yes"}
-                  onChange={(e) => setFollow(e.target.checked ? "yes" : "no")}
-                />{" "}
-                Follow recitation
-              </label>
-            </>
-          )}
-          {id === "shurangama" && p.tracks.length > 1 && (
-            <label>
-              Recording{" "}
-              <select
-                value={p.trackIndex}
-                onChange={(e) => p.setTrackIndex(Number(e.target.value))}
-              >
-                {p.tracks.map((t, i) => (
-                  <option key={i} value={i}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <p>{credits}</p>
         </section>
       </dialog>

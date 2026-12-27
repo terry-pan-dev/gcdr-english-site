@@ -84,12 +84,15 @@ function MapIcon() {
   );
 }
 
-function EventButtons() {
+const lunchDeadline =
+  "Please register for lunch before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.";
+
+function EventButton({ lunch = false }: { lunch?: boolean }) {
   return (
     <a
-      href={ZOOM_HREF}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={lunch ? "/register/new-year-lunch/" : ZOOM_HREF}
+      target={lunch ? undefined : "_blank"}
+      rel={lunch ? undefined : "noopener noreferrer"}
       className="type-body inline-block"
       style={{
         backgroundColor: "var(--color-accent)",
@@ -99,7 +102,7 @@ function EventButtons() {
         fontWeight: 500,
       }}
     >
-      Join on Zoom {"\u2192"}
+      {lunch ? "Register for lunch" : "Join on Zoom"} {"\u2192"}
     </a>
   );
 }
@@ -272,6 +275,10 @@ export function NewYearShurangama() {
                   </a>
                 </div>
               </div>
+
+              <div className="mt-6">
+                <EventButton />
+              </div>
             </div>
 
             <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
@@ -281,10 +288,6 @@ export function NewYearShurangama() {
                 className="w-full h-auto block md:absolute md:inset-0 md:h-full md:object-cover"
                 style={{ objectPosition: "center" }}
               />
-            </div>
-
-            <div className="flex flex-wrap gap-3 md:col-start-1">
-              <EventButtons />
             </div>
           </div>
         </div>
@@ -443,15 +446,20 @@ export function NewYearShurangama() {
 
             <p>
               Day visitors joining all or part of the recitation are welcome to
-              stay for lunch.{" "}
+              stay for lunch. {newYearLunchEndpoint && lunchDeadline}
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
               {newYearLunchEndpoint ? (
-                <a href="/register/new-year-lunch/" className="type-link">
-                  Register for lunch or check your booking
-                </a>
+                <>
+                  <EventButton lunch />
+                  <a href="/register/new-year-lunch/" className="type-link">
+                    Check your booking
+                  </a>
+                </>
               ) : (
                 "The lunch registration form will be available here soon."
               )}
-            </p>
+            </div>
 
             <p>
               For more about attending for the day, see the{" "}
@@ -478,7 +486,7 @@ export function NewYearShurangama() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">
-            <EventButtons />
+            <EventButton />
           </div>
         </div>
       </div>

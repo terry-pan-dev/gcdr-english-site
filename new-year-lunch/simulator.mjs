@@ -4,17 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 export function simulator() {
   const rows = [];
-  const builder = {
-    requireValueInList() {
-      return this;
-    },
-    setAllowInvalid() {
-      return this;
-    },
-    build() {},
-  };
   const ctx = {
-    SpreadsheetApp: { newDataValidation: () => builder },
     Utilities: { formatDate: (date) => date.toISOString() },
   };
   const request = runInNewContext(
@@ -38,19 +28,6 @@ export function simulator() {
   };
   return {
     rows,
-    draft: (r) => {
-      const message = ctx.draft_(r[4], r[5], r[3]);
-      if (!message) return "";
-      const url = new URL("https://mail.google.com/mail/");
-      url.search = new URLSearchParams({
-        view: "cm",
-        fs: "1",
-        to: r[6],
-        su: message.subject,
-        body: message.body,
-      });
-      return url.href;
-    },
     request: (p, now) => JSON.parse(JSON.stringify(request(sheet, p, now))),
   };
 }

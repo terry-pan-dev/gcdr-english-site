@@ -28,6 +28,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "astro:transitions/client": path.resolve(
+        __dirname,
+        "./src/test/astroTransitions.ts",
+      ),
       "@": path.resolve(__dirname, "./src"),
     },
   },
