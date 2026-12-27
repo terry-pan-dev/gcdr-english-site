@@ -49,7 +49,7 @@
     }
     h1 {
       font-size: clamp(36px, 6vw, 51px);
-      margin: 0 0 12px;
+      margin: 0 0 20px;
     }
     h2 {
       margin: 0 0 15px;
@@ -166,15 +166,6 @@
     #result h2 {
       margin-bottom: 8px;
     }
-    #result .pending {
-      color: #664609;
-      background: #fff5de;
-      border-color: #c29240;
-    }
-    #result ul {
-      padding-left: 20px;
-      margin: 8px 0;
-    }
     #local {
       font: 14px system-ui;
       color: #526459;
@@ -206,11 +197,12 @@
       }
     }
 
-    a,
     .link {
       color: #345342;
     }
+    #checkExisting,
     a {
+      color: var(--color-accent-on-light, #674e35);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -247,9 +239,6 @@
       background: #edf2ea;
       padding: 16px;
       margin: 14px 0;
-    }
-    #summary.pending {
-      background: #fff3db;
     }
     #summary h2 {
       font: 600 20px/1.4 system-ui;
@@ -298,16 +287,17 @@
     <a
       target="_blank"
       rel="noopener"
+      class="type-link"
       href="https://gcdr.org.au/day-attendee-guide"
       data-en="Day Attendee Guide"
       data-zh="日間訪客指南（英文）"
     ></a>
-    <p id="notice"></p>
+    <p id="notice" role="status"></p>
     <nav>
-      <button id="new" data-en="Register" data-zh="登記"></button>
+      <button hidden id="new" data-en="Register" data-zh="登記"></button>
       <button id="find" data-en="Check or change" data-zh="查詢或更改"></button>
     </nav>
-    <form id="form">
+    <form id="form" hidden>
       <fieldset
         id="fields"
         style="border: 0; margin: 0; padding: 0; min-width: 0"
@@ -340,21 +330,18 @@
             maxlength="254"
             autocomplete="off"
         /></label>
-        <small id="hint"></small>
+        <small
+          id="hint"
+          hidden
+          data-en="Use the email entered when registering."
+          data-zh="請使用登記時的電郵地址。"
+        ></small>
         <label id="rememberRow" class="choice"
           ><input id="remember" type="checkbox" /><small
             data-en="Remember my email"
             data-zh="記住我的電郵"
           ></small
         ></label>
-        <button
-          type="button"
-          class="link"
-          id="forget"
-          hidden
-          data-en="Forget my details"
-          data-zh="清除我的資料"
-        ></button>
         <div id="amount">
           <div class="row">
             <label
@@ -362,13 +349,7 @@
               data-en="Number of guests joining you"
               data-zh="同行人數（不包括您）"
             ></label
-            ><select id="guests">
-              <option>0</option>
-              <option>1</option>
-              <option>2</option>
-              <option>3</option>
-              <option>4</option>
-            </select>
+            ><select id="guests" required></select>
           </div>
           <small id="total"></small>
         </div>
@@ -440,8 +421,73 @@
     const endpoint = "__GCDR_ENDPOINT__";
     const eventDate = "2027-01-01";
     const starts = Date.parse(eventDate + "T11:00:00+10:00");
-    const cutoff = starts - 23 * 3600000;
-    const $ = (id) => document.getElementById(id);
+    const cutoff = starts - 22 * 3600000;
+    const closeTime = starts - 14 * 3600000;
+    // Only the limited window needs a live count.
+    function fixedAvailability() {
+      const now = Date.now();
+      if (now >= closeTime) return { closed: true, late: true, available: 0 };
+      if (now < cutoff) return { closed: false, late: false, available: 5 };
+      return null;
+    }
+    let capacity = fixedAvailability();
+    let failed = false;
+    let timer;
+    let generation = 0;
+    function updateCapacity(data) {
+      // Earlier Apps Script deployments return booking counts without availability.
+      if (Number.isInteger(data.available)) capacity = data;
+      else if (Number.isInteger(data.confirmed) || data.closed)
+        capacity = fixedAvailability();
+      else throw Error("Availability unavailable");
+      failed = !capacity;
+      generation++;
+    }
+    async function checkAvailability() {
+      clearTimeout(timer);
+      const current = ++generation;
+      try {
+        const data =
+          fixedAvailability() ?? (await api({ action: "availability" }));
+        if (current !== generation) return;
+        updateCapacity(data);
+      } catch {
+        if (current !== generation) return;
+        failed = true;
+        capacity = null;
+      }
+      draw();
+      scheduleCheck();
+    }
+    function scheduleCheck() {
+      clearTimeout(timer);
+      if (capacity?.closed) return;
+      if (!capacity) {
+        timer = setTimeout(
+          checkAvailability,
+          Math.max(0, Math.min(30000, closeTime - Date.now())),
+        );
+        return;
+      }
+      const untilBoundary = (capacity?.late ? closeTime : cutoff) - Date.now();
+      const interval =
+        capacity.late && (mode === "new" || mode === "edit")
+          ? 60000
+          : 1800000000;
+      const delay =
+        untilBoundary > 0 ? Math.min(untilBoundary, interval) : 60000;
+      timer = setTimeout(() => {
+        if (busy || document.hidden) return;
+        if (delay === untilBoundary) {
+          capacity = null;
+          draw();
+        }
+        checkAvailability();
+      }, delay);
+    }
+    const root =
+      document.querySelector(".lunch-registration") || document.documentElement;
+    const $ = (id) => root.querySelector("#" + id);
     const t = (en, cn) => (zh ? cn : en);
     let zh = false,
       mode = "new",
@@ -457,8 +503,8 @@
       }
     } catch {}
     function draw() {
-      document.documentElement.lang = zh ? "zh-Hant" : "en";
-      document
+      root.lang = zh ? "zh-Hant" : "en";
+      root
         .querySelectorAll("[data-en]")
         .forEach((el) => (el.textContent = zh ? el.dataset.zh : el.dataset.en));
       $("lang").textContent = t("繁體中文", "English");
@@ -469,23 +515,59 @@
       const creating = mode === "new",
         find = mode === "find",
         editing = mode === "edit",
-        view = mode === "view",
-        late = Date.now() >= cutoff;
-      $("notice").textContent =
-        Date.now() >= starts
+        view = mode === "view";
+      const closed = capacity?.closed;
+      const max = Math.min(
+        5,
+        (editing ? booking.n : 0) + (capacity?.available || 0),
+      );
+      const blocked = closed || !capacity || !max;
+      $("notice").textContent = closed
+        ? t(
+            "Lunch registration and changes are closed. You can still check your booking.",
+            "午餐登記及更改已截止，仍可查詢登記。",
+          )
+        : failed
           ? t(
-              "Lunch has started. Please speak to the organiser.",
-              "午餐已開始，請聯絡主辦人。",
+              "We can’t check lunch availability right now. We’ll try again automatically.",
+              "暫時無法查詢名額，系統會自動重試。",
             )
-          : late
-            ? t(
-                "You’re welcome to request lunch. The kitchen has started planning, so please check back for approval before relying on a place.",
-                "仍可申請午餐。廚房已開始準備，請稍後回來查詢是否已確認。",
-              )
-            : t(
-                "Please register before noon the day before your visit so the kitchen knows how many people to prepare for.",
-                "請在到訪前一天中午十二時前登記，方便廚房準備適量的餐食。",
-              );
+          : !capacity
+            ? t("Checking availability…", "正在查詢名額…")
+            : !capacity.available
+              ? t(
+                  "Lunch is fully booked. You can still check your booking or reduce your group size.",
+                  "午餐名額已滿，仍可查詢登記或減少人數。",
+                )
+              : capacity.late
+                ? t(
+                    "Places are limited. Registration closes when places fill or at 9 pm today, whichever comes first.",
+                    "名額有限。額滿即止，最遲於今日晚上九時截止。",
+                  )
+                : t(
+                    "Please register before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.",
+                    "請於十二月三十一日下午一時前登記。下午一時起名額有限，額滿即止，最遲於當晚九時截止登記。",
+                  );
+      $("new").hidden = !capacity || closed || capacity.available === 0;
+      $("form").hidden = creating && $("new").hidden;
+      if (closed) $("find").textContent = t("Check booking", "查詢登記");
+      $("save").disabled = !find && blocked;
+      const guests = $("guests");
+      guests.disabled = blocked || (!creating && !editing);
+      if ((creating || editing) && capacity) {
+        const selected = guests.selectedIndex;
+        const limit = closed ? 0 : max;
+        while (guests.length > limit) guests.remove(guests.length - 1);
+        while (guests.length < limit)
+          guests.add(new Option(String(guests.length)));
+        if (selected >= limit && limit) {
+          guests.selectedIndex = -1;
+          $("message").textContent = t(
+            "Availability changed. Please select your guest count again.",
+            "名額已變動，請重新選擇同行人數。",
+          );
+        }
+      }
       $("new").setAttribute("aria-pressed", String(creating));
       $("find").setAttribute("aria-pressed", String(!creating));
       $("existingNote").hidden =
@@ -497,71 +579,40 @@
         .querySelectorAll("input")
         .forEach((el) => (el.disabled = !creating));
       $("rememberRow").hidden = !creating;
-      $("forget").hidden = !find || !savedEmail;
-      $("amount").hidden = !creating && !editing;
+      $("amount").hidden = blocked || (!creating && !editing);
       $("email").readOnly = editing || view;
-      $("hint").textContent = creating
-        ? t(
-            "One booking per email. Anyone with this address can check or change the lunch count. Please check your status here.",
-            "每個電郵地址只限一次登記。知道此地址的人可查詢及更改人數。請在此查詢登記狀態。",
-          )
-        : t(
-            "Use the email entered when registering. Only lunch numbers and status are shown.",
-            "請使用登記時的電郵地址。只顯示午餐人數及狀態。",
-          );
+      $("hint").hidden = creating;
+      $("total").hidden = guests.selectedIndex < 0;
       $("total").textContent =
         t("Including you: ", "包括您共 ") +
         (1 + Number($("guests").value)) +
         t("", " 人");
       $("summary").hidden = !booking;
       if (booking) {
-        const { confirmed: c, pending: p, declined: d, n } = booking;
-        $("summary").className = p ? "pending" : "";
-        $("status").textContent = !n
-          ? t("Lunch cancelled", "午餐已取消")
-          : p
-            ? t("Pending kitchen approval", "待廚房確認")
-            : d
-              ? t("Request declined", "申請未獲批准")
-              : t("Lunch confirmed", "午餐已確認");
-        $("counts").textContent = [
-          c && t(c + " confirmed", c + " 人已確認"),
-          p && t(p + " awaiting approval", p + " 人待確認"),
-          d && t(d + " unavailable", d + " 人未獲批准"),
-        ]
-          .filter(Boolean)
-          .join(" · ");
-        $("next").textContent = !n
-          ? t(
-              "We understand plans change. Thank you for letting us know.",
-              "我們明白計劃有變，謝謝您的通知。",
-            )
-          : p
-            ? t(
-                "We’ll check with the kitchen and email you with the decision. You can also return here and select Check or change.",
-                "我們會與廚房確認，再以電郵通知您。您亦可返回本頁，選擇「查詢或更改」查看結果。",
-              )
-            : d
-              ? t(
-                  "We’re sorry we can’t provide the requested extra places. You’re still welcome to attend the event.",
-                  "很抱歉無法提供所申請的額外午餐，仍歡迎參加活動。",
-                )
-              : t(
-                  "Lunch is served at 11 am. To make changes, return here and choose Check or change.",
-                  "午餐於上午十一時開始。如需更改，請返回本頁並選擇「查詢或更改」。",
-                );
+        const n = booking.confirmed ?? booking.n;
+        const incomplete = n < booking.n;
+        $("status").textContent = incomplete
+          ? t("Lunch not fully confirmed", "午餐尚未全部確認")
+          : n
+            ? t("Lunch confirmed", "午餐已確認")
+            : t("Lunch cancelled", "午餐已取消");
+        $("counts").textContent = n ? t(n + " confirmed", n + " 人已確認") : "";
+        $("next").textContent = incomplete
+          ? t("Please check with the organiser.", "請聯絡主辦人。")
+          : n
+            ? t("Lunch is served at 11 am.", "午餐於上午十一時開始。")
+            : t("Thank you for letting us know.", "謝謝您的通知。");
       }
       $("save").hidden = view;
       $("save").textContent = find
         ? t("Check registration", "查詢登記")
         : editing
           ? t("Save changes", "儲存更改")
-          : late
-            ? t("Request lunch", "申請午餐")
-            : t("Register for lunch", "登記午餐");
-      $("edit").hidden = !view || booking.closed;
+          : t("Register for lunch", "登記午餐");
+      $("edit").hidden =
+        !view || closed || !capacity || (!booking.n && !capacity.available);
       $("discard").hidden = !editing;
-      $("cancel").hidden = (!view && !editing) || booking.closed || !booking.n;
+      $("cancel").hidden = (!view && !editing) || closed || !booking.n;
     }
     function reset(next) {
       if (next === "new" && mode !== "new") $("form").reset();
@@ -571,7 +622,10 @@
       $("message").textContent = "";
       draw();
     }
-    $("new").onclick = () => reset("new");
+    $("new").onclick = () => {
+      reset("new");
+      checkAvailability();
+    };
     $("find").onclick = () => reset("find");
     $("checkExisting").onclick = () => {
       reset("find");
@@ -582,18 +636,12 @@
       zh = !zh;
       draw();
     };
-    $("forget").onclick = () => {
-      try {
-        localStorage.removeItem(storage);
-      } catch {}
-      $("full").value = $("email").value = "";
-      $("remember").checked = false;
-      savedEmail = "";
-      reset("find");
-    };
     $("edit").onclick = () => {
       mode = "edit";
       draw();
+      $("guests").value = Math.max(0, booking.n - 1);
+      draw();
+      checkAvailability();
     };
     $("discard").onclick = () => {
       $("guests").value = Math.max(0, booking.n - 1);
@@ -603,8 +651,8 @@
     };
     let refreshing = false;
     async function refreshBooking() {
-      if (document.hidden || refreshing || busy || mode !== "view" || !booking)
-        return;
+      if (document.hidden || refreshing || busy) return;
+      if (mode !== "view" || !booking) return checkAvailability();
       const previous = booking;
       const email = $("email").value.trim();
       const stillViewing = () =>
@@ -617,6 +665,8 @@
         const data = await api({ action: "lookup", email });
         if (!stillViewing()) return;
         if (data.error) throw new Error(data.error);
+        updateCapacity(data);
+        scheduleCheck();
         booking = data;
         $("guests").value = Math.max(0, data.n - 1);
         $("message").textContent = "";
@@ -633,6 +683,16 @@
     }
     window.addEventListener("focus", refreshBooking);
     document.addEventListener("visibilitychange", refreshBooking);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        generation++;
+        clearTimeout(timer);
+        window.removeEventListener("focus", refreshBooking);
+        document.removeEventListener("visibilitychange", refreshBooking);
+      },
+      { once: true },
+    );
     $("cancel").onclick = () => {
       if (
         confirm(
@@ -669,12 +729,25 @@
       return res.json();
     }
     async function submitLunch(action) {
-      if (busy) return;
+      if (
+        busy ||
+        (["register", "change"].includes(action) &&
+          ($("save").disabled || $("guests").selectedIndex < 0))
+      )
+        return;
+      if (
+        action !== "lookup" &&
+        (Date.now() >= closeTime || (Date.now() >= cutoff && !capacity?.late))
+      ) {
+        await checkAvailability();
+        return;
+      }
       const email = $("email").value.trim();
       if (action === "register" && !$("full").value.trim()) {
         $("message").textContent = t("Please enter your name.", "請輸入姓名。");
         return;
       }
+      generation++;
       busy =
         $("fields").disabled =
         $("new").disabled =
@@ -690,13 +763,22 @@
           ...(action === "register"
             ? {
                 name: $("full").value.trim(),
-                photo: document.querySelector("[name=photo]:checked").value,
+                photo: root.querySelector("[name=photo]:checked").value,
                 agree: $("agree").checked,
               }
             : {}),
         });
         if (data.error) {
+          if (data.error === "capacity" || data.error === "closed") {
+            updateCapacity(data);
+            scheduleCheck();
+            draw();
+          }
           const messages = {
+            capacity: t(
+              "Availability changed. Your booking wasn’t saved. Please review the available options.",
+              "名額已變動，未能儲存登記。請重新選擇人數。",
+            ),
             missing: t(
               "We couldn’t find a booking. Please check the email address.",
               "找不到登記，請確認電郵地址。",
@@ -710,8 +792,8 @@
               "登記已更新，請重新查詢。",
             ),
             closed: t(
-              "Lunch has started. Please speak to the organiser.",
-              "午餐已開始，請聯絡主辦人。",
+              "Registration and changes are closed.",
+              "登記及更改已截止。",
             ),
             invalid: t(
               "Please check your details and try again.",
@@ -732,6 +814,7 @@
               savedEmail = email;
             }
           } catch {}
+        updateCapacity(data);
         booking = data;
         mode = "view";
         $("guests").value = Math.max(0, data.n - 1);
@@ -758,8 +841,10 @@
           $("new").disabled =
           $("find").disabled =
             false;
+        scheduleCheck();
       }
     }
     draw();
+    checkAvailability();
   </script>
 </html>

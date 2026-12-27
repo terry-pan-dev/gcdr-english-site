@@ -71,17 +71,16 @@
   <main>
     <h1>New Year lunch · Google setup</h1>
     <p>
-      For Friday 1 January 2027. This page runs locally. Only share the public
-      Google web app link after testing. Emails are sent manually by the
-      organiser.
+      For Friday 1 January 2027. This page runs locally. Use the existing
+      standalone project and web app URL.
     </p>
     <section>
       <h2>1. Connect the existing Sheet</h2>
       <p>
-        Keep the organiser’s <b>NY 2027 Lunch</b> tab and the original script as
-        they are. Copy the spreadsheet address from your browser and paste it
-        below. This page extracts the ID locally. It does not send your link to
-        the preview server or save it. Keep the generated code private.
+        Keep the existing <b>NY 2027 Lunch</b> tab. Copy the spreadsheet address
+        from your browser and paste it below. This page extracts the ID locally.
+        It does not send your link to the preview server or save it. Keep the
+        generated code private.
       </p>
       <label for="sheet">Existing Google Sheet link or ID</label>
       <input
@@ -108,21 +107,13 @@
       ></textarea>
     </section>
     <section>
-      <h2>2. Use a standalone script</h2>
+      <h2>2. Update the existing script</h2>
       <p>
-        Open
-        <a
-          href="https://script.google.com/home"
-          target="_blank"
-          rel="noopener noreferrer"
+        Open the existing lunch project in
+        <a href="https://script.google.com/home" target="_blank" rel="noopener"
           >Apps Script</a
-        >
-        under your own account with edit access. Choose <b>New project</b> or
-        use your own empty standalone project. No new Sheet is needed.
-      </p>
-      <p>
-        In <b>Code.gs</b>, replace the default empty function with the copied
-        script. Click the toolbar’s save icon. The form is included.
+        >. Replace the contents of <b>Code.gs</b> with the copied script and
+        save. It includes the form.
       </p>
     </section>
     <section>
@@ -143,22 +134,18 @@
       <h2>4. Publish the form</h2>
       <ol>
         <li>
-          Choose <b>Deploy → New deployment</b>. Under Select type, choose
-          <b>Web app</b>.
+          Choose <b>Deploy → Manage deployments</b>. Select the active lunch web
+          app and click the pencil to edit it.
         </li>
         <li>
-          Execute as <b>Me</b>. Set access to <b>Anyone</b> so visitors can
-          register without Google sign-in. If your organisation blocks this
-          option, check with its administrator. Keep the Sheet private.
+          Under <b>Version</b>, choose <b>New version</b>. Keep the existing
+          access settings and click <b>Deploy</b>.
         </li>
-        <li>
-          Click <b>Deploy</b>. Copy the Web app URL ending in <b>/exec</b>.
-          Never share the script editor or Sheet link with visitors.
-        </li>
+        <li>Check that the web app URL ending in <b>/exec</b> is unchanged.</li>
       </ol>
       <p>
         <a
-          href="https://developers.google.com/apps-script/guides/web"
+          href="https://developers.google.com/apps-script/concepts/deployments"
           target="_blank"
           rel="noopener"
           >Google’s web app deployment guide</a
@@ -170,25 +157,20 @@
       <p>
         Open the /exec link in a private window while signed out. Use a
         fictional name and an address such as <code>test@example.org</code>.
-        Register with one guest. Check the Sheet for two portions. Before noon
-        these count immediately. After noon they appear in Awaiting until
-        approved.
+        Register with one guest. Check the Sheet for two portions. Both places
+        should be confirmed immediately.
       </p>
       <p>
         Open the same link on another device. Choose <b>Check or change</b> and
         enter that email. Change the guest count, then cancel the test booking.
-        Check that confirmed and pending totals return to their original values.
+        Check that confirmed totals return to their original values.
       </p>
       <p>
         Anyone who knows a registered email can see the counts and change or
         cancel that booking. This is a temporary arrangement for this event
         only. The lookup does not return names or photo preferences.
       </p>
-      <p>
-        Once tested, share the /exec link directly and provide that public link
-        for the website update. You can use the Google link even if the website
-        update takes longer.
-      </p>
+      <p>The website continues to use the same /exec link.</p>
     </section>
     <section>
       <h2>For the organiser</h2>
@@ -199,23 +181,16 @@
           separately in D3 if needed.
         </li>
         <li>
-          From <b>noon on 31 December</b> Brisbane time, check
-          <b>C3</b> regularly. In column D choose <b>Approve</b> or
-          <b>Decline</b> for each pending request. The totals update
-          immediately. Only extra portions need approval when a group grows.
+          On 31 December (Brisbane time), places become limited at 1 pm. Each
+          person added counts, including the person registering. Reductions and
+          cancellations release late places first. Registration and changes
+          close at 9 pm. Lookups remain available.
         </li>
         <li>
-          Reductions and cancellations take effect immediately. Notes in column
-          J are private. Do not sort part of the table or overwrite the
-          formulas.
-        </li>
-        <li>
-          After a decision, click <b>Email applicant</b> in C to open Gmail.
-          Check the sending account, recipient and numbers, then press Send. For
-          another mail service, copy the recipient from G and the message from
-          L. Record the send in Notes if needed. The link stays available.
-          Nothing sends automatically. Visitors can also check their status on
-          the form. New bookings and changes stop at <b>11 am on 1 January</b>.
+          No manual decisions or emails are needed. Keep row 6 unchanged. Ignore
+          the old approval instructions and columns C, D and L below row 6.
+          Column F tracks the remaining places booked before 1 pm. Leave the
+          counts intact and use column J for private notes.
         </li>
         <li>
           After the event, archive the web app under

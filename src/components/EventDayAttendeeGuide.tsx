@@ -14,7 +14,7 @@ const dayItems: Item[] = [
   },
   {
     title: "Lunch",
-    body: "Some events include lunch. It is a vegetarian meal served at 11 am, with vegan options available. Lunch and the cleanup afterwards finish at around 12:30 pm. To join, please register on the page for the event before noon the day before so the kitchen knows how many people to prepare for. If your plans change, please let the monastery know as soon as possible.",
+    body: "Some events include lunch. The ceremony begins at 10:30 am, followed by a vegetarian meal at 11 am, with vegan options available. Lunch and the cleanup afterwards finish at around 12:30 pm. To join, please register by the deadline on the event page so the kitchen knows how many people to prepare for. If your plans change, please let the monastery know as soon as possible.",
   },
   {
     title: "Cost",

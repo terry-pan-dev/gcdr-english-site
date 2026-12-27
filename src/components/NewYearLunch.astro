@@ -1,0 +1,55 @@
+---
+import template from "../../new-year-lunch/Lunch.html?raw";
+
+interface Props {
+  endpoint: string;
+  eventDate: string;
+}
+
+const { endpoint, eventDate } = Astro.props;
+
+// Apps Script serves the full document. Share its form and behaviour without
+// importing its page header, fonts or global styles into the site layout.
+function contents(tag: string) {
+  const part = template.split(`<${tag}>`)[1]?.split(`</${tag}>`)[0];
+  if (!part) throw new Error(`Missing lunch template ${tag}`);
+  return part;
+}
+
+const css = contents("style")
+  .replace(/@import[^\n]+/, "")
+  .replace(/\bbody\s*\{/g, "& {");
+const script = contents("script")
+  .replace("__GCDR_ENDPOINT__", endpoint)
+  .replace(
+    /const eventDate\s*=\s*"[^"]+";/,
+    `const eventDate = "${eventDate}";`,
+  );
+---
+
+<!-- BaseLayout already loads Cormorant Garamond for the headings. -->
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap"
+/>
+<div class="lunch-registration">
+  <style
+    is:inline
+    set:html={`.lunch-registration {
+      ${css}
+      h1, h2 {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        color: var(--heading-foreground);
+      }
+      h1, section > h2 { margin-left: calc(-1 * var(--heading-hang)); }
+      h1 { font-size: var(--type-page-title-size); }
+      p { margin-block: 1em; }
+    }`}
+  ></style>
+  <main>
+    <button class="float-right ml-3 mb-2" id="lang">繁體中文</button>
+    <Fragment set:html={contents("main")} />
+  </main>
+  <script is:inline data-astro-rerun set:html={`(() => { ${script} })();`} />
+</div>
