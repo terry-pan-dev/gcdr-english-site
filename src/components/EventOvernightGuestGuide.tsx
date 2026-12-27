@@ -33,7 +33,7 @@ const overnightItems: Item[] = [
   },
   {
     title: "When to arrive",
-    body: "Retreats usually begin in the morning of the first day, so we recommend arriving the day before, unless the retreat page says otherwise. This gives you time to settle in and be ready for the start. Please let the organisers know when you expect to arrive when you register.",
+    body: "Retreats usually begin in the morning of the first day, so we recommend arriving the day before, unless the retreat page says otherwise. This gives you time to settle in and be ready for the start.",
   },
   {
     title: "Arriving early or staying longer",

@@ -454,7 +454,7 @@ export function Yoga() {
         </div>
       </div>
 
-      {/* ── Before You Come ─────────────────────────────────────── */}
+      {/* ── Before You Arrive ─────────────────────────────────────── */}
       <div
         className="py-14 md:py-16 border-t"
         style={{
@@ -471,7 +471,7 @@ export function Yoga() {
               marginBottom: "0.9rem",
             }}
           >
-            Before You Come
+            Before You Arrive
           </h2>
 
           <div

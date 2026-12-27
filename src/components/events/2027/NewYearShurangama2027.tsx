@@ -1,3 +1,4 @@
+import { newYearLunchEndpoint } from "@/data/newYearLunch";
 import shurangamaBell from "@/assets/ShurangamaBell.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 
@@ -412,7 +413,7 @@ export function NewYearShurangama() {
               marginTop: "1.25rem",
             }}
           >
-            A transference plaque can be arranged. Please email{" "}
+            Blessings or memorial plaques can be arranged. Please email{" "}
             <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
               {PLAQUE_EMAIL}
             </a>{" "}
@@ -441,8 +442,15 @@ export function NewYearShurangama() {
             </p>
 
             <p>
-              Day visitors joining the mantra recitation are welcome to stay for
-              lunch. The lunch registration form will be available here soon.
+              Day visitors joining all or part of the recitation are welcome to
+              stay for lunch.{" "}
+              {newYearLunchEndpoint ? (
+                <a href="/register/new-year-lunch/" className="type-link">
+                  Register for lunch or check your booking
+                </a>
+              ) : (
+                "The lunch registration form will be available here soon."
+              )}
             </p>
 
             <p>

@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "../styles/globals.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
@@ -9,13 +10,15 @@ interface Props {
   description?: string;
   image?: string;
   theme?: "light" | "dark";
+  immersive?: boolean;
 }
 
 const {
   title = "Gold Coast Dharma Realm",
   description = "Gold Coast Dharma Realm (GCDR) is the Australian branch of the Dharma Realm Buddhist Association founded by Venerable Master Hsuan Hua, located on the Gold Coast, Queensland, Australia.",
-  image = "/BuddhaHallPreview.jpg",
+  image = "/assets/BuddhaHallPreview.jpg",
   theme = "light",
+  immersive = false,
 } = Astro.props;
 
 const bgClass =
@@ -26,11 +29,18 @@ const socialImageURL = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  transition:animate="none"
+  lang="en"
+  style={{
+    "background-color": theme === "dark" ? "var(--dark-bg, #29382f)" : "var(--background, #fbfbfa)",
+  }}
+>
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
+    <ClientRouter fallback="swap" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -73,9 +83,9 @@ const socialImageURL = new URL(image, Astro.site);
   </head>
   <body>
     <div class={bgClass} style="overflow: visible;">
-      <Navigation client:load />
+      {!immersive && <Navigation client:load />}
       <slot />
-      <Footer />
+      {!immersive && <Footer />}
     </div>
   </body>
 </html>
