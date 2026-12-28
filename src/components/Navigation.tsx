@@ -209,6 +209,10 @@ export function Navigation() {
         { name: t.nav.eventsAndActivities, href: "/events" },
         { name: t.nav.yoga, href: "/yoga" },
         { name: t.nav.noticeboard, href: "/noticeboard" },
+        // Opens the login page first when the visitor is not logged in
+        ...(isChinese
+          ? [{ name: t.nav.mantraGroup, href: "/guan-yin-mantra" }]
+          : []),
       ],
     },
     {
@@ -249,12 +253,7 @@ export function Navigation() {
         { name: t.nav.masterHuaTalks, href: "/master-hua-talks" },
       ],
     },
-    ...(isChinese
-      ? [
-          { name: t.nav.allPosts, href: "/all-posts" },
-          { name: t.nav.mantraGroup, href: "/guan-yin-mantra" },
-        ]
-      : []),
+    ...(isChinese ? [{ name: t.nav.allPosts, href: "/all-posts" }] : []),
   ];
 
   const forceSolidNav = true;
