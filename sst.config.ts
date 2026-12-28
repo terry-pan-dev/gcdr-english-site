@@ -30,32 +30,34 @@ export default $config({
     // Security: The endpoint is protected by requiring valid Cognito access tokens in the Authorization header
     const allowedOrigins = ["*"];
 
-    // The domain and certificate of the live site. They must be set here:
+    // The domains and certificate of the live sites. They must be set here:
     // a deployment removes settings that were made only in the CloudFront
-    // console. The certificate exists already (CloudFront reads us-east-1),
-    // and DNS is managed outside this app. The lookup comes before all
-    // resources, so a deployment without a certificate changes nothing.
-    const liveDomain = isProduction
-      ? {
-          name: "gcdr.org.au",
-          dns: false as const,
-          cert: (
-            await aws.acm.getCertificate(
-              {
-                domain: "gcdr.org.au",
-                statuses: ["ISSUED"],
-                keyTypes: ["RSA_2048", "EC_prime256v1"],
-                mostRecent: true,
-              },
-              {
-                provider: new aws.Provider("CertificateRegion", {
-                  region: "us-east-1",
-                }),
-              },
-            )
-          ).arn,
-        }
+    // console. The certificate exists already (CloudFront reads us-east-1). It
+    // is for gcdr.org.au and *.gcdr.org.au. DNS is managed by hand in Route 53.
+    // The lookup comes before all resources, so a deployment without a
+    // certificate changes nothing.
+    const liveCertificate = isProduction
+      ? await aws.acm.getCertificate(
+          {
+            domain: "gcdr.org.au",
+            statuses: ["ISSUED"],
+            keyTypes: ["RSA_2048", "EC_prime256v1"],
+            mostRecent: true,
+          },
+          {
+            provider: new aws.Provider("CertificateRegion", {
+              region: "us-east-1",
+            }),
+          },
+        )
       : undefined;
+    const liveDomain = (name: string, aliases: string[] = []) =>
+      liveCertificate && {
+        name,
+        aliases,
+        dns: false as const,
+        cert: liveCertificate.arn,
+      };
 
     // DynamoDB Tables
     const blogPostsTable = new sst.aws.Dynamo("BlogPosts", {
@@ -248,7 +250,32 @@ export default $config({
       ...siteArgs,
       environment: languageLink("https://d12xfd2qll35l.cloudfront.net"),
       path: "",
-      domain: liveDomain,
+      domain: liveDomain("gcdr.org.au", ["www.gcdr.org.au"]),
+      edge: {
+        ...siteArgs.edge,
+        // www.gcdr.org.au goes to the same page on gcdr.org.au. CloudFront
+        // does not know all of modern JavaScript, so the code is simple.
+        viewerRequest: {
+          injection: `
+            if (event.request.headers.host.value === "www.gcdr.org.au") {
+              var query = [];
+              for (var key in event.request.querystring) {
+                var item = event.request.querystring[key];
+                (item.multiValue || [item]).forEach(function (entry) {
+                  query.push(key + "=" + entry.value);
+                });
+              }
+              return {
+                statusCode: 301,
+                statusDescription: "Moved Permanently",
+                headers: {
+                  location: { value: "https://gcdr.org.au" + event.request.uri + (query.length ? "?" + query.join("&") : "") },
+                },
+              };
+            }
+          `,
+        },
+      },
       dev: {
         command: "pnpm run dev",
         autostart: true,
@@ -258,11 +285,14 @@ export default $config({
     });
 
     // The Chinese site: the same pages, built with PUBLIC_SITE_LOCALE=zh into
-    // sites/zh/dist. It has a "noindex" tag and no domain until it opens.
+    // sites/zh/dist. It has a "noindex" tag until it opens. Until then, the
+    // language switch of the live English site goes to the old Chinese site
+    // (otherSiteUrl in src/i18n/index.ts).
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
       environment: languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
       path: "sites/zh",
+      domain: liveDomain("cn.gcdr.org.au"),
       dev: {
         command: "pnpm run dev:zh",
         autostart: false,
