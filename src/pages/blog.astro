@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import PageChange from "../components/PageChange.astro";
 // Blog page using client-side rendering (CSR)
 // The BlogList React component fetches data from the public API
 
@@ -34,6 +35,7 @@ const socialImageURL = new URL("/assets/hero-bg.png", Astro.site);
     <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter fallback="swap" />
+    <PageChange />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />

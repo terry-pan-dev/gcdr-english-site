@@ -1,0 +1,107 @@
+---
+// A link opens the next page without a full reload (ClientRouter), so the
+// browser does not show that it loads. This part does two things:
+// - it shows a thin bar at the top from the click until the next page is there
+// - it loads the next page early, when the visitor points at a link.
+//   Not on a touch screen: the click comes so soon that it saves almost no time,
+//   and the phone would load the page two times
+// Astro can load pages early too, but it does not see the links of the menu,
+// because they come into the page only when the menu opens.
+---
+
+<style is:global>
+  .page-loading {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 4px;
+    z-index: 9999;
+    pointer-events: none;
+    /* Bright for the dark menu; the shadow shows it on a light page */
+    background: #e3b55f;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+    transform-origin: left;
+    /* It moves fast at first, then slowly, and never gets to the end. The short
+       delay prevents a flash when the next page is already there. */
+    animation: page-loading 12s cubic-bezier(0.05, 0.8, 0.2, 1) 80ms both;
+  }
+  @keyframes page-loading {
+    from {
+      transform: scaleX(0);
+    }
+    1% {
+      transform: scaleX(0.15);
+    }
+    to {
+      transform: scaleX(0.92);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-loading {
+      animation: page-loading-still 1ms linear 80ms both;
+    }
+    @keyframes page-loading-still {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { prefetch } from "astro:prefetch";
+  import { earlyPage } from "../lib/early-pages";
+
+  const removeBar = () =>
+    document.querySelectorAll(".page-loading").forEach((bar) => bar.remove());
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    removeBar();
+    const bar = document.createElement("div");
+    bar.className = "page-loading";
+    bar.setAttribute("aria-hidden", "true");
+    // The new page replaces the body, and thus the bar
+    document.body.append(bar);
+    // The visitor stopped this page change, or started another one
+    event.signal.addEventListener("abort", () => bar.remove());
+
+    const load = event.loader;
+    event.loader = async () => {
+      await load();
+      // The browser opens this address itself. If it is a file to download,
+      // this page stays, so do not keep the bar.
+      if (event.defaultPrevented) setTimeout(() => bar.remove(), 8000);
+    };
+  });
+  // The visitor came back to a page that the browser kept in memory
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) removeBar();
+  });
+
+  const linkOf = (event: Event) =>
+    event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+
+  const loadEarly = (link: HTMLAnchorElement) => {
+    const page = earlyPage(link);
+    if (page) prefetch(page);
+  };
+
+  // Mouse: wait a moment, so that a mouse that only goes across a link loads nothing.
+  // On a very slow connection, prefetch() does nothing.
+  let pointedLink: HTMLAnchorElement | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      if (event.pointerType !== "mouse") return;
+      const link = linkOf(event);
+      if (link === pointedLink) return;
+      pointedLink = link;
+      clearTimeout(timer);
+      if (link) timer = setTimeout(() => loadEarly(link), 80);
+    },
+    { passive: true },
+  );
+</script>

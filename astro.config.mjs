@@ -28,6 +28,8 @@ export const siteConfig = {
       destination: "/events/2026/guan-yin-english",
     },
   },
+  // PageChange.astro selects the links of which the page loads early
+  prefetch: { prefetchAll: false },
   build: {
     inlineStylesheets: "never", // Ensure CSS is kept as external files for SSR
   },
