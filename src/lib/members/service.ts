@@ -1,9 +1,14 @@
-// Registration and login of members of the Chinese site. Dashboard users are
+// Registration and login of members, shared by the English and Chinese sites. Dashboard users are
 // not here: they are in Cognito, so a member can never become an admin.
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { createChallenge, verifySolution } from "altcha-lib";
 import { deriveKey } from "altcha-lib/algorithms/pbkdf2";
-import { canReceiveEmail, cleanEmail, type SendMail } from "./mail";
+import {
+  canReceiveEmail,
+  cleanEmail,
+  type Language,
+  type SendMail,
+} from "./mail";
 import { safeNext } from "./next";
 import { hashPassword, isPassword } from "./password";
 import { seconds, type Item, type Store } from "./store";
@@ -34,9 +39,17 @@ export interface Member extends Item {
   email: string;
   name: string;
   status: MemberStatus;
+  /** The site where the member registered */
+  language: Language;
   passwordHash?: string;
   createdAt: string;
   lastLoginAt?: string;
+}
+
+/** The site that a visitor uses. Both sites have the same members. */
+export interface Site {
+  url: string;
+  language: Language;
 }
 
 export interface Session extends Item {
@@ -75,7 +88,7 @@ const BOT_WORK = 2_000;
 export function memberService(
   store: Store,
   sendMail: SendMail,
-  site: string,
+  site: Site,
   botWork = BOT_WORK,
 ) {
   // The key that signs the bot checks. The first request makes it.
@@ -182,6 +195,7 @@ export function memberService(
       email,
       name,
       status: "pending",
+      language: site.language,
       createdAt: now,
     };
     // The member comes first, so that an address never names a missing member
@@ -281,8 +295,9 @@ export function memberService(
       });
       await sendMail({
         to: email,
-        link: `${site}/login/confirm?token=${token}`,
+        link: `${site.url}/login/confirm?token=${token}`,
         code,
+        language: site.language,
       });
       return { request };
     },

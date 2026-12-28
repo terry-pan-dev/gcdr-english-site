@@ -35,36 +35,71 @@ export async function canReceiveEmail(email: string): Promise<boolean> {
   }
 }
 
+export type Language = "en" | "zh";
+
 export interface LoginMail {
   to: string;
   link: string;
   code: string;
+  language: Language;
 }
 
 export type SendMail = (mail: LoginMail) => Promise<void>;
 
-const mailText = ({ link, code }: LoginMail) => `您好：
+const TEXTS = {
+  zh: {
+    lang: "zh-Hant",
+    subject: "是您的金岸法界登入驗證碼",
+    hello: "您好：",
+    link: "請開啟以下連結，登入金岸法界網站：",
+    button: "登入金岸法界",
+    code: "或在登入頁面輸入驗證碼：",
+    limit: "連結與驗證碼 15 分鐘內有效，只能使用一次。",
+    ignore: "若您沒有要求登入，請忽略這封郵件，也不要把驗證碼告訴他人。",
+  },
+  en: {
+    lang: "en",
+    subject: "is your login code for Gold Coast Dharma Realm",
+    hello: "Hello,",
+    link: "Open this link to log in to the website of Gold Coast Dharma Realm:",
+    button: "Log in",
+    code: "Or type this code on the login page:",
+    limit: "The link and the code work one time, for 15 minutes.",
+    ignore:
+      "If you did not ask to log in, ignore this email, and do not give the code to anyone.",
+  },
+} satisfies Record<Language, Record<string, string>>;
 
-請開啟以下連結，登入金岸法界網站：
+const SIGNATURE = "金岸法界 Gold Coast Dharma Realm";
+
+const mailText = ({ link, code, language }: LoginMail) => {
+  const text = TEXTS[language];
+  return `${text.hello}
+
+${text.link}
 ${link}
 
-或在登入頁面輸入驗證碼：${code}
+${text.code} ${code}
 
-連結與驗證碼 15 分鐘內有效，只能使用一次。
-若您沒有要求登入，請忽略這封郵件，也不要把驗證碼告訴他人。
+${text.limit}
+${text.ignore}
 
-金岸法界 Gold Coast Dharma Realm`;
+${SIGNATURE}`;
+};
 
-const mailHtml = ({ link, code }: LoginMail) => `<!doctype html>
-<html lang="zh-Hant"><body style="font-family:sans-serif;font-size:16px;line-height:1.7;color:#1c1917">
-<p>您好：</p>
-<p>請按下面的按鈕，登入金岸法界網站：</p>
-<p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f3e2f;color:#fff;text-decoration:none;border-radius:4px">登入金岸法界</a></p>
-<p>或在登入頁面輸入驗證碼：</p>
+const mailHtml = ({ link, code, language }: LoginMail) => {
+  const text = TEXTS[language];
+  return `<!doctype html>
+<html lang="${text.lang}"><body style="font-family:sans-serif;font-size:16px;line-height:1.7;color:#1c1917">
+<p>${text.hello}</p>
+<p>${text.link}</p>
+<p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f3e2f;color:#fff;text-decoration:none;border-radius:4px">${text.button}</a></p>
+<p>${text.code}</p>
 <p style="font-size:28px;letter-spacing:6px;font-weight:bold">${code}</p>
-<p>連結與驗證碼 15 分鐘內有效，只能使用一次。<br>若您沒有要求登入，請忽略這封郵件，也不要把驗證碼告訴他人。</p>
-<p>金岸法界 Gold Coast Dharma Realm</p>
+<p>${text.limit}<br>${text.ignore}</p>
+<p>${SIGNATURE}</p>
 </body></html>`;
+};
 
 export const resendMail =
   (apiKey: string, from: string): SendMail =>
@@ -78,7 +113,7 @@ export const resendMail =
       body: JSON.stringify({
         from,
         to: [mail.to],
-        subject: `${mail.code} 是您的金岸法界登入驗證碼`,
+        subject: `${mail.code} ${TEXTS[mail.language].subject}`,
         text: mailText(mail),
         html: mailHtml(mail),
       }),

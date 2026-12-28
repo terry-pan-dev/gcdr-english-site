@@ -1,18 +1,16 @@
 ---
 import MemberLayout from "../layouts/MemberLayout.astro";
 import { LogoutButton, PasswordForm } from "../components/member/AccountForms";
-import { isChinese } from "../i18n";
+import { t } from "../i18n";
 import { currentMember } from "../lib/members/server";
 
 export const prerender = false;
-
-if (!isChinese) return new Response("Not found", { status: 404 });
 
 const member = await currentMember(Astro);
 if (!member) return Astro.redirect("/login?next=/account");
 ---
 
-<MemberLayout title="會員">
+<MemberLayout title={t.member.title}>
   <p class="type-body">
     {member.name}<br />
     <span class="text-[var(--muted-foreground)]">{member.email}</span>
@@ -20,13 +18,13 @@ if (!member) return Astro.redirect("/login?next=/account");
   {
     member.status === "pending" && (
       <p class="mt-6 pl-4 border-l-2 border-[var(--accent)]">
-        您的電子郵件已確認。道場人員審核後，您就可以使用會員頁面。
+        {t.member.pending}
       </p>
     )
   }
   <section class="mt-12">
-    <h2 class="type-section-title mb-2">密碼</h2>
-    <p class="mb-6">不設定密碼也可以：每次都能用電子郵件登入。</p>
+    <h2 class="type-section-title mb-2">{t.member.password}</h2>
+    <p class="mb-6">{t.member.passwordOptional}</p>
     <PasswordForm client:load hasPassword={Boolean(member.passwordHash)} />
   </section>
   <div class="mt-10 pt-6 border-t border-[var(--border)]">

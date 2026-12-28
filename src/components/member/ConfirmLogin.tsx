@@ -1,6 +1,7 @@
 // The page behind the link in the login email. The member must press the
 // button, because some email services open each link to examine it, and the
 // link works only one time.
+import { t } from "../../i18n";
 import { callApi } from "./api";
 import { ErrorText, SubmitButton } from "./fields";
 import { useAction } from "./useAction";
@@ -13,7 +14,7 @@ export function ConfirmLogin({ token }: { token: string }) {
       <ErrorText>{error}</ErrorText>
       {error ? (
         <a href="/login" className="underline underline-offset-4">
-          返回登入頁面
+          {t.member.backToLogin}
         </a>
       ) : (
         <SubmitButton
@@ -28,7 +29,7 @@ export function ConfirmLogin({ token }: { token: string }) {
             })
           }
         >
-          {busy ? "正在登入…" : "登入"}
+          {busy ? t.member.loggingIn : t.member.submitLogin}
         </SubmitButton>
       )}
     </div>

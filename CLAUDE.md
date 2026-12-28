@@ -115,9 +115,9 @@ request at a time, with long pauses. `scripts/wordpress/saved/posts.json.gz` hol
 posts of 2026-12-28, so a run reads only the later changes. Import to staging first:
 production takes the media files from the staging bucket, not from the old server.
 
-### Members of the Chinese Site
+### Members
 
-`src/lib/members/` holds the registration and login of members: by email (link and
+`src/lib/members/` holds the registration and login of members of both sites: by email (link and
 code), or with a password. Members are in the `Members` table, never in Cognito,
 which holds dashboard users only. Pages: `/login`, `/signup`, `/account`; API:
 `/api/member/*`. A page for members calls `currentMember(Astro)` and checks that

@@ -69,6 +69,70 @@ export const en = {
     text: "This page does not exist, or it has a new address.",
     home: "Go to the home page",
   },
+  member: {
+    title: "Your account",
+    login: "Member login",
+    register: "Become a member",
+    closed: "The member login opens soon.",
+    registerIntro:
+      "The temple reviews each new account. You can use the same account on the English and the Chinese website.",
+    privacy:
+      "To prevent abuse, we record the login times and network addresses of members, and keep them for 90 days.",
+    notMember: "Not a member yet?",
+    toRegister: "Register",
+    isMember: "Already a member?",
+    toLogin: "Log in",
+    name: "Name",
+    nameHelp: "Other members see this name on the group practice page.",
+    email: "Email",
+    sendEmail: "Send login email",
+    sending: "Sending…",
+    usePassword: "Log in with a password",
+    sentRegister:
+      "We sent an email to {email}. Open the link in the email, or type the code from the email.",
+    sentLogin:
+      "If {email} belongs to a member, an email will arrive soon. Open the link in the email, or type the code from the email.",
+    code: "6-digit code",
+    codeHelp: "No email? Check your spam folder, and wait a few minutes.",
+    codeTitle: "Six digits",
+    submitLogin: "Log in",
+    loggingIn: "Logging in…",
+    changeEmail: "Change the email or send it again",
+    password: "Password",
+    passwordHelp:
+      "Passwords of the old Chinese website do not work here. No new password yet? Log in by email first, then set one on your account page.",
+    useEmail: "Log in by email",
+    opening: "You are logged in. The page opens now.",
+    confirm: "Press the button to finish the login.",
+    backToLogin: "Back to the login page",
+    pending:
+      "Your email is confirmed. You can use the pages for members after the temple approves your account.",
+    passwordOptional: "A password is optional. You can always log in by email.",
+    newPassword: "New password",
+    newPasswordHelp:
+      "At least 10 characters. Your other devices must log in again after the change.",
+    savePassword: "Save password",
+    saving: "Saving…",
+    passwordSaved: "The password is saved.",
+    logout: "Log out",
+    errorUnknown: "This did not work. Please try again later.",
+    errors: {
+      bot: "The security check did not pass. Please try again.",
+      email: "This is not a correct email address. Please check it.",
+      mailbox:
+        "This address cannot receive email. Please use your usual mailbox.",
+      name: "Please type a name (40 characters at most).",
+      limit: "Too many tries. Please try again in one hour.",
+      busy: "We cannot send more emails today. Try again tomorrow, or log in with a password.",
+      code: "The code or link is wrong or too old. Please ask for a new email.",
+      wrong: "The email or the password is wrong.",
+      disabled:
+        "This account is closed. Please contact the temple if you have a question.",
+      password: "The password needs 10 to 200 characters.",
+      again:
+        "For your security, log out, log in by email, and then set the password.",
+    },
+  },
   footer: {
     about:
       "A Mahayana Buddhist monastery in the Gold Coast hinterland, affiliated with the Dharma Realm Buddhist Association (founded by the Venerable Master Hsuan Hua).",

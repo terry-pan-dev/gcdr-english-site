@@ -1,17 +1,15 @@
 ---
 import MemberLayout from "../../layouts/MemberLayout.astro";
 import { ConfirmLogin } from "../../components/member/ConfirmLogin";
-import { isChinese } from "../../i18n";
+import { t } from "../../i18n";
 
 export const prerender = false;
-
-if (!isChinese) return new Response("Not found", { status: 404 });
 
 const token = Astro.url.searchParams.get("token");
 if (!token) return Astro.redirect("/login");
 ---
 
-<MemberLayout title="會員登入">
-  <p class="type-body mb-6">請按下面的按鈕完成登入。</p>
+<MemberLayout title={t.member.login}>
+  <p class="type-body mb-6">{t.member.confirm}</p>
   <ConfirmLogin client:load token={token} />
 </MemberLayout>

@@ -17,6 +17,7 @@ import {
   cleanEmail,
   type LoginMail,
 } from "../lib/members/mail";
+import { sharedDomain } from "../lib/members/cookie";
 import { safeNext } from "../lib/members/next";
 import { memberService } from "../lib/members/service";
 import { memoryStore, type Store } from "../lib/members/store";
@@ -56,7 +57,7 @@ describe("members", () => {
     members = memberService(
       store,
       async (mail) => void mails.push(mail),
-      "https://zh.example.com",
+      { url: "https://zh.example.com", language: "zh" },
       5,
     );
   });
@@ -123,7 +124,12 @@ describe("members", () => {
       members.sendLogin({ email: "a@example.com", bot, ip }),
     ).rejects.toThrow("bot");
 
-    const foreign = memberService(memoryStore(), async () => {}, "", 5);
+    const foreign = memberService(
+      memoryStore(),
+      async () => {},
+      { url: "", language: "zh" },
+      5,
+    );
     const challenge = await foreign.botCheck();
     const solution = await solveChallenge({ challenge, deriveKey });
     for (const bad of [
@@ -233,5 +239,39 @@ describe("member input", () => {
     for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", ""]) {
       expect(safeNext(bad)).toBe("/account");
     }
+  });
+});
+
+describe("members of two sites", () => {
+  it("shares the login between the domains of the temple only", () => {
+    expect(sharedDomain("https://gcdr.org.au")).toBe("gcdr.org.au");
+    expect(sharedDomain("https://cn.gcdr.org.au")).toBe("gcdr.org.au");
+    expect(sharedDomain("https://notgcdr.org.au")).toBeUndefined();
+    expect(sharedDomain("https://x.cloudfront.net")).toBeUndefined();
+    expect(sharedDomain(undefined)).toBeUndefined();
+  });
+
+  it("uses one account and the language of the site", async () => {
+    resolveMx.mockResolvedValue([{ exchange: "mail.example.com" }]);
+    store = memoryStore();
+    mails = [];
+    const on = (language: "en" | "zh") =>
+      memberService(
+        store,
+        async (mail) => void mails.push(mail),
+        { url: `https://${language}.example.com`, language },
+        5,
+      );
+    members = on("en");
+    const token = await register();
+    expect(mails[0].language).toBe("en");
+
+    members = on("zh");
+    expect(await members.getSession(token)).toMatchObject({
+      member: { email: "a@example.com", language: "en" },
+    });
+    await register();
+    expect(mails[1].language).toBe("zh");
+    expect(await store.find("list", "members")).toHaveLength(1);
   });
 });

@@ -1,32 +1,30 @@
 ---
 import MemberLayout from "../../layouts/MemberLayout.astro";
 import { LoginForm } from "../../components/member/LoginForm";
-import { isChinese } from "../../i18n";
+import { t } from "../../i18n";
 import { safeNext } from "../../lib/members/next";
 import { currentMember, getMembers } from "../../lib/members/server";
 
 export const prerender = false;
 
-if (!isChinese) return new Response("Not found", { status: 404 });
-
 const next = safeNext(Astro.url.searchParams.get("next"));
 if (await currentMember(Astro)) return Astro.redirect(next);
 ---
 
-<MemberLayout title="會員登入">
+<MemberLayout title={t.member.login}>
   {
     getMembers() ? (
       <>
         <LoginForm client:load next={next} />
         <p class="mt-10 pt-6 border-t border-[var(--border)]">
-          還不是會員？
+          {t.member.notMember}
           <a href="/signup" class="underline underline-offset-4">
-            註冊
+            {t.member.toRegister}
           </a>
         </p>
       </>
     ) : (
-      <p class="type-body">會員登入即將開放。</p>
+      <p class="type-body">{t.member.closed}</p>
     )
   }
 </MemberLayout>

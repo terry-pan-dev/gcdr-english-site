@@ -1,9 +1,12 @@
 // Login and registration of members: by email first, with a password as the
 // second option
 import { useRef, useState, type FormEvent } from "react";
+import { fill, t } from "../../i18n";
 import { callApi, solveBotCheck } from "./api";
 import { ErrorText, Field, SubmitButton, TextButton } from "./fields";
 import { useAction } from "./useAction";
+
+const text = t.member;
 
 interface Props {
   register?: boolean;
@@ -78,7 +81,7 @@ export function LoginForm({ register = false, next }: Props) {
   const emailField = (
     <Field
       id="email"
-      label="電子郵件"
+      label={text.email}
       type="email"
       autoComplete="email"
       required
@@ -104,8 +107,8 @@ export function LoginForm({ register = false, next }: Props) {
           {register && (
             <Field
               id="name"
-              label="姓名"
-              help="其他會員在共修頁面會看到這個名稱。"
+              label={text.name}
+              help={text.nameHelp}
               autoComplete="name"
               maxLength={40}
               required
@@ -115,11 +118,11 @@ export function LoginForm({ register = false, next }: Props) {
           {emailField}
           <ErrorText>{error}</ErrorText>
           <SubmitButton disabled={busy}>
-            {busy ? "正在寄送…" : register ? "註冊" : "寄送登入郵件"}
+            {busy ? text.sending : register ? text.toRegister : text.sendEmail}
           </SubmitButton>
           {!register && (
             <TextButton disabled={busy} onClick={() => show("password")}>
-              使用密碼登入
+              {text.usePassword}
             </TextButton>
           )}
         </>
@@ -128,28 +131,26 @@ export function LoginForm({ register = false, next }: Props) {
       {step === "code" && (
         <>
           <p role="status">
-            {register
-              ? `我們已寄信到 ${email}。請開啟郵件中的連結，或輸入郵件中的驗證碼。`
-              : `如果 ${email} 是會員，很快就會收到郵件。請開啟郵件中的連結，或輸入郵件中的驗證碼。`}
+            {fill(register ? text.sentRegister : text.sentLogin, { email })}
           </p>
           <Field
             id="code"
-            label="六位數驗證碼"
-            help="沒有收到？請檢查垃圾郵件，並等候幾分鐘。"
+            label={text.code}
+            help={text.codeHelp}
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="\s*(\d\s*){6}"
-            title="六位數字"
+            title={text.codeTitle}
             required
             autoFocus
             disabled={busy}
           />
           <ErrorText>{error}</ErrorText>
           <SubmitButton disabled={busy}>
-            {busy ? "正在登入…" : "登入"}
+            {busy ? text.loggingIn : text.submitLogin}
           </SubmitButton>
           <TextButton disabled={busy} onClick={() => show("email")}>
-            更改電子郵件或重新寄送
+            {text.changeEmail}
           </TextButton>
         </>
       )}
@@ -159,8 +160,8 @@ export function LoginForm({ register = false, next }: Props) {
           {emailField}
           <Field
             id="password"
-            label="密碼"
-            help="舊網站的密碼不能使用。還沒有新密碼？請先用電子郵件登入，再到會員頁面設定。"
+            label={text.password}
+            help={text.passwordHelp}
             type="password"
             autoComplete="current-password"
             required
@@ -168,17 +169,17 @@ export function LoginForm({ register = false, next }: Props) {
           />
           <ErrorText>{error}</ErrorText>
           <SubmitButton disabled={busy}>
-            {busy ? "正在登入…" : "登入"}
+            {busy ? text.loggingIn : text.submitLogin}
           </SubmitButton>
           <TextButton disabled={busy} onClick={() => show("email")}>
-            使用電子郵件登入
+            {text.useEmail}
           </TextButton>
         </>
       )}
 
       {/* Screen readers hear that the next page opens */}
       <span className="sr-only" role="status">
-        {phase === "leaving" && "登入成功，正在開啟頁面"}
+        {phase === "leaving" && text.opening}
       </span>
     </form>
   );

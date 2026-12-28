@@ -1,35 +1,34 @@
 ---
 import MemberLayout from "../layouts/MemberLayout.astro";
 import { LoginForm } from "../components/member/LoginForm";
-import { isChinese } from "../i18n";
+import { t } from "../i18n";
 import { currentMember, getMembers } from "../lib/members/server";
 
 // Not /register: that folder has a static page (new-year-lunch), so AWS looks for
 // each /register address in the file storage and never asks the server.
 export const prerender = false;
 
-if (!isChinese) return new Response("Not found", { status: 404 });
 if (await currentMember(Astro)) return Astro.redirect("/account");
 ---
 
-<MemberLayout title="註冊會員">
+<MemberLayout title={t.member.register}>
   {
     getMembers() ? (
       <>
-        <p class="type-body mb-8">註冊後，道場人員會審核您的申請。</p>
+        <p class="type-body mb-8">{t.member.registerIntro}</p>
         <LoginForm client:load register next="/account" />
         <p class="mt-6 text-sm text-[var(--muted-foreground)]">
-          為了防止濫用，我們會記錄會員的登入時間與網路位址，並保存 90 天。
+          {t.member.privacy}
         </p>
         <p class="mt-10 pt-6 border-t border-[var(--border)]">
-          已經是會員？
+          {t.member.isMember}
           <a href="/login" class="underline underline-offset-4">
-            登入
+            {t.member.toLogin}
           </a>
         </p>
       </>
     ) : (
-      <p class="type-body">會員註冊即將開放。</p>
+      <p class="type-body">{t.member.closed}</p>
     )
   }
 </MemberLayout>

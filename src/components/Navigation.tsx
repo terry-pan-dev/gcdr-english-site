@@ -492,21 +492,19 @@ export function Navigation() {
           <div className="hidden min-[800px]:block flex-[1]" />
 
           {/* ── Member page, or the login ── */}
-          {isChinese && (
-            <a
-              href="/account"
-              aria-label={t.nav.member}
-              title={t.nav.member}
-              className="hidden min-[800px]:block shrink-0 ml-3 nav-link transition-colors"
-              style={{ color: "var(--color-dark-text)" }}
-            >
-              <User size={17} />
-            </a>
-          )}
+          <a
+            href="/account"
+            aria-label={t.nav.member}
+            title={t.nav.member}
+            className="hidden min-[800px]:block shrink-0 ml-3 nav-link transition-colors"
+            style={{ color: "var(--color-dark-text)" }}
+          >
+            <User size={17} />
+          </a>
 
           {/* ── Globe ── */}
           <div
-            className={`hidden min-[800px]:block relative shrink-0 ${isChinese ? "ml-3" : ""}`}
+            className="hidden min-[800px]:block relative shrink-0 ml-3"
             ref={langRef}
           >
             <button
@@ -740,16 +738,14 @@ export function Navigation() {
               );
             })}
 
-            {isChinese && (
-              <a
-                href="/account"
-                className="block py-2 px-2 rounded transition-all hover:bg-white/10"
-                style={{ color: "var(--color-dark-text)" }}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {t.nav.member}
-              </a>
-            )}
+            <a
+              href="/account"
+              className="block py-2 px-2 rounded transition-all hover:bg-white/10"
+              style={{ color: "var(--color-dark-text)" }}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              {t.nav.member}
+            </a>
 
             {/* Language Switcher - Mobile */}
             <div

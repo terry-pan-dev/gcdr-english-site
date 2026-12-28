@@ -1,6 +1,5 @@
-// The login of members. Only on the Chinese site.
+// The login of members, for both sites.
 import type { APIContext, APIRoute } from "astro";
-import { isChinese } from "../../../i18n";
 import {
   getMembers,
   removeSessionCookie,
@@ -71,7 +70,7 @@ const actions: Record<string, Action> = {
 };
 
 export const GET: APIRoute = async ({ params }) => {
-  const members = isChinese && getMembers();
+  const members = getMembers();
   if (!members || params.action !== "bot-check") {
     return answer({ error: "missing" }, 404);
   }
@@ -80,7 +79,7 @@ export const GET: APIRoute = async ({ params }) => {
 
 export const POST: APIRoute = async (context) => {
   const { params, request } = context;
-  const members = isChinese && getMembers();
+  const members = getMembers();
   const action = Object.hasOwn(actions, params.action!)
     ? actions[params.action!]
     : undefined;

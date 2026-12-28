@@ -78,7 +78,7 @@ export default $config({
       deletionProtection: isProduction,
     });
 
-    // Members of the Chinese site, their sessions and their activity
+    // Members of both sites, their sessions and their activity
     // (src/lib/members). Dashboard users are in Cognito.
     const membersTable = new sst.aws.Dynamo("Members", {
       fields: {
@@ -217,6 +217,10 @@ export default $config({
     const siteArgs = {
       // Security headers for all pages and files
       edge: {
+        // The address of the visitor, for the limits of the member login
+        viewerRequest: {
+          injection: `event.request.headers["x-visitor-ip"] = { value: event.viewer.ip };`,
+        },
         viewerResponse: {
           injection: `
             var h = event.response.headers;
@@ -228,7 +232,7 @@ export default $config({
           `,
         },
       },
-      link: [apiFn, blogPostsTable, blogStorage], // Link resources for blog access
+      link: [apiFn, blogPostsTable, blogStorage, membersTable], // Link resources for blog access
       // Explicitly grant S3 permissions to the Astro server function
       // This ensures the SSR function can read blog content from S3
       permissions: [
@@ -253,6 +257,8 @@ export default $config({
         PUBLIC_AWS_REGION: "ap-southeast-2",
         BLOG_POSTS_TABLE: blogPostsTable.name,
         BLOG_STORAGE_BUCKET: blogStorage.name,
+        MEMBERS_TABLE: membersTable.name,
+        RESEND_API_KEY: resendApiKey.value,
         // Custom flag: Only production stage deployments should hide debug logs
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
@@ -269,7 +275,14 @@ export default $config({
 
     const astro = new sst.aws.Astro("GCDR", {
       ...siteArgs,
-      environment: languageLink("https://d12xfd2qll35l.cloudfront.net"),
+      environment: {
+        ...languageLink("https://d12xfd2qll35l.cloudfront.net"),
+        // The links in the login emails. Not from the request, because a
+        // visitor can change that.
+        MEMBER_SITE_URL: isProduction
+          ? "https://gcdr.org.au"
+          : "https://d17wii1rdlnqiw.cloudfront.net",
+      },
       path: "",
       domain: liveDomain,
       dev: {
@@ -284,20 +297,8 @@ export default $config({
     // sites/zh/dist. It has a "noindex" tag and no domain until it opens.
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
-      link: [...siteArgs.link, membersTable],
-      edge: {
-        ...siteArgs.edge,
-        // The address of the visitor, for the limits of the member login
-        viewerRequest: {
-          injection: `event.request.headers["x-visitor-ip"] = { value: event.viewer.ip };`,
-        },
-      },
       environment: {
         ...languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
-        MEMBERS_TABLE: membersTable.name,
-        RESEND_API_KEY: resendApiKey.value,
-        // The links in the login emails. Not from the request, because a
-        // visitor can change that.
         MEMBER_SITE_URL: isProduction
           ? "https://dk07lwc834cxa.cloudfront.net"
           : "https://d12xfd2qll35l.cloudfront.net",
