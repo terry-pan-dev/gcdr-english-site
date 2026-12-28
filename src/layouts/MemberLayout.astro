@@ -1,0 +1,22 @@
+---
+// A narrow page for the forms of members.
+import BaseLayout from "./BaseLayout.astro";
+import { t } from "../i18n";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+// These pages depend on the visitor, and some have a key in the address
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<BaseLayout title={`${title} - ${t.site.name}`}>
+  <main class="max-w-md mx-auto px-4 pt-12 pb-20 min-h-[60vh]">
+    <h1 class="type-page-title mb-8">{title}</h1>
+    <slot />
+  </main>
+</BaseLayout>

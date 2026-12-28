@@ -1,0 +1,15 @@
+---
+import MemberLayout from "../../layouts/MemberLayout.astro";
+import { ConfirmLogin } from "../../components/member/ConfirmLogin";
+import { t } from "../../i18n";
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get("token");
+if (!token) return Astro.redirect("/login");
+---
+
+<MemberLayout title={t.member.login}>
+  <p class="type-body mb-6">{t.member.confirm}</p>
+  <ConfirmLogin client:load token={token} />
+</MemberLayout>
