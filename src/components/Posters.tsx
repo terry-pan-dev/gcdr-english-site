@@ -31,7 +31,7 @@ const allPosters = [
   {
     id: 23,
     image: "/assets/2027events.jpeg",
-    title: "2027 Events",
+    title: tr("2027 Events"),
     endDate: "2028-01-01",
   },
   {
@@ -76,7 +76,7 @@ const allPosters = [
     title: tr("Amitabha Recitation Retreat"),
     endDate: "2026-12-11",
   },
-  { id: 15, image: "/assets/53Visits.webp", title: "53 Visits" },
+  { id: 15, image: "/assets/53Visits.webp", title: tr("53 Visits") },
   {
     id: 14,
     image: "/assets/SaturdayAssembly.jpg",
@@ -114,7 +114,7 @@ const allPosters = [
   {
     id: 8,
     image: "/assets/2_new_2026Events.jpg",
-    title: "2026 Events",
+    title: tr("2026 Events"),
     endDate: "2027-01-01",
   },
   {

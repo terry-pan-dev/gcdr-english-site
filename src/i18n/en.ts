@@ -30,6 +30,9 @@ export const en = {
     sixPrinciples: "Master Hua's Core Teachings",
     whiteUniverse: "The White Universe Poem",
     masterHuaTalks: "Master Hua's Talks",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    language: "Language",
   },
   posts: {
     title: "Dharma Insights",

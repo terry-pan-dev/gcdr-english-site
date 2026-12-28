@@ -139,7 +139,7 @@ export function Footer() {
 
             {/* Social */}
             <div
-              className="mt-6 flex items-center gap-6"
+              className="mt-4 -ml-2.5 flex items-center gap-1"
               style={{
                 color:
                   "color-mix(in srgb, var(--color-dark-text) 85%, transparent)",
@@ -153,7 +153,7 @@ export function Footer() {
                   title={label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-link transition-colors duration-200"
+                  className="footer-link flex size-11 items-center justify-center transition-colors duration-200"
                 >
                   {icon}
                 </a>

@@ -218,14 +218,20 @@ const { label, slides, sizes, thumbnails = false } = Astro.props;
       const count = track.children.length;
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let shown = 0;
-      const go = (index: number) =>
+      // The photo that the track moves to. Quick taps count from here, because
+      // "shown" changes only when the movement is half done.
+      let target = 0;
+      let settled: ReturnType<typeof setTimeout>;
+      const go = (index: number) => {
+        target = (index + count) % count;
         track.scrollTo({
-          left: ((index + count) % count) * track.clientWidth,
+          left: target * track.clientWidth,
           behavior: calm ? "instant" : "smooth",
         });
+      };
 
       controls.querySelectorAll<HTMLElement>("[data-step]").forEach((button) => {
-        button.addEventListener("click", () => go(shown + Number(button.dataset.step)));
+        button.addEventListener("click", () => go(target + Number(button.dataset.step)));
       });
       const thumbnails = [...(strip?.querySelectorAll<HTMLElement>("[data-index]") ?? [])];
       thumbnails.forEach((button, index) => button.addEventListener("click", () => go(index)));
@@ -234,6 +240,8 @@ const { label, slides, sizes, thumbnails = false } = Astro.props;
         "scroll",
         () => {
           const index = Math.round(track.scrollLeft / track.clientWidth);
+          clearTimeout(settled);
+          settled = setTimeout(() => (target = shown), 150);
           if (index === shown) return;
           shown = index;
           current.textContent = String(index + 1);
