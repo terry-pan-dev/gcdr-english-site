@@ -1,3 +1,4 @@
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { resolve4, resolveMx } from "node:dns/promises";
 import { isDisposableEmail } from "disposable-email-domains-js";
 
@@ -74,6 +75,9 @@ const TEXTS = {
 
 const SIGNATURE = "金岸法界 Gold Coast Dharma Realm";
 
+const subjectOf = ({ code, language }: LoginMail) =>
+  `${code} ${TEXTS[language].subject}`;
+
 const mailText = ({ link, code, language }: LoginMail) => {
   const text = TEXTS[language];
   return `${text.hello}
@@ -115,7 +119,7 @@ export const resendMail =
       body: JSON.stringify({
         from,
         to: [mail.to],
-        subject: `${mail.code} ${TEXTS[mail.language].subject}`,
+        subject: subjectOf(mail),
         text: mailText(mail),
         html: mailHtml(mail),
       }),
@@ -124,3 +128,29 @@ export const resendMail =
     // The answer can contain the address of the member, so do not log it
     if (!response.ok) throw new Error(`Resend answered ${response.status}`);
   };
+
+/** Amazon SES. The configuration set stops emails to bad addresses. */
+export function sesMail(configurationSet: string, from: string): SendMail {
+  const client = new SESv2Client({
+    maxAttempts: 2,
+    requestHandler: { requestTimeout: 10_000 },
+  });
+  const part = (Data: string) => ({ Data, Charset: "UTF-8" });
+  return async (mail) => {
+    const command = new SendEmailCommand({
+      FromEmailAddress: from,
+      Destination: { ToAddresses: [mail.to] },
+      ConfigurationSetName: configurationSet,
+      Content: {
+        Simple: {
+          Subject: part(subjectOf(mail)),
+          Body: { Text: part(mailText(mail)), Html: part(mailHtml(mail)) },
+        },
+      },
+    });
+    // The text of an error can contain the address, so keep only the name
+    await client.send(command).catch((error) => {
+      throw new Error(`Amazon SES answered ${error.name}`);
+    });
+  };
+}

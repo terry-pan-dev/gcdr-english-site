@@ -2,13 +2,19 @@
 import type { AstroGlobal } from "astro";
 import { isChinese } from "../../i18n";
 import { sharedDomain } from "./cookie";
-import { resendMail } from "./mail";
+import { resendMail, sesMail } from "./mail";
+import { mailer, type MailProvider } from "./mailer";
 import { memberService, SESSION_TIME, type MemberService } from "./service";
 import { dynamoStore, memoryStore } from "./store";
 
 const FROM = "金岸法界 Gold Coast Dharma Realm <noreply@gcdr.org.au>";
 
-const { MEMBERS_TABLE, RESEND_API_KEY, MEMBER_SITE_URL } = process.env;
+const {
+  MEMBERS_TABLE,
+  RESEND_API_KEY,
+  SES_CONFIGURATION_SET,
+  MEMBER_SITE_URL,
+} = process.env;
 const language = isChinese ? "zh" : "en";
 
 // A login on gcdr.org.au is also a login on cn.gcdr.org.au, and the reverse.
@@ -39,11 +45,30 @@ function createService() {
   }
   if (!MEMBERS_TABLE || !MEMBER_SITE_URL || !RESEND_API_KEY?.startsWith("re_"))
     return null;
-  return memberService(
-    dynamoStore(MEMBERS_TABLE),
-    resendMail(RESEND_API_KEY, FROM),
-    { url: MEMBER_SITE_URL, language },
-  );
+
+  const providers: MailProvider[] = [
+    {
+      name: "resend",
+      // A little less than its free plan: 100 a day and 3,000 a month
+      perDay: 90,
+      perMonth: 2_900,
+      send: resendMail(RESEND_API_KEY, FROM),
+    },
+  ];
+  // Only in production. Emails cost US$0.10 for each 1,000.
+  if (SES_CONFIGURATION_SET) {
+    providers.push({
+      name: "ses",
+      perDay: 400,
+      perMonth: 5_000,
+      send: sesMail(SES_CONFIGURATION_SET, FROM),
+    });
+  }
+  const store = dynamoStore(MEMBERS_TABLE);
+  return memberService(store, mailer(store, providers), {
+    url: MEMBER_SITE_URL,
+    language,
+  });
 }
 
 type Context = Pick<AstroGlobal, "cookies" | "request">;

@@ -123,6 +123,7 @@ code), or with a password. Members are in the `Members` table, never in Cognito,
 which holds dashboard users only. Pages: `/login`, `/signup`, `/account`; API:
 `/api/member/*`. A page for members calls `currentMember(Astro)` and checks that
 `status` is `active`. The login is closed until the SST secret `ResendApiKey` is set.
+Resend sends the emails. In production, Amazon SES takes over at its limit (`mailer.ts`).
 `pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.
 
 ### SST Infrastructure (sst.config.ts)

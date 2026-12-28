@@ -103,6 +103,17 @@ export default $config({
     // The CI sets it from the GitHub secret RESEND_API_KEY.
     const resendApiKey = new sst.Secret("ResendApiKey", "not-set");
 
+    // Amazon SES sends the login emails when Resend reaches its limit. Only the
+    // production account may send, and gcdr.org.au is verified there by hand.
+    // After a bounce or a complaint, SES sends no more to that address.
+    const sesConfiguration = isProduction
+      ? new aws.sesv2.ConfigurationSet("LoginEmails", {
+          configurationSetName: "gcdr-login-emails",
+          suppressionOptions: { suppressedReasons: ["BOUNCE", "COMPLAINT"] },
+        })
+      : undefined;
+    const sesIdentity = $interpolate`arn:aws:ses:us-east-1:${aws.getCallerIdentityOutput({}).accountId}:identity/gcdr.org.au`;
+
     // S3 Buckets
     const blogStorage = new sst.aws.Bucket("BlogStorage", {
       public: false,
@@ -247,6 +258,14 @@ export default $config({
             $interpolate`${blogStorage.arn}/*`,
           ],
         },
+        ...(sesConfiguration
+          ? [
+              {
+                actions: ["ses:SendEmail"],
+                resources: [sesIdentity, sesConfiguration.arn],
+              },
+            ]
+          : []),
       ],
       // Force CloudFront invalidation for all paths including dynamic blog routes
       invalidation: {
@@ -263,6 +282,9 @@ export default $config({
         BLOG_STORAGE_BUCKET: blogStorage.name,
         MEMBERS_TABLE: membersTable.name,
         RESEND_API_KEY: resendApiKey.value,
+        ...(sesConfiguration && {
+          SES_CONFIGURATION_SET: sesConfiguration.configurationSetName,
+        }),
         // Custom flag: Only production stage deployments should hide debug logs
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
