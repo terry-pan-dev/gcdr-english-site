@@ -1,4 +1,4 @@
-import { GoogleFormNote } from "@/components/GoogleFormNote";
+import { RegisterByEmail } from "@/components/RegisterByEmail";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/Volunteering";
@@ -58,46 +58,34 @@ export function Volunteering() {
               )}
             </p>
           </div>
+          <RegisterByEmail />
         </div>
       </section>
 
-      {/* Volunteer Form Section */}
-      <section
-        id="volunteer-form"
-        className="py-16 border-t"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="sm:hidden" style={accentRuleStyle} />
-          <h2
-            className="type-section-title mb-4"
-            style={{
-              ...headingStyle,
-              fontSize: "clamp(2rem, 4vw, 2.6rem)",
-            }}
-          >
-            {tr("Sign Up to Volunteer")}
-          </h2>
-          <p className="type-body mb-10" style={bodyStyle}>
-            {tr(
-              "Want to lend a hand? Complete our Volunteer Registration Form to let us know your interests and availability. This helps us match you with tasks that suit your skills. Registering ensures smooth coordination and keeps you informed about upcoming opportunities.",
-            )}
-          </p>
+      {/* Volunteer Form Section. The Chinese site has no Google Forms. */}
+      {!isChinese && (
+        <section
+          id="volunteer-form"
+          className="py-16 border-t"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="sm:hidden" style={accentRuleStyle} />
+            <h2
+              className="type-section-title mb-4"
+              style={{
+                ...headingStyle,
+                fontSize: "clamp(2rem, 4vw, 2.6rem)",
+              }}
+            >
+              {tr("Sign Up to Volunteer")}
+            </h2>
+            <p className="type-body mb-10" style={bodyStyle}>
+              {tr(
+                "Want to lend a hand? Complete our Volunteer Registration Form to let us know your interests and availability. This helps us match you with tasks that suit your skills. Registering ensures smooth coordination and keeps you informed about upcoming opportunities.",
+              )}
+            </p>
 
-          {/* Google Form Embed. The Chinese site has a link, because mainland China blocks Google. */}
-          {isChinese ? (
-            <>
-              <a
-                href={FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-link"
-              >
-                打開義工報名表 →
-              </a>
-              <GoogleFormNote email="gcdr.australia@gmail.com" />
-            </>
-          ) : (
             <div
               className="overflow-hidden"
               style={{ border: "0.5px solid var(--border)", borderRadius: 2 }}
@@ -112,9 +100,9 @@ export function Volunteering() {
                 {tr("Loading...")}
               </iframe>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

@@ -2,7 +2,7 @@ import amitabhaBuddha from "@/assets/Amituofo.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 import { directionsUrl } from "@/lib/site-links";
 import { VideoFrame } from "@/components/VideoFrame";
-import { GoogleFormNote } from "@/components/GoogleFormNote";
+import { RegisterByEmail } from "@/components/RegisterByEmail";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/Amitabha2026";
@@ -175,7 +175,9 @@ function AttendanceButtons({
 }: AmitabhaBuddhaRecitation2026Props) {
   return (
     <>
-      <RegistrationButtons registrationHref={registrationHref} />
+      {!isChinese && (
+        <RegistrationButtons registrationHref={registrationHref} />
+      )}
       <ZoomButton />
     </>
   );
@@ -655,10 +657,13 @@ export function AmitabhaBuddhaRecitation2026({
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-4">
-            <RegistrationButtons registrationHref={registrationHref} />
-          </div>
-          <GoogleFormNote email="gcdr.australia@gmail.com" />
+          {isChinese ? (
+            <RegisterByEmail />
+          ) : (
+            <div className="mt-6 flex flex-wrap gap-4">
+              <RegistrationButtons registrationHref={registrationHref} />
+            </div>
+          )}
 
           <h3
             className="type-subtitle"

@@ -55,7 +55,7 @@ export default {
   "Breakfast is simple and usually includes oats, cereal and bread. Times may vary during retreats.":
     "早餐簡單，通常有燕麥、穀物片和麵包。法會期間，時間可能有變。",
   "We encourage participants to follow the Eight Precepts to the best of their ability, which generally includes not eating after midday. Those who wish to have evening meals can request them on the registration form. This is a portion of lunch that you pack and take with you to eat later. If your plans change during the retreat, please let the retreat organisers know by noon the day before.":
-    "我們鼓勵大家盡力受持八關齋戒，其中包括過午不食。如果您需要晚餐，請在報名表上註明。晚餐是您在午齋時打包、留到晚上用的一份。法會期間如果您的安排有變，請在前一天中午之前通知負責人。",
+    "我們鼓勵大家盡力受持八關齋戒，其中包括過午不食。如果您需要晚餐，請在報名時註明。晚餐是您在午齋時打包、留到晚上用的一份。法會期間如果您的安排有變，請在前一天中午之前通知負責人。",
   "Please bring your own food only when needed for health reasons, and make sure it follows the monastery's dietary guidelines. If you have food allergies or other health-related dietary needs, please contact us before the retreat so we can discuss what is possible. The kitchen is simple, and we may not be able to meet every need.":
     "除非有健康需要，否則請不要自帶食物。自帶的食物須符合道場的飲食規定。如果您有食物過敏或其他健康方面的飲食需要，請在法會之前與我們聯繫，商量可行的安排。道場的廚房設備簡單，未必能滿足每一項需要。",
   Time: "時間",

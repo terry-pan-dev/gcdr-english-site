@@ -2,7 +2,7 @@ import guanYinRetreat from "@/assets/GuanYinRetreat.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 import { directionsUrl } from "@/lib/site-links";
 import { VideoFrame } from "@/components/VideoFrame";
-import { GoogleFormNote } from "@/components/GoogleFormNote";
+import { RegisterByEmail } from "@/components/RegisterByEmail";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/GuanYinEnglish2026";
@@ -483,7 +483,8 @@ export function GuanYinEnglish2026() {
           >
             <p>
               {tr("The retreat runs from")}{" "}
-              <strong>{formatLongDateRange(event)}</strong>.
+              <strong>{formatLongDateRange(event)}</strong>
+              {isChinese ? "。" : "."}
             </p>
 
             <p>
@@ -500,24 +501,27 @@ export function GuanYinEnglish2026() {
             </p>
           </div>
 
-          <div className="mt-8">
-            <a
-              href="https://docs.google.com/forms/d/e/1FAIpQLScQ4GCkbqsohMn7BIto4kHAyJikT6pB8r2rzX_HhSD2OgRvVw/viewform"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="type-body inline-block"
-              style={{
-                backgroundColor: "var(--color-accent)",
-                color: "var(--primary-foreground)",
-                padding: "0.75rem 1.75rem",
-                borderRadius: "var(--radius)",
-                fontWeight: 500,
-              }}
-            >
-              {tr("Register for the Retreat →")}
-            </a>
-            <GoogleFormNote email="gcdr.australia@gmail.com" />
-          </div>
+          {isChinese ? (
+            <RegisterByEmail />
+          ) : (
+            <div className="mt-8">
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLScQ4GCkbqsohMn7BIto4kHAyJikT6pB8r2rzX_HhSD2OgRvVw/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="type-body inline-block"
+                style={{
+                  backgroundColor: "var(--color-accent)",
+                  color: "var(--primary-foreground)",
+                  padding: "0.75rem 1.75rem",
+                  borderRadius: "var(--radius)",
+                  fontWeight: 500,
+                }}
+              >
+                {tr("Register for the Retreat →")}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </section>
