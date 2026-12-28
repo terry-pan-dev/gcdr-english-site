@@ -100,8 +100,9 @@ astro.config.mjs     # Astro configuration
 The same pages make two sites. `src/i18n/en.ts` and `src/i18n/zh.ts` hold the text
 (use `t` from `src/i18n`). The Chinese build sets `PUBLIC_SITE_LOCALE=zh` in
 `sites/zh/astro.config.mjs`. Do not load Google, YouTube or other services that
-mainland China blocks on the Chinese site. The Chinese site has no domain and
-a `noindex` tag until it opens.
+mainland China blocks on the Chinese site. The live Chinese site is
+`cn.gcdr.org.au`. Until it opens, it has a `noindex` tag, and the language switch of
+the live English site goes to gcdrchinese.com. `www.gcdr.org.au` goes to `gcdr.org.au`.
 
 Posts of both sites are in the BlogPosts table. The field `locale` is `zh` or `en`;
 a post without it is English. `/all-posts` (文章匯總) and `/about-gcdr` (關於金岸) are
@@ -149,6 +150,9 @@ GET/POST         /api/admin/blogs
 GET/PUT/DELETE   /api/admin/blogs/:id
 GET/POST         /api/admin/media
 DELETE           /api/admin/media/:id
+GET/POST         /api/admin/members
+GET              /api/admin/members/activity
+PUT/DELETE       /api/admin/members/:id
 ```
 
 ---
