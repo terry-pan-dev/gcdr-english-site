@@ -5,9 +5,12 @@
 ---
 
 <script>
-  document.addEventListener("astro:after-swap", () => {
+  function reloadMedia() {
     document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => {
       if (media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || media.error) media.load();
     });
-  });
+  }
+  // Now, if the visitor came from a page without this script
+  reloadMedia();
+  document.addEventListener("astro:after-swap", reloadMedia);
 </script>

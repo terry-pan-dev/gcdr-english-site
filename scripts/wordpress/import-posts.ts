@@ -5,7 +5,10 @@
 //
 // It is safe to run it again: members use the old site until the new one opens,
 // so it gets new posts each day. A run adds new posts and updates changed ones.
+// It does not see posts that were deleted on the old site.
 // It never changes a post that was edited in the dashboard after its import.
+// Most posts come from saved/posts.json.gz, not from the old site (old-site.ts).
+// IMPORT_POSTS=300 takes the 300 newest posts. Without it: the newest 72.
 // Only public posts are read. No WordPress login is necessary.
 
 import { createHash } from "node:crypto";
@@ -26,65 +29,21 @@ import { legacyPathOf } from "../../src/lib/post-list";
 import { cleanUrl, convertPost, decodeText, makeExcerpt } from "./convert";
 import { categoriesOf, type WpCategory } from "./categories";
 import { mediaKeyOf, mimeOf } from "./media";
+import {
+  downloadFile,
+  MissingFile,
+  readList,
+  readPosts,
+  readSavedPosts,
+  type WpPost,
+} from "./old-site";
 
-const API = "https://gcdrchinese.com/wp-json/wp/v2";
 const AUTHOR = "金岸法界";
-const PAUSE_MS = 1500;
 const write = process.argv.includes("--write");
-
-interface WpPost {
-  id: number;
-  date: string;
-  link: string;
-  title: { rendered: string };
-  content: { rendered: string };
-  categories: number[];
-  featured_media: number;
-}
-
-interface WpMedia {
-  id: number;
-  source_url: string;
-}
-
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-async function retry<T>(what: string, action: () => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await action();
-    } catch (error) {
-      // A missing file stays missing
-      if (attempt === 4 || String(error).includes("HTTP 404"))
-        throw new Error(`${what}: ${error}`);
-      await wait(attempt * 10_000);
-    }
-  }
-}
-
-// The old server sometimes stops in the middle of an answer. The JSON is then
-// not valid, and the page is read again.
-async function readAll<T>(path: string): Promise<T[]> {
-  const items: T[] = [];
-  for (let page = 1, pages = 1; page <= pages; page++) {
-    const url = `${API}/${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`;
-    const result = await retry(url, async () => {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return {
-        pages: Number(response.headers.get("x-wp-totalpages")) || 1,
-        items: (await response.json()) as T[],
-      };
-    });
-    pages = result.pages;
-    items.push(...result.items);
-    // The old server is small, and members use it during the import
-    await wait(PAUSE_MS);
-  }
-  return items;
-}
+const maxPosts = Number(process.env.IMPORT_POSTS) || 72;
+// The media files of the staging site. An import to another site takes a file
+// from there, so that the old site sends each file one time only.
+const copiedFiles = process.env.IMPORT_COPIED_FILES;
 
 async function inGroups<T>(
   items: T[],
@@ -145,21 +104,25 @@ async function existingFiles({ s3, media }: Aws) {
   return keys;
 }
 
-async function copyFile({ s3, media }: Aws, url: string, key: string) {
-  const original = await retry(url, async () => {
-    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  });
+// The file as our site shows it
+async function getFile(url: string, key: string): Promise<Buffer> {
+  if (copiedFiles) {
+    const response = await fetch(`${copiedFiles}/${encodeURI(key)}`);
+    if (response.ok) return Buffer.from(await response.arrayBuffer());
+  }
+  const original = await downloadFile(url);
+  if (!key.endsWith(".webp")) return original;
   // rotate() uses the direction from the photo data. That data, which can hold
   // the place of a photo, is not copied to the new file.
-  const Body = key.endsWith(".webp")
-    ? await sharp(original, { animated: true, failOn: "none" })
-        .rotate()
-        .resize({ width: 1400, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer()
-    : original;
+  return sharp(original, { animated: true, failOn: "none" })
+    .rotate()
+    .resize({ width: 1400, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
+}
+
+async function copyFile({ s3, media }: Aws, url: string, key: string) {
+  const Body = await getFile(url, key);
   await s3.send(
     new PutObjectCommand({
       Bucket: media,
@@ -175,14 +138,12 @@ async function main() {
   console.log(write ? "Write mode" : "Dry run: nothing is changed");
   const aws = write ? connect() : undefined;
 
-  const categories = await readAll<WpCategory>(
+  const categories = await readList<WpCategory>(
     "categories?_fields=id,name,parent",
   );
-  const media = await readAll<WpMedia>("media?_fields=id,source_url");
-  const posts = await readAll<WpPost>(
-    "posts?_fields=id,date,link,title,content,categories,featured_media",
-  );
-  console.log(`Old site: ${posts.length} posts, ${media.length} files`);
+  const { posts: allPosts, media } = await readPosts(await readSavedPosts());
+  const posts = allPosts.slice(0, maxPosts);
+  console.log(`Posts: ${posts.length} of ${allPosts.length}`);
 
   const images = new Map(media.map((m) => [m.id, cleanUrl(m.source_url)]));
   const postIds = new Map(posts.map((p) => [legacyPathOf(p.link), p.id]));
@@ -239,11 +200,12 @@ async function main() {
     await inGroups(missing, 1, async (url) => {
       try {
         await copyFile(aws, url, mediaKeyOf(url));
-        await wait(500);
       } catch (error) {
+        // Not a fault of this file: stop, and continue in the next run
+        if (!(error instanceof MissingFile)) throw error;
         // The post keeps the old address of this file
         failed.add(url);
-        console.warn(`File not copied: ${error}`);
+        console.warn(`Not on the old site: ${url}`);
       }
     });
   }
@@ -295,14 +257,6 @@ async function main() {
       }),
     );
   });
-
-  const current = new Set(posts.map((post) => `wp-${post.id}`));
-  const gone = [...existing.keys()].filter(
-    (id) => id.startsWith("wp-") && !current.has(id),
-  );
-  if (gone.length) {
-    console.log(`Not on the old site now, kept here: ${gone.join(", ")}`);
-  }
 
   console.log(
     `${write ? "Done" : "Would do"}: ${counts.added} added, ${counts.updated} updated, ${counts.same} without change, ${counts.edited} edited in the dashboard, ${failed.size} files not copied`,

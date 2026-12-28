@@ -110,8 +110,10 @@ the new pages.
 
 `pnpm run import:posts` reads the posts of gcdrchinese.com and shows what it would do.
 To write, use the GitHub workflow "Import Chinese posts". It can run many times. It
-does not change a post that was edited in the dashboard. The old server is weak: do
-not send it parallel requests.
+does not change a post that was edited in the dashboard. The old server is weak: one
+request at a time, with long pauses. `scripts/wordpress/saved/posts.json.gz` holds all
+posts of 2026-12-28, so a run reads only the later changes. Import to staging first:
+production takes the media files from the staging bucket, not from the old server.
 
 ### SST Infrastructure (sst.config.ts)
 
