@@ -31,3 +31,9 @@ export function formatDate(date: Date | string): string {
 // Puts values in a text: fill("Page {page}", { page: 2 })
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
+
+// The site in the other language. Staging sets its own address (sst.config.ts).
+// The English site links to the old Chinese site until the new one opens.
+export const otherSiteUrl: string =
+  import.meta.env.PUBLIC_OTHER_SITE_URL ||
+  (isChinese ? "https://gcdr.org.au" : "https://gcdrchinese.com");

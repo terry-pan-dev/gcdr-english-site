@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, ChevronRight, Globe } from "lucide-react";
-import { isChinese, t } from "../i18n";
+import { isChinese, otherSiteUrl, t } from "../i18n";
 
 const logo = "/assets/logo.png";
 
 const language = isChinese ? "中文" : "English";
-const otherSite = isChinese
-  ? { name: "English", href: "https://gcdr.org.au" }
-  : { name: "中文", href: "https://gcdrchinese.com" };
+const otherSite = {
+  name: isChinese ? "English" : "中文",
+  href: otherSiteUrl,
+};
 
 type NavLeaf = {
   name: string;
