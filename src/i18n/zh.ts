@@ -94,6 +94,7 @@ export const zh: Messages = {
       "如果 {email} 是會員，很快就會收到郵件。請開啟郵件中的連結，或輸入郵件中的驗證碼。",
     code: "六位數驗證碼",
     codeHelp: "沒有收到？請檢查垃圾郵件，並等候幾分鐘。",
+    noAccount: "未註冊的電子郵件不會收到郵件。如果您是第一次使用，請先註冊。",
     codeTitle: "六位數字",
     submitLogin: "登入",
     loggingIn: "正在登入…",

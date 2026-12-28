@@ -152,6 +152,14 @@ export function LoginForm({ register = false, next }: Props) {
           <TextButton disabled={busy} onClick={() => show("email")}>
             {text.changeEmail}
           </TextButton>
+          {!register && (
+            <p className="text-sm text-[var(--muted-foreground)]">
+              {text.noAccount}{" "}
+              <a href="/signup" className="underline underline-offset-4">
+                {text.toRegister}
+              </a>
+            </p>
+          )}
         </>
       )}
 

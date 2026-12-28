@@ -94,6 +94,8 @@ export const en = {
       "If {email} belongs to a member, an email will arrive soon. Open the link in the email, or type the code from the email.",
     code: "6-digit code",
     codeHelp: "No email? Check your spam folder, and wait a few minutes.",
+    noAccount:
+      "We send no email to an address that has no member account. Register first if you are new.",
     codeTitle: "Six digits",
     submitLogin: "Log in",
     loggingIn: "Logging in…",
