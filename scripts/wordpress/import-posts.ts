@@ -29,7 +29,7 @@ import { mediaKeyOf, mimeOf } from "./media";
 
 const API = "https://gcdrchinese.com/wp-json/wp/v2";
 const AUTHOR = "金岸法界";
-const PAUSE_MS = 1500;
+const PAUSE_MS = 30_000;
 const write = process.argv.includes("--write");
 
 interface WpPost {
@@ -57,7 +57,7 @@ async function retry<T>(what: string, action: () => Promise<T>): Promise<T> {
       // A missing file stays missing
       if (attempt === 4 || String(error).includes("HTTP 404"))
         throw new Error(`${what}: ${error}`);
-      await wait(attempt * 10_000);
+      await wait(attempt * 60_000);
     }
   }
 }
