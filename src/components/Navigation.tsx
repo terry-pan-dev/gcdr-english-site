@@ -209,6 +209,8 @@ export function Navigation() {
         { name: t.nav.eventsAndActivities, href: "/events" },
         { name: t.nav.yoga, href: "/yoga" },
         { name: t.nav.noticeboard, href: "/noticeboard" },
+        // Opens the login page first when the visitor is not logged in
+        { name: t.nav.mantraGroup, href: "/guan-yin-mantra" },
       ],
     },
     {

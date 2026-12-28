@@ -4,8 +4,14 @@ import { isChinese } from "../../i18n";
 import { sharedDomain } from "./cookie";
 import { resendMail, sesMail } from "./mail";
 import { mailer, type MailProvider } from "./mailer";
-import { memberService, SESSION_TIME, type MemberService } from "./service";
-import { dynamoStore, memoryStore } from "./store";
+import { mantraService, type MantraService } from "./mantra-service";
+import {
+  memberService,
+  SESSION_TIME,
+  type MemberService,
+  type Site,
+} from "./service";
+import { dynamoStore, memoryStore, type Store } from "./store";
 
 const FROM = "金岸法界 Gold Coast Dharma Realm <noreply@gcdr.org.au>";
 
@@ -26,18 +32,39 @@ const cookiePlace = {
   domain: sharedDomain(MEMBER_SITE_URL),
 };
 
-let service: MemberService | null | undefined;
+interface Services {
+  members: MemberService;
+  mantra: MantraService;
+}
+
+let services: Services | null | undefined;
 
 /** Null until the site can send emails (see ResendApiKey in sst.config.ts). */
 export function getMembers(): MemberService | null {
-  if (service === undefined) service = createService();
-  return service;
+  return getServices()?.members ?? null;
 }
 
-function createService() {
+/** The counter of 大悲咒共修. Null together with getMembers(). */
+export const getMantra = () => getServices()?.mantra ?? null;
+
+function getServices() {
+  if (services === undefined) services = createServices();
+  return services;
+}
+
+function createServices(): Services | null {
+  const create = (
+    store: Store,
+    sendMail: Parameters<typeof memberService>[1],
+    site: Site,
+  ) => ({
+    members: memberService(store, sendMail, site),
+    mantra: mantraService(store),
+  });
+
   if (import.meta.env.DEV) {
     // Nothing is saved, and the email goes to the terminal
-    return memberService(
+    return create(
       memoryStore(),
       async (mail) => console.log("Login email:", mail),
       { url: `http://localhost:${isChinese ? 4322 : 4321}`, language },
@@ -55,7 +82,7 @@ function createService() {
       send: resendMail(RESEND_API_KEY, FROM),
     },
   ];
-  // Only in production. Emails cost US$0.10 for each 1,000.
+  // Only in production. Emails cost US$0.16 for each 1,000.
   if (SES_CONFIGURATION_SET) {
     providers.push({
       name: "ses",
@@ -65,7 +92,7 @@ function createService() {
     });
   }
   const store = dynamoStore(MEMBERS_TABLE);
-  return memberService(store, mailer(store, providers), {
+  return create(store, mailer(store, providers), {
     url: MEMBER_SITE_URL,
     language,
   });

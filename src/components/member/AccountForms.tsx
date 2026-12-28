@@ -4,23 +4,40 @@ import { callApi } from "./api";
 import { ErrorText, Field, SubmitButton, TextButton } from "./fields";
 import { useAction } from "./useAction";
 
+/** Hidden behind a button, because most members do not need a password. */
 export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
-  const [saved, setSaved] = useState(0);
-  const { busy, error, run } = useAction();
+  const [isOpen, setIsOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const { busy, error, setError, run } = useAction();
+  const isChange = hasPassword || saved;
+
+  const show = (open: boolean) => {
+    setIsOpen(open);
+    setError("");
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get("password");
     void run(async () => {
       await callApi("set-password", { password });
-      setSaved((count) => count + 1);
+      setSaved(true);
+      setIsOpen(false);
     });
   };
 
+  if (!isOpen) {
+    return (
+      <>
+        {saved && <p role="status">{t.member.passwordSaved}</p>}
+        <TextButton onClick={() => show(true)}>
+          {isChange ? t.member.changePassword : t.member.setPassword}
+        </TextButton>
+      </>
+    );
+  }
   return (
-    // The key empties the input after the password is saved
     <form
-      key={saved}
       method="post"
       onSubmit={submit}
       aria-busy={busy}
@@ -28,22 +45,23 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     >
       <Field
         id="password"
-        label={hasPassword || saved ? t.member.newPassword : t.member.password}
+        label={isChange ? t.member.newPassword : t.member.password}
         help={t.member.newPasswordHelp}
         type="password"
         autoComplete="new-password"
         minLength={10}
         maxLength={200}
         required
+        autoFocus
         disabled={busy}
       />
       <ErrorText>{error}</ErrorText>
-      {saved > 0 && !busy && !error && (
-        <p role="status">{t.member.passwordSaved}</p>
-      )}
       <SubmitButton disabled={busy}>
         {busy ? t.member.saving : t.member.savePassword}
       </SubmitButton>
+      <TextButton disabled={busy} onClick={() => show(false)}>
+        {t.member.cancel}
+      </TextButton>
     </form>
   );
 }

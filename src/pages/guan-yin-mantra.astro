@@ -1,0 +1,39 @@
+---
+// 大悲咒共修: only for approved members. Both sites show the
+// same people and numbers.
+import MemberLayout from "../layouts/MemberLayout.astro";
+import { MantraCounter } from "../components/member/MantraCounter";
+import { isChinese, t } from "../i18n";
+import { en } from "../i18n/en";
+import { currentMember, getMantra } from "../lib/members/server";
+
+export const prerender = false;
+
+const member = await currentMember(Astro);
+if (!member) return Astro.redirect("/login?next=/guan-yin-mantra");
+
+const overview =
+  member.status === "active" ? await getMantra()!.overview(member) : null;
+---
+
+<MemberLayout title={t.mantra.title} wide>
+  {
+    isChinese && (
+      <p class="type-body -mt-4 mb-10" lang="en">
+        {en.mantra.title}
+      </p>
+    )
+  }
+  {
+    overview ? (
+      <MantraCounter client:load initial={overview} name={member.name} />
+    ) : (
+      <p class="pl-4 border-l-2 border-[var(--accent)]">
+        {t.member.pending}
+      </p>
+    )
+  }
+  <p class="mt-12 pt-6 border-t border-[var(--border)]">
+    <a href="/account" class="underline underline-offset-4">{t.member.title}</a>
+  </p>
+</MemberLayout>
