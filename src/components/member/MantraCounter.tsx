@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { fill, t } from "../../i18n";
 import type { MemberOverview } from "../../lib/members/mantra-service";
 import { callApi } from "./api";
 import { ErrorText, Field, SubmitButton, TextButton } from "./fields";
@@ -8,14 +9,20 @@ const format = (value: number) => value.toLocaleString("en-US");
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 type Way = "report" | "auto";
-const WAYS: [Way, string][] = [
-  ["report", "手動回報"],
-  ["auto", "每日自動計數"],
-];
+const WAYS: Way[] = ["report", "auto"];
+const text = t.mantra;
+const visibleIf = (isVisible: boolean) =>
+  isVisible ? undefined : ({ visibility: "hidden" } as const);
 
-export function MantraCounter({ initial }: { initial: MemberOverview }) {
+export function MantraCounter({
+  initial,
+  name,
+}: {
+  initial: MemberOverview;
+  name: string;
+}) {
   const [data, setData] = useState(initial);
-  // Only one form is on the page, so that nobody fills in both by mistake
+  // Only one form is visible, so that nobody fills in both by mistake
   const [way, setWay] = useState<Way>(initial.auto ? "auto" : "report");
   const [saved, setSaved] = useState(false);
   const { busy, error, setError, run } = useAction();
@@ -59,14 +66,14 @@ export function MantraCounter({ initial }: { initial: MemberOverview }) {
   return (
     <>
       <dl className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-        <Figure name="總遍數" value={data.total} />
-        <Figure name="今日遍數" value={data.today} />
-        <Figure name="共修目標" value={data.goal} />
+        <Figure name={text.total} value={data.total} />
+        <Figure name={text.today} value={data.today} />
+        <Figure name={text.goal} value={data.goal} />
       </dl>
       <div className="mt-6">
         <div
           role="progressbar"
-          aria-label="共修進度"
+          aria-label={text.progress}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Number(percent.toFixed(1))}
@@ -77,21 +84,28 @@ export function MantraCounter({ initial }: { initial: MemberOverview }) {
             style={{ width: `${percent}%` }}
           />
         </div>
-        <p className="mt-2 text-sm">已完成 {percent.toFixed(1)}%</p>
+        <p className="mt-2 text-sm">
+          {fill(text.done, { percent: percent.toFixed(1) })}
+        </p>
       </div>
 
-      <section className="mt-12 max-w-xl">
-        <h2 className="type-section-title mb-2">我的遍數</h2>
-        <p className="mb-6">
-          今天 {format(own?.today ?? 0)}，累計 {format(own?.total ?? 0)}
+      <section className="heading-flush mt-14 mx-auto max-w-xl">
+        <h2 className="type-section-title mb-2 text-center break-words">
+          {fill(text.greeting, { name })}
+        </h2>
+        <p className="mb-6 text-center">
+          {fill(text.ownNumbers, {
+            today: format(own?.today ?? 0),
+            total: format(own?.total ?? 0),
+          })}
         </p>
         <fieldset disabled={busy} className="mb-6">
-          <legend className="text-sm mb-2">選擇一種方式</legend>
+          <legend className="sr-only">{text.choose}</legend>
           <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[var(--card)]">
-            {WAYS.map(([value, label]) => (
+            {WAYS.map((value) => (
               <label
                 key={value}
-                className={`min-h-11 px-3 flex items-center justify-center text-center rounded-md cursor-pointer ${way === value ? "bg-dark-bg text-dark-text" : ""} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:opacity-60`}
+                className={`min-h-11 px-3 py-1 flex items-center justify-center text-center rounded-md cursor-pointer ${way === value ? "bg-dark-bg text-dark-text" : ""} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:opacity-60`}
               >
                 <input
                   type="radio"
@@ -101,115 +115,122 @@ export function MantraCounter({ initial }: { initial: MemberOverview }) {
                   onChange={() => choose(value)}
                   className="sr-only"
                 />
-                {label}
+                {text[value]}
               </label>
             ))}
           </div>
         </fieldset>
 
-        {way === "report" ? (
-          <div key="report">
-            <p className="mb-6">
+        {/* Both forms are in one place of the grid, and one is hidden. So the
+            height is always the height of the longer form. */}
+        <div className="grid *:[grid-area:1/1]">
+          <form
+            method="post"
+            onSubmit={submitReport}
+            aria-busy={busy}
+            className="space-y-5"
+            style={visibleIf(way === "report")}
+          >
+            <p>
               {data.auto
-                ? `您的每日自動計數（${format(data.auto.daily)} 遍）仍在進行。在這裡回報，只會取代今天的數字。`
-                : "同一天再次回報，會取代先前的數字。"}
+                ? fill(text.reportHelpAuto, { daily: format(data.auto.daily) })
+                : text.reportHelp}
             </p>
-            <form
-              method="post"
-              onSubmit={submitReport}
-              aria-busy={busy}
-              className="space-y-5"
-            >
-              <Field
-                id="count"
-                label="今天的遍數"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={10_000}
-                step={1}
-                required
-                disabled={busy}
-              />
-              <ErrorText>{error}</ErrorText>
-              {saved && <p role="status">已儲存。</p>}
-              <SubmitButton disabled={busy}>
-                {busy ? "正在儲存…" : "儲存今天的遍數"}
-              </SubmitButton>
-            </form>
-          </div>
-        ) : (
-          <div key="auto">
-            <p className="mb-6">
+            <Field
+              id="count"
+              label={text.reportCount}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={10_000}
+              step={1}
+              required
+              disabled={busy}
+            />
+            <SubmitButton disabled={busy}>
+              {busy ? text.saving : text.saveReport}
+            </SubmitButton>
+          </form>
+
+          <form
+            // New values from the server replace the ones in the inputs
+            key={JSON.stringify(data.auto)}
+            method="post"
+            onSubmit={submitAuto}
+            aria-busy={busy}
+            className="space-y-5"
+            style={visibleIf(way === "auto")}
+          >
+            <p>
               {data.auto
-                ? `目前每天自動加 ${format(data.auto.daily)} 遍${data.auto.until ? `，到 ${data.auto.until} 為止` : ""}。您不需要每天回報。`
-                : "設定一次，網站每天自動加上這個遍數。您不需要每天回報。"}
+                ? fill(data.auto.until ? text.autoOnUntil : text.autoOn, {
+                    daily: format(data.auto.daily),
+                    until: data.auto.until ?? "",
+                  })
+                : text.autoHelp}
             </p>
-            <form
-              // New values from the server replace the ones in the inputs
-              key={JSON.stringify(data.auto)}
-              method="post"
-              onSubmit={submitAuto}
-              aria-busy={busy}
-              className="space-y-5"
-            >
-              <Field
-                id="daily"
-                label="每天的遍數"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={10_000}
-                step={1}
-                defaultValue={data.auto?.daily}
-                required
-                disabled={busy}
-              />
-              <Field
-                id="until"
-                label="結束日期（可以不填）"
-                type="date"
-                defaultValue={data.auto?.until}
-                disabled={busy}
-              />
-              <ErrorText>{error}</ErrorText>
-              {saved && <p role="status">已儲存。</p>}
-              <SubmitButton disabled={busy}>
-                {busy
-                  ? "正在儲存…"
-                  : data.auto
-                    ? "更改自動計數"
-                    : "開始自動計數"}
-              </SubmitButton>
-              {data.auto && (
+            <Field
+              id="daily"
+              label={text.autoCount}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={10_000}
+              step={1}
+              defaultValue={data.auto?.daily}
+              required
+              disabled={busy}
+            />
+            <Field
+              id="until"
+              label={text.until}
+              type="date"
+              defaultValue={data.auto?.until}
+              disabled={busy}
+            />
+            <SubmitButton disabled={busy}>
+              {busy
+                ? text.saving
+                : data.auto
+                  ? text.changeAuto
+                  : text.startAuto}
+            </SubmitButton>
+            {data.auto && (
+              <div className="text-center">
                 <TextButton
                   disabled={busy}
                   onClick={() => send({ daily: null })}
                 >
-                  停止自動計數
+                  {text.stopAuto}
                 </TextButton>
-              )}
-            </form>
-          </div>
-        )}
+              </div>
+            )}
+          </form>
+        </div>
+        <div className="mt-4 min-h-[1lh] text-center">
+          <ErrorText>{error}</ErrorText>
+          {saved && <p role="status">{text.saved}</p>}
+        </div>
       </section>
 
       <section className="mt-14">
-        <h2 className="type-section-title mb-4">共修名單</h2>
+        <h2 className="type-section-title mb-4">{text.people}</h2>
         {data.people.length === 0 ? (
-          <p>還沒有人回報。您可以成為第一位。</p>
+          <p>{text.nobody}</p>
         ) : (
           <table className="w-full text-left">
             <thead className="text-sm border-b border-[var(--border)]">
               <tr>
-                <th className="py-3 pr-3 font-medium">姓名</th>
-                <th className="py-3 px-3 font-medium text-right">今日</th>
-                <th className="py-3 pl-3 font-medium text-right">累計</th>
+                <th className="py-3 pr-3 font-medium">{text.name}</th>
+                <th className="py-3 px-3 font-medium text-right">
+                  {text.today}
+                </th>
+                <th className="py-3 pl-3 font-medium text-right">{text.sum}</th>
                 <th className="py-3 pl-8 font-medium hidden sm:table-cell">
-                  開始日期
+                  {text.since}
                 </th>
                 <th className="py-3 pl-8 font-medium hidden sm:table-cell">
-                  最近日期
+                  {text.last}
                 </th>
               </tr>
             </thead>
@@ -221,7 +242,7 @@ export function MantraCounter({ initial }: { initial: MemberOverview }) {
                 >
                   <td className="py-3 pr-3 break-words">
                     {person.name}
-                    {person.id === data.id && "（您）"}
+                    {person.id === data.id && text.you}
                   </td>
                   <td className="py-3 px-3 text-right">
                     {format(person.today)}

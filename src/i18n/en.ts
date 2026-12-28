@@ -140,6 +140,45 @@ export const en = {
         "For your security, log out, log in by email, and then set the password.",
     },
   },
+  mantra: {
+    title: "Great Compassion Mantra Group Recitation",
+    total: "Total recitations",
+    today: "Today",
+    goal: "Our goal",
+    progress: "Progress",
+    done: "{percent}% complete",
+    greeting: "Welcome, {name}",
+    ownNumbers: "Your recitations: today {today}, total {total}",
+    choose: "Choose one way",
+    report: "Report by hand",
+    auto: "Automatic daily count",
+    reportHelp:
+      "If you report again on the same day, the new number replaces the earlier one.",
+    reportHelpAuto:
+      "Your automatic daily count ({daily}) is still on. A report here replaces the number of today only.",
+    reportCount: "Recitations today",
+    saveReport: "Save the number of today",
+    autoHelp:
+      "Set it one time, and the website adds this number each day. You do not have to report each day.",
+    autoOn:
+      "The website adds {daily} each day. You do not have to report each day.",
+    autoOnUntil:
+      "The website adds {daily} each day until {until}. You do not have to report each day.",
+    autoCount: "Recitations each day",
+    until: "End date (optional)",
+    startAuto: "Start the automatic count",
+    changeAuto: "Change the automatic count",
+    stopAuto: "Stop the automatic count",
+    saving: "Saving…",
+    saved: "Saved.",
+    people: "Everyone in the group",
+    nobody: "Nobody has reported yet. You can be the first.",
+    name: "Name",
+    you: " (you)",
+    sum: "Total",
+    since: "First day",
+    last: "Latest day",
+  },
   footer: {
     about:
       "A Mahayana Buddhist monastery in the Gold Coast hinterland, affiliated with the Dharma Realm Buddhist Association (founded by the Venerable Master Hsuan Hua).",

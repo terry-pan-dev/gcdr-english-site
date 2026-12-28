@@ -127,7 +127,7 @@ takes it from the GitHub secret `RESEND_API_KEY`. Resend sends the emails. In pr
 Amazon SES takes over at its limit (`mailer.ts`).
 `pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.
 
-`/guan-yin-mantra` (大悲咒共修) counts recitations. `mantra.ts` has the rules, and
+`/guan-yin-mantra` (大悲咒共修) counts recitations; both sites show the same records. `mantra.ts` has the rules, and
 `mantra-service.ts` saves the numbers. An automatic daily number is calculated from the
 dates when someone reads it: there is no daily job.
 

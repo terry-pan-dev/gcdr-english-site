@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MantraCounter } from "../components/member/MantraCounter";
+import { t } from "../i18n";
 import type { MemberOverview } from "../lib/members/mantra-service";
 
 const overview: MemberOverview = {
@@ -12,26 +13,26 @@ const overview: MemberOverview = {
   auto: undefined,
 };
 
+const count = () => screen.getByLabelText(t.mantra.reportCount);
+const daily = () => screen.getByLabelText<HTMLInputElement>(t.mantra.autoCount);
+
 describe("the form of 大悲咒共修", () => {
   it("shows one way at a time, and does not keep the typed number", () => {
-    render(<MantraCounter initial={overview} />);
-    fireEvent.change(screen.getByLabelText("今天的遍數"), {
+    render(<MantraCounter initial={overview} name="Ann" />);
+    expect(screen.getByText("Welcome, Ann")).toBeVisible();
+    fireEvent.change(count(), {
       target: { value: "1080" },
     });
-    expect(screen.queryByLabelText("每天的遍數")).toBeNull();
+    expect(daily()).not.toBeVisible();
 
-    fireEvent.click(screen.getByLabelText("每日自動計數"));
-    expect(screen.queryByLabelText("今天的遍數")).toBeNull();
-    expect(screen.getByLabelText<HTMLInputElement>("每天的遍數").value).toBe(
-      "",
-    );
+    fireEvent.click(screen.getByLabelText(t.mantra.auto));
+    expect(count()).not.toBeVisible();
+    expect(daily().value).toBe("");
   });
 
   it("opens the automatic number first when it is on", () => {
     const auto = { daily: 108, from: "2026-12-01" };
-    render(<MantraCounter initial={{ ...overview, auto }} />);
-    expect(screen.getByLabelText<HTMLInputElement>("每天的遍數").value).toBe(
-      "108",
-    );
+    render(<MantraCounter initial={{ ...overview, auto }} name="Ann" />);
+    expect(daily().value).toBe("108");
   });
 });

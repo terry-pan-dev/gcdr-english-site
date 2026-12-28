@@ -71,7 +71,7 @@ describe("members", () => {
 
     const token = tokenOf(mails[0]);
     const login = await members.loginWithLink(token, ip);
-    expect(login.next).toBe("/account");
+    expect(login.next).toBe("/guan-yin-mantra");
     expect(await statusOf(login.token)).toBe("pending");
     // One time only
     await expect(members.loginWithLink(token, ip)).rejects.toThrow("code");
@@ -238,7 +238,7 @@ describe("member input", () => {
   it("opens only pages of this site after the login", () => {
     expect(safeNext("/account")).toBe("/account");
     for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", ""]) {
-      expect(safeNext(bad)).toBe("/account");
+      expect(safeNext(bad)).toBe("/guan-yin-mantra");
     }
   });
 });

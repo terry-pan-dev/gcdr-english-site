@@ -210,9 +210,7 @@ export function Navigation() {
         { name: t.nav.yoga, href: "/yoga" },
         { name: t.nav.noticeboard, href: "/noticeboard" },
         // Opens the login page first when the visitor is not logged in
-        ...(isChinese
-          ? [{ name: t.nav.mantraGroup, href: "/guan-yin-mantra" }]
-          : []),
+        { name: t.nav.mantraGroup, href: "/guan-yin-mantra" },
       ],
     },
     {
