@@ -183,6 +183,10 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Temporary: remove the lock that a cancelled run left. Delete this step.
+      - name: Remove the old lock (one time)
+        run: pnpm exec sst unlock --stage sirius
+
       - name: Deploy to Sirius
         id: deploy
         run: |
