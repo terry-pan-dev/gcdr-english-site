@@ -293,6 +293,7 @@ export default $config({
         // does not know all of modern JavaScript, so the code is simple.
         viewerRequest: {
           injection: `
+            ${siteArgs.edge.viewerRequest.injection}
             if (event.request.headers.host.value === "www.gcdr.org.au") {
               var query = [];
               for (var key in event.request.querystring) {
@@ -329,7 +330,7 @@ export default $config({
       environment: {
         ...languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
         MEMBER_SITE_URL: isProduction
-          ? "https://dk07lwc834cxa.cloudfront.net"
+          ? "https://cn.gcdr.org.au"
           : "https://d12xfd2qll35l.cloudfront.net",
       },
       path: "sites/zh",
