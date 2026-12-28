@@ -16,9 +16,11 @@ on:
           - sirius
           - prod
 
+# Do not cancel a run in progress: a cancelled deployment leaves the SST stage
+# locked, and all later deployments fail until someone runs "sst unlock".
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 env:
   AWS_REGION: ap-southeast-2
@@ -151,6 +153,10 @@ jobs:
       github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_stage == 'sirius')
     environment: sirius
+    # All pull requests share this stage, so deploy one at a time
+    concurrency:
+      group: deploy-sirius
+      cancel-in-progress: false
     outputs:
       english_url: ${{ steps.deploy.outputs.english_url }}
       chinese_url: ${{ steps.deploy.outputs.chinese_url }}
