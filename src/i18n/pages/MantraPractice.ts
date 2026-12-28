@@ -4,7 +4,7 @@ export default {
   "Alternate Recording": "另一版本錄音",
   "Shurangama Mantra": "楞嚴咒",
   "Great Compassion Mantra": "大悲咒",
-  "The texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.":
+  "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.":
     "咒文、拼音和錄音由佛經翻譯委員會及法界佛教總會提供。",
   "Playback speed ": "播放速度 ",
   "Close practice": "關閉練習",

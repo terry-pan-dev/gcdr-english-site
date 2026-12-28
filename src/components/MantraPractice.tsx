@@ -520,13 +520,12 @@ export function MantraPractice() {
   const masterHua = gc && lineRecording === "master-hua";
   const lineSrc = masterHua ? MASTER_HUA_SRC : p.tracks[p.trackIndex].src;
   const credits = tr(
-    "The texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.",
+    "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.",
   );
   const [script, setScript] = usePreference("mantra-script", "pinyin");
-  const [characters, setCharacters] = usePreference(
-    "mantra-characters",
-    isChinese ? "yes" : "no",
-  );
+  const [characters, setCharacters] = usePreference("mantra-characters", "yes");
+  // Only the Chinese site has the characters.
+  const showCharacters = isChinese && characters === "yes";
   const [size, setSize] = usePreference("practice-size", "17");
   const [highlight, setHighlight] = usePreference("practice-highlight", "yes");
   const [follow, setFollow] = usePreference("practice-follow", "yes");
@@ -1145,7 +1144,7 @@ export function MantraPractice() {
                   }
                 >
                   <small>{i + 1}</small>
-                  {characters === "yes" ? (
+                  {showCharacters ? (
                     <ChineseLine chinese={mantra.chinese[i]} reading={line} />
                   ) : (
                     <span>{line}</span>
@@ -1338,14 +1337,16 @@ export function MantraPractice() {
               ))}
             </fieldset>
           )}
-          <label>
-            <input
-              type="checkbox"
-              checked={characters === "yes"}
-              onChange={(e) => setCharacters(e.target.checked ? "yes" : "no")}
-            />{" "}
-            {tr("Show Chinese characters")}
-          </label>
+          {isChinese && (
+            <label>
+              <input
+                type="checkbox"
+                checked={characters === "yes"}
+                onChange={(e) => setCharacters(e.target.checked ? "yes" : "no")}
+              />{" "}
+              {tr("Show Chinese characters")}
+            </label>
+          )}
           <fieldset>
             <legend>{tr("Romanisation")}</legend>
             <label>

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react";
-import { beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MantraPractice } from "../components/MantraPractice";
 import {
   greatCompassionChinese,
@@ -11,6 +11,7 @@ import {
 } from "../data/MantraTextShurangama";
 
 beforeEach(() => localStorage.clear());
+afterEach(() => vi.doUnmock("@/i18n"));
 
 it.each([
   ["Great Compassion", greatCompassionChinese, greatCompassion, 87],
@@ -31,10 +32,26 @@ it.each([
   },
 );
 
-it("shows the characters with the pinyin when the reader asks for them", () => {
-  const { container, getByLabelText } = render(<MantraPractice />);
+it("keeps the characters off the English site", () => {
+  const { container, queryByLabelText } = render(<MantraPractice />);
+  expect(container.querySelector(".mp-line span")?.textContent).toBe(
+    "na mo he la da nuo duo la ye ye",
+  );
   expect(container.querySelector("ruby")).toBeNull();
-  fireEvent.click(getByLabelText("Show Chinese characters"));
+  expect(queryByLabelText("Show Chinese characters")).toBeNull();
+});
+
+it("shows the characters above the pinyin on the Chinese site", async () => {
+  vi.resetModules();
+  vi.doMock("@/i18n", async (original) => ({
+    ...(await original<typeof import("@/i18n")>()),
+    isChinese: true,
+  }));
+  const { MantraPractice: Chinese } =
+    await import("../components/MantraPractice");
+  const { container, getByLabelText } = render(<Chinese />);
   expect(container.querySelector("ruby")?.textContent).toBe("南na");
   expect(container.querySelectorAll(".mp-chinese")).toHaveLength(87);
+  fireEvent.click(getByLabelText("顯示漢字"));
+  expect(container.querySelector("ruby")).toBeNull();
 });
