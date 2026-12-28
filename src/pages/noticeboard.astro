@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Posters } from "../components/Posters";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Notices - GCDR" theme="light">
+<BaseLayout title={tr("Notices - GCDR")} theme="light">
   <Posters client:load />
 </BaseLayout>

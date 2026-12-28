@@ -4,9 +4,10 @@ import { EventsIntro } from "../components/EventsIntro";
 import { EventsRegular } from "../components/EventsRegular";
 import { FeaturedEvent } from "../components/FeaturedEvent";
 import { EventsSchedule } from "../components/EventsSchedule";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Events - GCDR" theme="light">
+<BaseLayout title={tr("Events - GCDR")} theme="light">
   <EventsIntro />
   <EventsRegular client:load />
   <FeaturedEvent client:load />

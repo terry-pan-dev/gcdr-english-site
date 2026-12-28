@@ -1,0 +1,23 @@
+// Chinese text of the page. See src/i18n/page-text.tsx.
+export default {
+  "Rev. Heng Sure": "恒實法師",
+  "Rev. Heng Sure was ordained as a Buddhist monk in 1976. For the sake of world peace, he undertook a pilgrimage of more than six hundred miles from South Pasadena to Ukiah, repeatedly taking three steps and one bow to cover the entire journey. He was accompanied by fellow monk Heng Chau, now known as [Dr Martin Verhoeven](https://www.drbu.edu/people/martin-verhoeven/). Throughout the two years it took to complete the pilgrimage, Rev. Heng Sure observed total silence. Rev. Heng Sure now serves as Managing Director of Berkeley Buddhist Monastery and teaches at the Institute for World Religions. He is based at Gold Coast Dharma Realm for half the year, and in the United States for the other half. He gives Sunday-afternoon lectures on the Avatamsaka Sūtra and is actively involved in interfaith dialogue and the ongoing conversation between spirituality and technology.":
+    "恒實法師於 1976 年出家受具足戒，成為比丘。為了祈求世界和平，法師從南帕沙迪納三步一拜到瑜伽市萬佛聖城，全程六百多英里。同行的是恒朝法師，即現在的 [Martin Verhoeven 博士](https://www.drbu.edu/people/martin-verhoeven/)。朝聖歷時兩年多，法師始終止語。恒實法師現任柏克萊聖寺住持，並在法界宗教研究院任教。法師每年一半時間在金岸法界，一半時間在美國。每週日下午，法師講解《華嚴經》，也積極參與宗教交流，以及修行與科技之間的對話。",
+  "Dharma Master Jin Fu": "近賦法師",
+  "Dharma Master Jin Fu serves as the monastic director of Gold Coast Dharma Realm in Queensland. Over the years, she has devoted herself to Buddhist education, translation, editing, and the propagation of the Buddhadharma. She founded Source of Wisdom (智慧之源) in 1994, a monthly Buddhist publication that has inspired many readers to deepen their study and practice, with some eventually ordaining as monastics—a legacy that continues to this day. Since assuming her managerial responsibilities at Gold Coast Dharma Realm, she has dedicated herself to nurturing its growth as a place of Dharma learning, cultivation, and service to both the local and overseas community. Alongside her monastic responsibilities, DM Jin Fu regularly lectures on a wide range of Buddhist texts, including the Śūraṅgama Sūtra, the Avataṃsaka Sūtra, Dharma Flower Sūtra among others, and continues to contribute to the Buddhist Text Translation Society's publications.":
+    "近賦法師是昆士蘭金岸法界的管理法師。多年來，法師致力於佛教教育、翻譯、編輯和弘法工作。1994 年，法師創辦佛教月刊《智慧之源》，啟發許多讀者深入學佛修行，其中有些人後來出家，影響延續至今。自從負責金岸法界的管理工作以來，法師用心培育道場，使它成為本地和海外信眾聞法、修行和服務的地方。法師在寺務之外，經常講解《楞嚴經》、《華嚴經》、《法華經》等多部經典，並繼續參與佛經翻譯委員會的出版工作。",
+  "Dharma Master Heng Lai": "恒來法師",
+  "Snow Mountain Monastery": "雪山寺",
+  "Dharma Master Heng Lai met Venerable Master Hsuan Hua in 1969 and received full ordination as a Buddhist monk in 1976 at the City of Ten Thousand Buddhas (CTTB). Before ordination, he served in the US Navy on an aircraft carrier and later worked on a research vessel for the oceanography department. A senior disciple of Venerable Master Hsuan Hua, Dharma Master Heng Lai founded Snow Mountain Monastery in Washington State and has dedicated his life to Chan meditation and community practice. He has completed three periods of seven-day fasting during meditation retreats, with the third lasting 36 days. Known for his deep devotion and storytelling, he often shares insights from his cultivation journey and encourages practitioners to uphold precepts and samadhi as the foundation for wisdom.":
+    "恒來法師於 1969 年遇到宣化上人，1976 年在萬佛聖城受具足戒，成為比丘。出家之前，法師曾在美國海軍航空母艦上服役，後來在海洋學系的研究船上工作。法師是宣化上人的資深弟子，在華盛頓州創立雪山寺，一生專注於禪修和大眾共修。法師曾在禪修期間三次斷食，每次以七天為一期，第三次長達 36 天。法師信心深厚，善於講故事，常常分享自己的修行經歷，並勉勵修行人以戒和定為智慧的根本。",
+  "Dharma Master Heng Chih": "恒持法師",
+  "City of Ten Thousand Buddhas": "萬佛聖城",
+  "Dharma Master Heng Chih is a Buddhist nun in the Mahayana tradition and was among the first five American disciples of the late Venerable Master Hsuan Hua. Ordained in 1969, she later earned a Ph.D. in Translation and became a founding member of the Buddhist Text Translation Society. She served as Assistant Professor of Buddhist Philosophy at Bond University in Australia until her retirement in 2013 and holds the title of Professor Emerita at Dharma Realm Buddhist University. Her work has focused on teaching, translating Mahayana texts, and supporting authentic Buddhist practice and monastic training throughout the Dharma Realm Buddhist Association.":
+    "恒持法師是大乘佛教比丘尼，也是宣化上人最早的五位美國出家弟子之一。法師於 1969 年受具足戒，後來取得翻譯學博士學位，是佛經翻譯委員會的創始成員。法師曾任澳洲邦德大學佛教哲學助理教授，直到 2013 年退休，並獲法界佛教大學榮譽教授。法師專注於教學和翻譯大乘經典，並在法界佛教總會各道場護持正統的佛教修行與僧眾培育。",
+  "Our Dharma Teachers": "道場法師",
+  "Teachers based at Gold Coast Dharma Realm": "常住金岸法界的法師",
+  "Resident Teachers": "常住法師",
+  "Teachers from other DRBA monasteries": "來自法界佛教總會其他道場的法師",
+  "Associated Teachers": "其他道場的法師",
+  "Monastic Director of Gold Coast Dharma Realm": "金岸法界管理法師",
+};

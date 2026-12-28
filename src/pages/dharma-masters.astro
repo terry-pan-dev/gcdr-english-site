@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { DharmaMasters as DharmaMastersComponent } from "../components/DharmaMasters";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Our Dharma Masters - GCDR" theme="light">
+<BaseLayout title={tr("Our Dharma Masters - GCDR")} theme="light">
   <DharmaMastersComponent />
 </BaseLayout>

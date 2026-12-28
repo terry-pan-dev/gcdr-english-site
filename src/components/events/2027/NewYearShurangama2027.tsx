@@ -1,13 +1,19 @@
 import { newYearLunchEndpoint } from "@/data/newYearLunch";
 import shurangamaBell from "@/assets/ShurangamaBell.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/NewYearShurangama2027";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 // Dates and the recitation time come from src/data/events.ts. Do not type them in by hand. Keep this note in future files.
 const event = getEvent("shurangama-12-hour-2027");
 
 // The recitation time is read from events.ts. The bell tower hours are not stored there,
 // so they live here. Confirm them each year.
-const BELL_TOWER_HOURS = "8:00 am – 3:00 pm";
+const BELL_TOWER_HOURS = tr("8:00 am – 3:00 pm");
 
 const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
 const MANTRA_HREF = "/shurangama-mantra";
@@ -84,8 +90,9 @@ function MapIcon() {
   );
 }
 
-const lunchDeadline =
-  "Please register for lunch before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.";
+const lunchDeadline = tr(
+  "Please register for lunch before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.",
+);
 
 function EventButton({ lunch = false }: { lunch?: boolean }) {
   return (
@@ -102,7 +109,7 @@ function EventButton({ lunch = false }: { lunch?: boolean }) {
         fontWeight: 500,
       }}
     >
-      {lunch ? "Register for lunch" : "Join on Zoom"} {"\u2192"}
+      {lunch ? tr("Register for lunch") : tr("Join on Zoom")} {"\u2192"}
     </a>
   );
 }
@@ -111,11 +118,13 @@ export function NewYearShurangama() {
   const schedule = [
     {
       time: recitationTime,
-      en: "12-hour Shurangama Mantra recitation",
+      en: tr("12-hour Shurangama Mantra recitation"),
     },
     {
       time: BELL_TOWER_HOURS,
-      en: "Shurangama Bell Tower open to the public to ring the bell and make a New Year’s wish",
+      en: tr(
+        "Shurangama Bell Tower open to the public to ring the bell and make a New Year’s wish",
+      ),
     },
   ];
 
@@ -142,10 +151,10 @@ export function NewYearShurangama() {
                 }}
               >
                 <span style={{ display: "block" }}>
-                  Making Wishes and Ringing the Bell
+                  {tr("Making Wishes and Ringing the Bell")}
                 </span>{" "}
                 <span style={{ display: "block", fontSize: "0.85em" }}>
-                  12-Hour Shurangama Mantra Recitation
+                  {tr("12-Hour Shurangama Mantra Recitation")}
                 </span>
               </h1>
 
@@ -179,19 +188,17 @@ export function NewYearShurangama() {
                   marginBottom: "1.5rem",
                 }}
               >
-                Begin the new year with twelve hours of Shurangama Mantra
-                recitation together with the community, and ring the Shurangama
-                Bell to make a New Year&apos;s wish.
-                <span
-                  style={{
-                    display: "block",
-                    marginTop: "0.75rem",
-                    fontSize: "0.94rem",
-                  }}
-                >
-                  Pray for world peace and an end to disasters and calamities (
-                  <span lang="zh-Hant">祈求世界和平，消弭天災人禍</span>).
-                </span>
+                {rich(
+                  "Begin the new year with twelve hours of Shurangama Mantra recitation together with the community, and ring the Shurangama Bell to make a New Year's wish.<0>Pray for world peace and an end to disasters and calamities (<1>祈求世界和平，消弭天災人禍</1>).</0>",
+                  <span
+                    style={{
+                      display: "block",
+                      marginTop: "0.75rem",
+                      fontSize: "0.94rem",
+                    }}
+                  />,
+                  <span lang="zh-Hant" />,
+                )}
               </p>
 
               <div
@@ -242,7 +249,7 @@ export function NewYearShurangama() {
                         fontWeight: 600,
                       }}
                     >
-                      Gold Coast Dharma Realm
+                      {tr("Gold Coast Dharma Realm")}
                     </p>
 
                     <p
@@ -253,7 +260,7 @@ export function NewYearShurangama() {
                         fontSize: "0.94rem",
                       }}
                     >
-                      106 Bonogin Road, Bonogin QLD 4213
+                      {tr("106 Bonogin Road, Bonogin QLD 4213")}
                     </p>
                   </div>
 
@@ -262,7 +269,7 @@ export function NewYearShurangama() {
                   </div>
 
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                    href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
@@ -271,7 +278,7 @@ export function NewYearShurangama() {
                       width: "fit-content",
                     }}
                   >
-                    Get Directions {"\u2192"}
+                    {tr("Get Directions →")}
                   </a>
                 </div>
               </div>
@@ -284,7 +291,9 @@ export function NewYearShurangama() {
             <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
               <img
                 src={shurangamaBell.src}
-                alt="Ringing the Shurangama Bell at Gold Coast Dharma Realm"
+                alt={tr(
+                  "Ringing the Shurangama Bell at Gold Coast Dharma Realm",
+                )}
                 className="w-full h-auto block md:absolute md:inset-0 md:h-full md:object-cover"
                 style={{ objectPosition: "center" }}
               />
@@ -300,7 +309,7 @@ export function NewYearShurangama() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            About the Day
+            {tr("About the Day")}
           </h2>
 
           <div
@@ -308,16 +317,21 @@ export function NewYearShurangama() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              On {formatDateRange(event)}, the community recites the Shurangama
-              Mantra for twelve hours, offering the merit for world peace and
-              for the Buddha's teachings to remain in the world. Everyone is
-              welcome to join in the recitation.
+              {tr("On ")}
+              {formatDateRange(event)}
+              {tr(
+                ", the community recites the Shurangama Mantra for twelve hours, offering the merit for world peace and for the Buddha's teachings to remain in the world. Everyone is welcome to join in the recitation.",
+              )}
             </p>
 
             <p>
-              During the day, the Shurangama Bell Tower is open to the public
-              from {BELL_TOWER_HOURS}. Everyone is welcome to ring the bell and
-              make their New Year&apos;s wish.
+              {tr(
+                "During the day, the Shurangama Bell Tower is open to the public from ",
+              )}
+              {BELL_TOWER_HOURS}
+              {tr(
+                ". Everyone is welcome to ring the bell and make their New Year's wish.",
+              )}
             </p>
           </div>
         </div>
@@ -327,7 +341,7 @@ export function NewYearShurangama() {
       <div className="pt-10 pb-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            Schedule
+            {tr("Schedule")}
           </h2>
 
           <ul
@@ -370,7 +384,7 @@ export function NewYearShurangama() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            The Shurangama Mantra
+            {tr("The Shurangama Mantra")}
           </h2>
 
           <div
@@ -378,18 +392,17 @@ export function NewYearShurangama() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              The Shurangama Mantra (<span lang="zh-Hant">楞嚴咒</span>) comes
-              from the Shurangama Sutra and is recited in the Chinese Buddhist
-              tradition.
+              {rich(
+                "The Shurangama Mantra (<0>楞嚴咒</0>) comes from the Shurangama Sutra and is recited in the Chinese Buddhist tradition.",
+                <span lang="zh-Hant" />,
+              )}
             </p>
 
             <p>
-              To learn more about the mantra, including its background, visit
-              our{" "}
-              <a href={MANTRA_HREF} className="type-link">
-                Shurangama Mantra page
-              </a>
-              .
+              {rich(
+                "To learn more about the mantra, including its background, visit our <0>Shurangama Mantra page</0>.",
+                <a href={MANTRA_HREF} className="type-link" />,
+              )}
             </p>
           </div>
         </div>
@@ -402,11 +415,11 @@ export function NewYearShurangama() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            Join Us
+            {tr("Join Us")}
           </h2>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            Join us at Gold Coast Dharma Realm, in person or online.
+            {tr("Join us at Gold Coast Dharma Realm, in person or online.")}
           </p>
 
           <p
@@ -416,11 +429,11 @@ export function NewYearShurangama() {
               marginTop: "1.25rem",
             }}
           >
-            Blessings or memorial plaques can be arranged. Please email{" "}
+            {tr("Blessings or memorial plaques can be arranged. Please email")}{" "}
             <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
               {PLAQUE_EMAIL}
             </a>{" "}
-            for details.
+            {tr("for details.")}
           </p>
 
           <h3
@@ -431,7 +444,7 @@ export function NewYearShurangama() {
               marginBottom: "1rem",
             }}
           >
-            In Person
+            {tr("In Person")}
           </h3>
 
           <div
@@ -439,34 +452,35 @@ export function NewYearShurangama() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              Everyone is welcome to attend, and there is no charge. The
-              monastery is grateful for the generosity of all those who help
-              sustain its activities.
+              {tr(
+                "Everyone is welcome to attend, and there is no charge. The monastery is grateful for the generosity of all those who help sustain its activities.",
+              )}
             </p>
 
             <p>
-              Day visitors joining all or part of the recitation are welcome to
-              stay for lunch. {newYearLunchEndpoint && lunchDeadline}
+              {tr(
+                "Day visitors joining all or part of the recitation are welcome to stay for lunch. ",
+              )}
+              {newYearLunchEndpoint && lunchDeadline}
             </p>
             <div className="flex flex-wrap items-center gap-4">
               {newYearLunchEndpoint ? (
                 <>
                   <EventButton lunch />
                   <a href="/register/new-year-lunch/" className="type-link">
-                    Check your booking
+                    {tr("Check your booking")}
                   </a>
                 </>
               ) : (
-                "The lunch registration form will be available here soon."
+                tr("The lunch registration form will be available here soon.")
               )}
             </div>
 
             <p>
-              For more about attending for the day, see the{" "}
-              <a href="/day-attendee-guide" className="type-link">
-                Day Attendee Guide
-              </a>
-              .
+              {rich(
+                "For more about attending for the day, see the <0>Day Attendee Guide</0>.",
+                <a href="/day-attendee-guide" className="type-link" />,
+              )}
             </p>
           </div>
 
@@ -478,11 +492,11 @@ export function NewYearShurangama() {
               marginBottom: "1rem",
             }}
           >
-            Joining Online
+            {tr("Joining Online")}
           </h3>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            The recitation will be live streamed on Zoom.
+            {tr("The recitation will be live streamed on Zoom.")}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">

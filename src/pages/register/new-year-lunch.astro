@@ -3,19 +3,20 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import LunchForm from "./_NewYearLunch.astro";
 import { newYearLunchEndpoint } from "../../data/newYearLunch";
 import { getEvent } from "../../data/events";
+import { tr } from "../../i18n/page-titles";
 
 const event = getEvent("shurangama-12-hour-2027");
 ---
 
-<BaseLayout title="Lunch registration | Gold Coast Dharma Realm">
+<BaseLayout title={tr("Lunch registration | Gold Coast Dharma Realm")}>
   {
     newYearLunchEndpoint ? (
       <LunchForm endpoint={newYearLunchEndpoint} eventDate={event.start} />
     ) : (
       <main class="mx-auto max-w-3xl px-6 py-16">
-        Lunch registration is not open yet.{" "}
+        {tr("Lunch registration is not open yet.")}{" "}
         <a class="type-link" href="/events/2027/new-year-shurangama">
-          Return to the event
+          {tr("Return to the event")}
         </a>
         .
       </main>

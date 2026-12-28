@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { WhiteUniverse } from "../components/WhiteUniverse";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="The White Universe Poem - GCDR" theme="light">
+<BaseLayout title={tr("The White Universe Poem - GCDR")} theme="light">
   <WhiteUniverse />
 </BaseLayout>

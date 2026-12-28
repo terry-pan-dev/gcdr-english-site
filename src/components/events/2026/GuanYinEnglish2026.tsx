@@ -1,5 +1,13 @@
 import guanYinRetreat from "@/assets/GuanYinRetreat.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
+import { directionsUrl } from "@/lib/site-links";
+import { VideoFrame } from "@/components/VideoFrame";
+import { RegisterByEmail } from "@/components/RegisterByEmail";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/GuanYinEnglish2026";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 // Dates come from src/data/events.ts. Do not type them in by hand. Keep this note in future files.
 const event = getEvent("guan-yin-english-2026");
@@ -81,7 +89,7 @@ export function GuanYinEnglish2026() {
                   marginBottom: "0.4rem",
                 }}
               >
-                Listen to the Heart
+                {tr("Listen to the Heart")}
               </h1>
 
               <p
@@ -93,7 +101,7 @@ export function GuanYinEnglish2026() {
                   marginBottom: "1.6rem",
                 }}
               >
-                Guan Yin Meditation Retreat
+                {tr("Guan Yin Meditation Retreat")}
               </p>
 
               <div
@@ -115,18 +123,15 @@ export function GuanYinEnglish2026() {
                   marginBottom: "2.2rem",
                 }}
               >
-                A seven-day meditation retreat exploring the practice of deep
-                listening, led by Rev. Heng Sure, Ven. Jin Chuan, Ven. Jin Wei,
-                and other monastics (
-                <a
-                  href="https://www.redwoodvihara.org/community"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="type-link"
-                >
-                  view teacher bios {"\u2192"}
-                </a>
-                ).
+                {rich(
+                  "A seven-day meditation retreat exploring the practice of deep listening, led by Rev. Heng Sure, Ven. Jin Chuan, Ven. Jin Wei, and other monastics (<0>view teacher bios →</0>).",
+                  <a
+                    href="https://www.redwoodvihara.org/community"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="type-link"
+                  />,
+                )}
               </p>
 
               <div
@@ -160,8 +165,9 @@ export function GuanYinEnglish2026() {
                         fontSize: "0.94rem",
                       }}
                     >
-                      Arrival 3:00{"\u2013"}4:30pm {"\u00b7"} Retreat concludes
-                      at 4:00pm on the 31st
+                      {tr(
+                        "Arrival 3:00–4:30pm · Retreat concludes at 4:00pm on the 31st",
+                      )}
                     </p>
                   </div>
 
@@ -178,7 +184,7 @@ export function GuanYinEnglish2026() {
                         fontWeight: 600,
                       }}
                     >
-                      Gold Coast Dharma Realm
+                      {tr("Gold Coast Dharma Realm")}
                     </p>
 
                     <p
@@ -189,7 +195,7 @@ export function GuanYinEnglish2026() {
                         fontSize: "0.94rem",
                       }}
                     >
-                      106 Bonogin Road, Bonogin QLD 4213
+                      {tr("106 Bonogin Road, Bonogin QLD 4213")}
                     </p>
                   </div>
 
@@ -198,13 +204,13 @@ export function GuanYinEnglish2026() {
                   </div>
 
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                    href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
                     style={{ alignSelf: "center", width: "fit-content" }}
                   >
-                    Get Directions {"\u2192"}
+                    {tr("Get Directions →")}
                   </a>
                 </div>
               </div>
@@ -213,7 +219,9 @@ export function GuanYinEnglish2026() {
             <div className="relative h-[320px] md:h-auto md:min-h-0 overflow-hidden rounded-sm">
               <img
                 src={guanYinRetreat.src}
-                alt="Bronze Guan Yin statue among green foliage at Gold Coast Dharma Realm"
+                alt={tr(
+                  "Bronze Guan Yin statue among green foliage at Gold Coast Dharma Realm",
+                )}
                 className="w-full h-full md:absolute md:inset-0"
                 style={{
                   objectFit: "cover",
@@ -237,7 +245,7 @@ export function GuanYinEnglish2026() {
               marginBottom: "2.25rem",
             }}
           >
-            When was the last time we really listened?
+            {tr("When was the last time we really listened?")}
           </h2>
 
           <div
@@ -245,35 +253,27 @@ export function GuanYinEnglish2026() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              Our days can become crowded with noise, activity, conversation,
-              and the constant movement of our own thoughts. This retreat offers
-              a week to step away from that usual pace and give our attention to
-              something quieter.
+              {tr(
+                "Our days can become crowded with noise, activity, conversation, and the constant movement of our own thoughts. This retreat offers a week to step away from that usual pace and give our attention to something quieter.",
+              )}
             </p>
 
             <p>
-              At the heart of the retreat is the recitation of Guan Yin
-              Bodhisattva&apos;s name. Guan Yin is often understood as “one who
-              listens to the sounds of the world.” Through recitation and
-              meditation, we will explore listening not only as something we do
-              with our ears, but as a way of becoming more attentive to
-              ourselves, to others, and to the world around us.
+              {tr(
+                "At the heart of the retreat is the recitation of Guan Yin Bodhisattva's name. Guan Yin is often understood as “one who listens to the sounds of the world.” Through recitation and meditation, we will explore listening not only as something we do with our ears, but as a way of becoming more attentive to ourselves, to others, and to the world around us.",
+              )}
             </p>
 
             <p>
-              The week will unfold within the daily rhythm of Gold Coast Dharma
-              Realm, with periods of meditation, recitation, Dharma teachings,
-              vegetarian meals with vegan options, community service, and time
-              in the monastery&apos;s natural surroundings. Several days will
-              also be observed in noble silence, allowing more space for
-              reflection and sustained practice.
+              {tr(
+                "The week will unfold within the daily rhythm of Gold Coast Dharma Realm, with periods of meditation, recitation, Dharma teachings, vegetarian meals with vegan options, community service, and time in the monastery's natural surroundings. Several days will also be observed in noble silence, allowing more space for reflection and sustained practice.",
+              )}
             </p>
 
             <p>
-              Whether you are familiar with Buddhist practice or encountering it
-              for the first time, the retreat offers an opportunity to slow
-              down, listen more carefully, and spend a week immersed in the life
-              and practice of a Buddhist monastery.
+              {tr(
+                "Whether you are familiar with Buddhist practice or encountering it for the first time, the retreat offers an opportunity to slow down, listen more carefully, and spend a week immersed in the life and practice of a Buddhist monastery.",
+              )}
             </p>
           </div>
         </div>
@@ -289,7 +289,7 @@ export function GuanYinEnglish2026() {
               marginBottom: "1.25rem",
             }}
           >
-            A Week to Step Out of the Usual Rhythm
+            {tr("A Week to Step Out of the Usual Rhythm")}
           </h2>
 
           <div
@@ -297,22 +297,21 @@ export function GuanYinEnglish2026() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              A residential retreat is different from attending a class or a
-              single day of meditation. For one week, the ordinary routines of
-              daily life are replaced by a simpler rhythm of practice, meals,
-              work, rest, and silence.
+              {tr(
+                "A residential retreat is different from attending a class or a single day of meditation. For one week, the ordinary routines of daily life are replaced by a simpler rhythm of practice, meals, work, rest, and silence.",
+              )}
             </p>
 
             <p>
-              Participants may be completely new to meditation, longtime
-              Buddhist practitioners, or simply interested in spending a week
-              exploring contemplative practice in a monastic setting.
+              {tr(
+                "Participants may be completely new to meditation, longtime Buddhist practitioners, or simply interested in spending a week exploring contemplative practice in a monastic setting.",
+              )}
             </p>
 
             <p>
-              The emphasis is not on reaching a particular outcome, but on
-              creating the space to become quieter, more attentive, and more
-              present.
+              {tr(
+                "The emphasis is not on reaching a particular outcome, but on creating the space to become quieter, more attentive, and more present.",
+              )}
             </p>
           </div>
         </div>
@@ -331,15 +330,16 @@ export function GuanYinEnglish2026() {
               marginBottom: "1.25rem",
             }}
           >
-            Meet Ven. Jin Chuan and Ven. Jin Wei
+            {tr("Meet Ven. Jin Chuan and Ven. Jin Wei")}
           </h2>
 
           <p
             className="type-body"
             style={{ color: "var(--foreground)", marginBottom: "1.25rem" }}
           >
-            In this candid conversation, Ven. Jin Chuan and Ven. Jin Wei share
-            reflections on monastic life and their own paths of practice.
+            {tr(
+              "In this candid conversation, Ven. Jin Chuan and Ven. Jin Wei share reflections on monastic life and their own paths of practice.",
+            )}
           </p>
 
           <div className="max-w-xl mx-auto">
@@ -351,9 +351,12 @@ export function GuanYinEnglish2026() {
                 border: "1px solid var(--border)",
               }}
             >
-              <iframe
-                src="https://www.youtube.com/embed/8qcHSleQ4FE?start=198"
-                title="Ven. Jin Chuan and Ven. Jin Wei interview each other"
+              <VideoFrame
+                videoId="8qcHSleQ4FE"
+                start={198}
+                title={tr(
+                  "Ven. Jin Chuan and Ven. Jin Wei interview each other",
+                )}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 style={{
@@ -383,7 +386,7 @@ export function GuanYinEnglish2026() {
               marginBottom: "1.25rem",
             }}
           >
-            Full Retreat Details
+            {tr("Full Retreat Details")}
           </h2>
 
           <div
@@ -391,10 +394,9 @@ export function GuanYinEnglish2026() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              We are very fortunate to welcome Redwood Vihara&apos;s monastics
-              back to Gold Coast Dharma Realm this October to lead the retreat
-              for the second year. Their retreat page includes the full daily
-              schedule, guidelines, and practical information for participants.
+              {tr(
+                "We are very fortunate to welcome Redwood Vihara's monastics back to Gold Coast Dharma Realm this October to lead the retreat for the second year. Their retreat page includes the full daily schedule, guidelines, and practical information for participants.",
+              )}
             </p>
           </div>
 
@@ -412,7 +414,7 @@ export function GuanYinEnglish2026() {
                 fontWeight: 500,
               }}
             >
-              View Full Retreat Details {"\u2192"}
+              {tr("View Full Retreat Details →")}
             </a>
           </div>
         </div>
@@ -431,7 +433,7 @@ export function GuanYinEnglish2026() {
               marginBottom: "1.25rem",
             }}
           >
-            Join Online
+            {tr("Join Online")}
           </h2>
 
           <div
@@ -439,11 +441,10 @@ export function GuanYinEnglish2026() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              Our evening sessions,{" "}
-              <strong>7:00 {"\u2013"} 8:30 PM from 25 to 30 October</strong>,
-              are broadcast online. Join us from anywhere to hear Rev. Heng Sure
-              share stories from his life and the path that led him to the
-              Dharma.
+              {rich(
+                "Our evening sessions, <0>7:00 – 8:30 PM from 25 to 30 October</0>, are broadcast online. Join us from anywhere to hear Rev. Heng Sure share stories from his life and the path that led him to the Dharma.",
+                <strong />,
+              )}
             </p>
 
             <p>
@@ -453,7 +454,7 @@ export function GuanYinEnglish2026() {
                 rel="noopener noreferrer"
                 className="type-link"
               >
-                Join via Zoom {"\u2192"}
+                {tr("Join via Zoom →")}
               </a>
             </p>
           </div>
@@ -473,7 +474,7 @@ export function GuanYinEnglish2026() {
               marginBottom: "1.25rem",
             }}
           >
-            Join This Retreat
+            {tr("Join This Retreat")}
           </h2>
 
           <div
@@ -481,40 +482,46 @@ export function GuanYinEnglish2026() {
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              The retreat runs from{" "}
-              <strong>{formatLongDateRange(event)}</strong>.
+              {tr("The retreat runs from")}{" "}
+              <strong>{formatLongDateRange(event)}</strong>
+              {isChinese ? "。" : "."}
             </p>
 
             <p>
-              For those staying at the monastery overnight, a contribution of{" "}
-              <strong>$50 per night</strong> is requested to help cover
-              accommodation and meals.
+              {rich(
+                "For those staying at the monastery overnight, a contribution of <0>$50 per night</0> is requested to help cover accommodation and meals.",
+                <strong />,
+              )}
             </p>
 
             <p>
-              Daytime participation in Dharma activities is very welcome and
-              freely offered. If you plan to join us as a day visitor, please
-              still register so we can prepare enough lunch for everyone.
+              {tr(
+                "Daytime participation in Dharma activities is very welcome and freely offered. If you plan to join us as a day visitor, please still register so we can prepare enough lunch for everyone.",
+              )}
             </p>
           </div>
 
-          <div className="mt-8">
-            <a
-              href="https://docs.google.com/forms/d/e/1FAIpQLScQ4GCkbqsohMn7BIto4kHAyJikT6pB8r2rzX_HhSD2OgRvVw/viewform"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="type-body inline-block"
-              style={{
-                backgroundColor: "var(--color-accent)",
-                color: "var(--primary-foreground)",
-                padding: "0.75rem 1.75rem",
-                borderRadius: "var(--radius)",
-                fontWeight: 500,
-              }}
-            >
-              Register for the Retreat {"\u2192"}
-            </a>
-          </div>
+          {isChinese ? (
+            <RegisterByEmail />
+          ) : (
+            <div className="mt-8">
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLScQ4GCkbqsohMn7BIto4kHAyJikT6pB8r2rzX_HhSD2OgRvVw/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="type-body inline-block"
+                style={{
+                  backgroundColor: "var(--color-accent)",
+                  color: "var(--primary-foreground)",
+                  padding: "0.75rem 1.75rem",
+                  borderRadius: "var(--radius)",
+                  fontWeight: 500,
+                }}
+              >
+                {tr("Register for the Retreat →")}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </section>

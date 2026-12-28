@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import Masonry from "react-masonry-css";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/Posters";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 // ---------------------------------------------------------------------------
 // Lightbox constants
@@ -32,79 +37,79 @@ const allPosters = [
   {
     id: 22,
     image: "/assets/Guanyin Chinese 2026.jpeg",
-    title: "Guanyin Dharma Assembly 2026",
+    title: tr("Guanyin Dharma Assembly 2026"),
     endDate: "2026-08-01",
   },
   {
     id: 21,
     image: "/assets/Chan 2026.jpeg",
-    title: "Chan Session 2026",
+    title: tr("Chan Session 2026"),
     endDate: "2026-08-16",
   },
   {
     id: 20,
     image: "/assets/Celebration of Ullambana.png",
-    title: "Celebration of Ullambana",
+    title: tr("Celebration of Ullambana"),
     endDate: "2026-08-23",
   },
   {
     id: 19,
     image: "/assets/49_earth_store_1.jpg",
-    title: "Earth Store Dharma Assembly",
+    title: tr("Earth Store Dharma Assembly"),
     endDate: "2026-09-08",
   },
   {
     id: 18,
     image: "/assets/49_earth_store_2.jpg",
-    title: "Earth Store Dharma Assembly",
+    title: tr("Earth Store Dharma Assembly"),
     endDate: "2026-09-08",
   },
   {
     id: 17,
     image: "/assets/SundayKidClass.webp",
-    title: "Sunday Kids Class",
+    title: tr("Sunday Kids Class"),
     endDate: "2026-12-06",
   },
   {
     id: 16,
     image: "/assets/AmitabhaRetreat26.jpeg",
-    title: "Amitabha Recitation Retreat",
+    title: tr("Amitabha Recitation Retreat"),
     endDate: "2026-12-11",
   },
   { id: 15, image: "/assets/53Visits.webp", title: "53 Visits" },
   {
     id: 14,
     image: "/assets/SaturdayAssembly.jpg",
-    title: "Saturday Assembly",
+    title: tr("Saturday Assembly"),
   },
   {
     id: 13,
     image: "/assets/0_KIDS_CAMP_04182026.jpg",
-    title: "Kids Camp",
+    title: tr("Kids Camp"),
     endDate: "2026-04-19",
   },
   {
     id: 12,
     image: "/assets/LHBC 2026.jpeg",
-    title: "Emperor Liang Jeweled Repentance",
+    title: tr("Emperor Liang Jeweled Repentance"),
     endDate: "2026-05-09",
   },
   {
     id: 11,
     image: "/assets/05052026ThreeRefugesFivePrecepts.jpeg",
-    title: "Transmission of the Three Refuges & Five Precepts",
+    title: tr("Transmission of the Three Refuges & Five Precepts"),
     endDate: "2026-05-05",
   },
   {
     id: 10,
     image: "/assets/ShurangamaMantraDharmaAssembly.png",
-    title: "Shurangama Mantra Dharma Assembly",
+    title: tr("Shurangama Mantra Dharma Assembly"),
     endDate: "2026-05-17",
   },
   {
     id: 9,
     image: "/assets/3_CaptureLunarNewYearBlessingCeremony.webp",
-    title: "Lunar New Year Blessing Ceremony",
+    title: tr("Lunar New Year Blessing Ceremony"),
   },
   {
     id: 8,
@@ -115,21 +120,25 @@ const allPosters = [
   {
     id: 7,
     image: "/assets/5_PlaqueRegistration.jpg",
-    title: "Plaque Registration",
+    title: tr("Plaque Registration"),
   },
-  { id: 6, image: "/assets/saturday_events.jpg", title: "Saturday Events" },
-  { id: 5, image: "/assets/yoga.jpg", title: "Yoga & Meditation" },
-  { id: 4, image: "/assets/Volunteer-Team.jpg", title: "Volunteer Team" },
-  { id: 3, image: "/assets/Saturday-Lecture.jpg", title: "Saturday Lecture" },
+  { id: 6, image: "/assets/saturday_events.jpg", title: tr("Saturday Events") },
+  { id: 5, image: "/assets/yoga.jpg", title: tr("Yoga & Meditation") },
+  { id: 4, image: "/assets/Volunteer-Team.jpg", title: tr("Volunteer Team") },
+  {
+    id: 3,
+    image: "/assets/Saturday-Lecture.jpg",
+    title: tr("Saturday Lecture"),
+  },
   {
     id: 2,
     image: "/assets/GuanYin-Hall-Sponsorship.jpg",
-    title: "Sponsorship for Guan Yin Hall",
+    title: tr("Sponsorship for Guan Yin Hall"),
   },
   {
     id: 1,
     image: "/assets/GCM.jpg",
-    title: "Great Compassion Mantra Recitation Program",
+    title: tr("Great Compassion Mantra Recitation Program"),
   },
 ];
 
@@ -421,7 +430,7 @@ export function Posters() {
           {/* X close button — always visible */}
           <button
             type="button"
-            aria-label="Close"
+            aria-label={tr("Close")}
             onClick={(e) => {
               e.stopPropagation();
               closeLightbox();
@@ -453,15 +462,15 @@ export function Posters() {
               }}
               className="absolute top-4 right-16 z-[110] rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm text-white/80 backdrop-blur-sm transition-colors hover:bg-black/80 hover:text-white"
             >
-              Reset zoom
+              {tr("Reset zoom")}
             </button>
           )}
 
           {/* Hint text */}
           <p className="pointer-events-none absolute bottom-4 left-1/2 z-[110] -translate-x-1/2 rounded-full bg-black/50 px-4 py-2 text-xs text-white/70 backdrop-blur-sm whitespace-nowrap">
             {lightboxZoom > 1
-              ? "Drag to pan · Scroll or click to adjust · Esc to reset"
-              : "Click image to zoom · Scroll to zoom · Esc to close"}
+              ? tr("Drag to pan · Scroll or click to adjust · Esc to reset")
+              : tr("Click image to zoom · Scroll to zoom · Esc to close")}
           </p>
 
           {/* Image wrapper */}
@@ -525,7 +534,7 @@ export function Posters() {
               className="mx-4 text-sm tracking-[0.3em] uppercase"
               style={{ color: "var(--color-accent-gold)" }}
             >
-              Notices
+              {tr("Notices")}
             </div>
             <div
               className="w-16 h-px"
@@ -536,13 +545,13 @@ export function Posters() {
             className="type-section-title heading-flush text-4xl mb-4"
             style={{ color: "var(--heading-foreground)" }}
           >
-            Temple Notice Board
+            {tr("Temple Notice Board")}
           </h2>
           <p
             className="type-body max-w-2xl mx-auto"
             style={{ color: "var(--foreground)" }}
           >
-            Upcoming events and special announcements
+            {tr("Upcoming events and special announcements")}
           </p>
         </div>
 

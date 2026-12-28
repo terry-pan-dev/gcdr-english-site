@@ -1,4 +1,10 @@
 import pathImage from "@/assets/PathOffice.webp";
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/VisitIntro";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 export function VisitIntro() {
   return (
@@ -6,16 +12,13 @@ export function VisitIntro() {
       <div className="pt-nav pb-4">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="type-page-title heading-flush mb-6">
-            Visiting the Monastery
+            {tr("Visiting the Monastery")}
           </h1>
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            Visitors are welcome to come during visiting hours, to attend
-            activities, or just be here as the monastery goes about its day. For
-            Dharma talks, ceremonies, or retreats, please see the{" "}
-            <a href="/events" className="type-link">
-              Events page
-            </a>{" "}
-            for current offerings.
+            {rich(
+              "Visitors are welcome to come during visiting hours, to attend activities, or just be here as the monastery goes about its day. For Dharma talks, ceremonies, or retreats, please see the <0>Events page</0> for current offerings.",
+              <a href="/events" className="type-link" />,
+            )}
           </p>
         </div>
       </div>
@@ -34,7 +37,7 @@ export function VisitIntro() {
         >
           <img
             src={pathImage.src}
-            alt="Garden path and grounds of Gold Coast Dharma Realm"
+            alt={tr("Garden path and grounds of Gold Coast Dharma Realm")}
             style={{
               width: "100%",
               height: "clamp(260px, 40vw, 420px)",
@@ -55,7 +58,7 @@ export function VisitIntro() {
           <div className="grid md:grid-cols-2 gap-10">
             {/* Visiting Hours */}
             <div>
-              <h3 className="type-subtitle mb-5">Visiting Hours</h3>
+              <h3 className="type-subtitle mb-5">{tr("Visiting Hours")}</h3>
               <div
                 style={{
                   borderTop: "0.5px solid var(--border)",
@@ -71,8 +74,10 @@ export function VisitIntro() {
                     borderBottom: "0.5px solid var(--border)",
                   }}
                 >
-                  <span style={{ color: "var(--foreground)" }}>Saturday</span>
-                  <span>7:30 AM {"\u2013"} 3:00 PM</span>
+                  <span style={{ color: "var(--foreground)" }}>
+                    {tr("Saturday")}
+                  </span>
+                  <span>{tr("7:30 AM – 3:00 PM")}</span>
                 </div>
                 <div
                   className="type-body"
@@ -83,24 +88,26 @@ export function VisitIntro() {
                     padding: "0.5rem 0",
                   }}
                 >
-                  <span style={{ color: "var(--foreground)" }}>Sunday</span>
-                  <span>7:30 AM {"\u2013"} 11:30 AM</span>
+                  <span style={{ color: "var(--foreground)" }}>
+                    {tr("Sunday")}
+                  </span>
+                  <span>{tr("7:30 AM – 11:30 AM")}</span>
                 </div>
               </div>
             </div>
 
             {/* Location */}
             <div>
-              <h3 className="type-subtitle mb-5">Location</h3>
+              <h3 className="type-subtitle mb-5">{tr("Location")}</h3>
               <p className="type-body" style={{ color: "var(--foreground)" }}>
-                Gold Coast Dharma Realm
-                <br />
-                106 Bonogin Road
-                <br />
-                Bonogin, Queensland, 4213
+                {rich(
+                  "Gold Coast Dharma Realm<0/>106 Bonogin Road<1/>Bonogin, Queensland, 4213",
+                  <br />,
+                  <br />,
+                )}
               </p>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="type-link inline-block font-medium"
@@ -108,7 +115,7 @@ export function VisitIntro() {
                   marginTop: "0.85rem",
                 }}
               >
-                Get Directions {"\u2192"}
+                {tr("Get Directions →")}
               </a>
             </div>
           </div>

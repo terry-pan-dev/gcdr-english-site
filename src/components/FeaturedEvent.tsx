@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { formatDateRange, getToday } from "@/data/events";
 import { getFeaturedEvent } from "@/data/featuredEvents";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/FeaturedEvent";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 // Dates come from src/data/events.ts. Do not type them in by hand. Keep this note in future files.
 // Card content lives in src/data/featuredEvents.ts.
@@ -43,7 +48,7 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
           <a
             href={href}
             className="relative block"
-            aria-label={`View ${content.title}`}
+            aria-label={`${tr("View")} ${content.title}`}
             style={{
               minHeight: "clamp(18rem, 40vw, 30rem)",
               overflow: "hidden",
@@ -204,7 +209,8 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
                     maxWidth: "36rem",
                   }}
                 >
-                  Led by {content.ledBy}
+                  {tr("Led by ")}
+                  {content.ledBy}
                 </p>
               </>
             )}
@@ -214,7 +220,7 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
               className="type-link inline-block font-medium"
               style={{ marginTop: "0.25rem" }}
             >
-              {content.linkText ?? "View event"} {"\u2192"}
+              {content.linkText ?? tr("View event")} {"\u2192"}
             </a>
           </div>
         </div>

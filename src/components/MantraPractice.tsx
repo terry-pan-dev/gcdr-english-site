@@ -33,16 +33,21 @@ import {
 import { mantraLines as shurangamaLines } from "../data/MantraTextShurangama";
 
 import { mantraLines as greatCompassionLines } from "../data/MantraTextGreatCompassion";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/MantraPractice";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 const SHURANGAMA_TRACKS = [
   {
     id: "cttb",
-    label: "CTTB Recording",
+    label: tr("CTTB Recording"),
     src: "/assets/audio/shurangama_mantra_CTTB.mp3",
   },
   {
     id: "hua",
-    label: "Alternate Recording",
+    label: tr("Alternate Recording"),
     src: "/assets/audio/shurangama_mantra_alternate.mp3",
   },
 ] as const;
@@ -55,19 +60,19 @@ const SECTION_NUMERALS = ["I", "II", "III", "IV", "V"] as const;
 
 const MANTRAS = {
   shurangama: {
-    title: "Shurangama Mantra",
+    title: tr("Shurangama Mantra"),
     lines: shurangamaLines,
     sectionBreaks: SECTION_BREAKS,
     tracks: SHURANGAMA_TRACKS,
   },
   greatCompassion: {
-    title: "Great Compassion Mantra",
+    title: tr("Great Compassion Mantra"),
     lines: greatCompassionLines,
     sectionBreaks: [],
     tracks: [
       {
         id: "cttb",
-        label: "CTTB Recording",
+        label: tr("CTTB Recording"),
         src: "/assets/audio/great_compassion_mantra_HQ.mp3?v=2",
       },
     ],
@@ -492,8 +497,9 @@ export function MantraPractice() {
   );
   const masterHua = gc && lineRecording === "master-hua";
   const lineSrc = masterHua ? MASTER_HUA_SRC : p.tracks[p.trackIndex].src;
-  const credits =
-    "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.";
+  const credits = tr(
+    "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.",
+  );
   const [script, setScript] = usePreference("mantra-script", "pinyin");
   const [size, setSize] = usePreference("practice-size", "17");
   const [highlight, setHighlight] = usePreference("practice-highlight", "yes");
@@ -624,8 +630,11 @@ export function MantraPractice() {
       : SECTION_BREAKS;
   const label = (i: number) =>
     study
-      ? "Lines " + (i + 1) + "–" + Math.min(i + groupSize, lines.length)
-      : "Section " + SECTION_NUMERALS[groups.indexOf(i)];
+      ? tr("Lines {n}").replace(
+          "{n}",
+          `${i + 1}–${Math.min(i + groupSize, lines.length)}`,
+        )
+      : tr("Section {n}").replace("{n}", SECTION_NUMERALS[groups.indexOf(i)]);
   function jump(i: number, smooth = false) {
     const box = reader.current!;
     const row = box.querySelector<HTMLElement>('[data-row="' + i + '"]');
@@ -754,7 +763,7 @@ export function MantraPractice() {
   const speedButton = (
     <button
       className="mp-speed-trigger"
-      aria-label={"Playback speed " + speed + "×"}
+      aria-label={tr("Playback speed ") + speed + "×"}
       onClick={() => speeds.current?.showModal()}
     >
       {speed}× <ChevronDown size={14} />
@@ -785,7 +794,7 @@ export function MantraPractice() {
       />
       <header>
         <div className="mp-row mp-title">
-          <button aria-label="Close practice" onClick={closePractice}>
+          <button aria-label={tr("Close practice")} onClick={closePractice}>
             <X />
           </button>
           <h1>
@@ -799,7 +808,7 @@ export function MantraPractice() {
               }}
             >
               <Select.Trigger
-                aria-label={`Choose a mantra, currently ${mantra.title}`}
+                aria-label={tr("Choose a mantra, currently ") + mantra.title}
               >
                 <Select.Value />
                 <Select.Icon asChild>
@@ -830,7 +839,7 @@ export function MantraPractice() {
             </Select.Root>
           </h1>
           <button
-            aria-label="Settings"
+            aria-label={tr("Settings")}
             onClick={() => settings.current?.showModal()}
           >
             <Settings size={21} />
@@ -843,7 +852,7 @@ export function MantraPractice() {
               aria-pressed={mode === m}
               onClick={() => changeMode(m)}
             >
-              {i ? "Line by line" : "Full recitation"}
+              {i ? tr("Line by line") : tr("Full recitation")}
             </button>
           ))}
         </div>
@@ -858,9 +867,10 @@ export function MantraPractice() {
             >
               <Select.Trigger
                 className="mp-choice"
-                aria-label="Jump to section"
+                aria-label={tr("Jump to section")}
               >
-                <List size={16} /> Sections{" "}
+                <List size={16} />
+                {tr(" Sections")}{" "}
                 <Select.Icon asChild>
                   <ChevronDown size={13} />
                 </Select.Icon>
@@ -884,7 +894,7 @@ export function MantraPractice() {
                         <Select.ItemText>
                           {label(i)}
                           {memorised.has(sectionKey(i)) && (
-                            <span className="sr-only">memorised</span>
+                            <span className="sr-only">{tr("memorised")}</span>
                           )}
                         </Select.ItemText>
                         {memorised.has(sectionKey(i)) && (
@@ -907,15 +917,18 @@ export function MantraPractice() {
                 {clip.time >= 0 || clip.loading ? (
                   <button className="mp-stop" onClick={clip.stop}>
                     <Square size={12} fill="currentColor" />
-                    Stop
+                    {tr("Stop")}
                   </button>
                 ) : (
                   <Select.Root value={repeat} onValueChange={setRepeat}>
-                    <Select.Trigger className="mp-choice" aria-label="Repeat">
+                    <Select.Trigger
+                      className="mp-choice"
+                      aria-label={tr("Repeat")}
+                    >
                       <Repeat size={16} />
                       <Select.Value>
                         {repeat === "1"
-                          ? "Once"
+                          ? tr("Once")
                           : repeat === "Infinity"
                             ? "∞"
                             : repeat + "×"}
@@ -937,7 +950,8 @@ export function MantraPractice() {
                           {[1, 3, 7, Infinity].map((n) => (
                             <Select.Item key={n} value={String(n)}>
                               <Select.ItemText>
-                                Repeat {isFinite(n) ? n + "×" : "∞"}
+                                {tr("Repeat ")}
+                                {isFinite(n) ? n + "×" : "∞"}
                               </Select.ItemText>
                             </Select.Item>
                           ))}
@@ -948,19 +962,22 @@ export function MantraPractice() {
                 )}
               </>
             ) : (
-              <small>Reading only</small>
+              <small>{tr("Reading only")}</small>
             )}
           </div>
         ) : (
           <>
             <div className="mp-controls">
-              <button aria-label="Back 10 seconds" onClick={() => p.skip(-10)}>
+              <button
+                aria-label={tr("Back 10 seconds")}
+                onClick={() => p.skip(-10)}
+              >
                 <RotateCcw />
                 10
               </button>
               <button
                 className="mp-play"
-                aria-label={p.isPlaying ? "Pause" : "Play"}
+                aria-label={p.isPlaying ? tr("Pause") : tr("Play")}
                 onClick={p.togglePlay}
               >
                 {p.isPlaying ? (
@@ -970,7 +987,7 @@ export function MantraPractice() {
                 )}
               </button>
               <button
-                aria-label="Forward 10 seconds"
+                aria-label={tr("Forward 10 seconds")}
                 onClick={() => p.skip(10)}
               >
                 <RotateCw />
@@ -979,7 +996,7 @@ export function MantraPractice() {
             </div>
             <input
               type="range"
-              aria-label="Playback position"
+              aria-label={tr("Playback position")}
               min={0}
               max={p.duration}
               step=".01"
@@ -999,11 +1016,11 @@ export function MantraPractice() {
           </>
         )}
         {gc && !study && preview && (
-          <small>Draft timings · Local preview</small>
+          <small>{tr("Draft timings · Local preview")}</small>
         )}
         {clip.error && (
           <small role="alert">
-            Unable to play this line. Please try again.
+            {tr("Unable to play this line. Please try again.")}
           </small>
         )}
       </header>
@@ -1046,10 +1063,10 @@ export function MantraPractice() {
                 {groups.includes(i) && (
                   <div className={study ? "mp-group" : "mp-section"}>
                     {study ? (
-                      <label title="Mark as memorised">
+                      <label title={tr("Mark as memorised")}>
                         <input
                           type="checkbox"
-                          aria-label={label(i) + " memorised"}
+                          aria-label={label(i) + tr(" memorised")}
                           checked={memorised.has(sectionKey(i))}
                           onChange={(event) =>
                             markSection(i, event.target.checked)
@@ -1075,7 +1092,7 @@ export function MantraPractice() {
                         <span className="mp-mini-play">
                           <Play size={12} fill="currentColor" />
                         </span>{" "}
-                        Play section
+                        {tr("Play section")}
                       </button>
                     )}
                   </div>
@@ -1085,8 +1102,9 @@ export function MantraPractice() {
                   i === times.length - 1 &&
                   times.length < lines.length && (
                     <p>
-                      The alternate recording ends during line {times.length}.
-                      Choose CTTB in Settings to hear the full ending.
+                      {tr("The alternate recording ends during line ")}
+                      {times.length}
+                      {tr(". Choose CTTB in Settings to hear the full ending.")}
                     </p>
                   )}
                 <Row
@@ -1121,7 +1139,7 @@ export function MantraPractice() {
                 setManual(false);
               }}
             >
-              Begin another recitation
+              {tr("Begin another recitation")}
             </button>
           )}
         </div>
@@ -1138,22 +1156,22 @@ export function MantraPractice() {
           ) : (
             <ArrowDown size={16} />
           )}{" "}
-          Return to line {active + 1}
+          {tr("Return to line {n}").replace("{n}", String(active + 1))}
         </button>
       )}
       <dialog
         ref={speeds}
         className="mp-speed"
-        aria-label="Playback speed"
+        aria-label={tr("Playback speed")}
         onClick={(e) => {
           if (e.target === e.currentTarget) speeds.current?.close();
         }}
       >
         <section>
           <div className="mp-row">
-            <strong>Playback speed</strong> <output>{speed}×</output>
+            <strong>{tr("Playback speed")}</strong> <output>{speed}×</output>
             <button
-              aria-label="Close speed picker"
+              aria-label={tr("Close speed picker")}
               onClick={() => speeds.current?.close()}
             >
               <X />
@@ -1176,7 +1194,7 @@ export function MantraPractice() {
           <div className="mp-row mp-adjust">
             <button
               disabled={speed <= MIN_SPEED}
-              aria-label="Slower"
+              aria-label={tr("Slower")}
               onClick={() =>
                 setSpeed(Math.max(MIN_SPEED, +(speed - 0.05).toFixed(2)))
               }
@@ -1185,7 +1203,7 @@ export function MantraPractice() {
             </button>
             <input
               type="range"
-              aria-label="Speed"
+              aria-label={tr("Speed")}
               min={MIN_SPEED}
               max="2"
               step=".05"
@@ -1199,7 +1217,7 @@ export function MantraPractice() {
             />
             <button
               disabled={speed >= 2}
-              aria-label="Faster"
+              aria-label={tr("Faster")}
               onClick={() => setSpeed(Math.min(2, +(speed + 0.05).toFixed(2)))}
             >
               <Plus />
@@ -1209,16 +1227,16 @@ export function MantraPractice() {
       </dialog>
       <dialog
         ref={settings}
-        aria-label="Settings"
+        aria-label={tr("Settings")}
         onClick={(e) => {
           if (e.target === e.currentTarget) settings.current?.close();
         }}
       >
         <section>
           <div className="mp-row">
-            <strong>Settings</strong>
+            <strong>{tr("Settings")}</strong>
             <button
-              aria-label="Close settings"
+              aria-label={tr("Close settings")}
               onClick={() => settings.current?.close()}
             >
               <X />
@@ -1234,7 +1252,7 @@ export function MantraPractice() {
                     setHighlight(e.target.checked ? "yes" : "no")
                   }
                 />{" "}
-                Highlight current line
+                {tr("Highlight current line")}
               </label>
               <label>
                 <input
@@ -1242,13 +1260,13 @@ export function MantraPractice() {
                   checked={follow === "yes"}
                   onChange={(e) => setFollow(e.target.checked ? "yes" : "no")}
                 />{" "}
-                Follow recitation
+                {tr("Follow recitation")}
               </label>
             </>
           )}
           {gc && study && (
             <fieldset>
-              <legend>Recording</legend>
+              <legend>{tr("Recording")}</legend>
               <label>
                 <input
                   type="radio"
@@ -1256,7 +1274,7 @@ export function MantraPractice() {
                   checked={!masterHua}
                   onChange={() => setLineRecording("cttb")}
                 />{" "}
-                CTTB
+                {tr("CTTB")}
               </label>
               <label>
                 <input
@@ -1265,13 +1283,13 @@ export function MantraPractice() {
                   checked={masterHua}
                   onChange={() => setLineRecording("master-hua")}
                 />{" "}
-                Master Hua
+                {tr("Master Hua")}
               </label>
             </fieldset>
           )}
           {id === "shurangama" && p.tracks.length > 1 && (
             <fieldset>
-              <legend>Recording</legend>
+              <legend>{tr("Recording")}</legend>
               {p.tracks.map((track, index) => (
                 <label key={track.id}>
                   <input
@@ -1291,31 +1309,36 @@ export function MantraPractice() {
             </fieldset>
           )}
           <fieldset>
-            <legend>Romanisation</legend>
+            <legend>{tr("Romanisation")}</legend>
             <label>
               <input
                 type="radio"
                 checked={script === "phonetic"}
                 onChange={() => setScript("phonetic")}
               />{" "}
-              Recitation
+              {tr("Recitation")}
             </label>
-            <p>A pronunciation guide for readers unfamiliar with Pinyin.</p>
+            <p>
+              {tr("A pronunciation guide for readers unfamiliar with Pinyin.")}
+            </p>
             <label>
               <input
                 type="radio"
                 checked={script === "pinyin"}
                 onChange={() => setScript("pinyin")}
               />{" "}
-              Pinyin
+              {tr("Pinyin")}
             </label>
             <p>
-              Standard Mandarin romanisation. Some characters have traditional
-              recitation readings that differ from everyday pronunciation.
+              {tr(
+                "Standard Mandarin romanisation. Some characters have traditional recitation readings that differ from everyday pronunciation.",
+              )}
             </p>
           </fieldset>
           <label>
-            Text size · {size}px
+            {tr("Text size · ")}
+            {size}
+            px
             <input
               type="range"
               min="15"

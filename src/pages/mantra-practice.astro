@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { MantraPractice as MantraPracticeComponent } from "../components/MantraPractice";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Mantra Practice - GCDR" theme="light" immersive>
+<BaseLayout title={tr("Mantra Practice - GCDR")} theme="light" immersive>
   <div class="mp-page">
     <MantraPracticeComponent client:only="react" />
   </div>

@@ -1,0 +1,31 @@
+// Chinese text of the page. See src/i18n/page-text.tsx.
+export default {
+  "Guanyin Dharma Assembly 2026": "2026 年觀音法會",
+  "Chan Session 2026": "2026 年禪七",
+  "Celebration of Ullambana": "盂蘭盆法會",
+  "Earth Store Dharma Assembly": "地藏法會",
+  "Sunday Kids Class": "週日兒童班",
+  "Amitabha Recitation Retreat": "彌陀七法會",
+  "Saturday Assembly": "週六法會",
+  "Kids Camp": "兒童營",
+  "Emperor Liang Jeweled Repentance": "梁皇寶懺法會",
+  "Transmission of the Three Refuges & Five Precepts": "三皈五戒傳授法會",
+  "Shurangama Mantra Dharma Assembly": "楞嚴咒法會",
+  "Lunar New Year Blessing Ceremony": "新春祈福法會",
+  "Plaque Registration": "牌位登記",
+  "Saturday Events": "週六活動",
+  "Yoga & Meditation": "瑜伽與禪坐",
+  "Volunteer Team": "義工團隊",
+  "Saturday Lecture": "週六講座",
+  "Sponsorship for Guan Yin Hall": "觀音殿護持",
+  "Great Compassion Mantra Recitation Program": "大悲咒共修",
+  Close: "關閉",
+  "Reset zoom": "恢復原來大小",
+  "Drag to pan · Scroll or click to adjust · Esc to reset":
+    "拖曳移動 · 捲動或點擊調整大小 · 按 Esc 恢復",
+  "Click image to zoom · Scroll to zoom · Esc to close":
+    "點擊圖片放大 · 捲動縮放 · 按 Esc 關閉",
+  Notices: "公告",
+  "Temple Notice Board": "道場公告欄",
+  "Upcoming events and special announcements": "近期活動與特別通知",
+};

@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { GCDRPage } from "../components/GCDRPage";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Gold Coast Dharma Realm" theme="light">
+<BaseLayout title={tr("Gold Coast Dharma Realm")} theme="light">
   <GCDRPage client:load />
 </BaseLayout>

@@ -7,6 +7,11 @@ import {
   groupByYear,
   isPast,
 } from "@/data/events";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/EventsSchedule";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 const timeStyle: React.CSSProperties = {
   fontSize: "0.8rem",
@@ -30,7 +35,7 @@ const rowGrid: React.CSSProperties = {
 
 // The same link wording is used for every event that has an info page (`href` in
 // events.ts). Registration details belong on the event page itself.
-const LINK_LABEL = "More information →";
+const LINK_LABEL = tr("More information →");
 
 export function EventsSchedule() {
   const [showPast, setShowPast] = useState(false);
@@ -69,7 +74,7 @@ export function EventsSchedule() {
         />
 
         <h2 className="type-section-title" style={{ marginBottom: "1rem" }}>
-          Events &amp; Retreats
+          {tr("Events & Retreats")}
         </h2>
 
         <p
@@ -81,11 +86,10 @@ export function EventsSchedule() {
             marginBottom: "1rem",
           }}
         >
-          Most ceremonies and retreats are in{" "}
-          <strong>Chinese unless otherwise noted</strong>. Events offered in
-          English are marked in the schedule. All are welcome at both English
-          and Chinese sessions, with romanized texts and translations available
-          to follow along.
+          {rich(
+            "Most ceremonies and retreats are in <0>Chinese unless otherwise noted</0>. Events offered in English are marked in the schedule. All are welcome at both English and Chinese sessions, with romanized texts and translations available to follow along.",
+            <strong />,
+          )}
         </p>
       </div>
 
@@ -99,7 +103,7 @@ export function EventsSchedule() {
         >
           <img
             src={eventImage.src}
-            alt="Community gathered at Gold Coast Dharma Realm"
+            alt={tr("Community gathered at Gold Coast Dharma Realm")}
             style={{
               width: "100%",
               height: "420px",
@@ -121,16 +125,11 @@ export function EventsSchedule() {
             marginBottom: "1rem",
           }}
         >
-          If you're joining an event or retreat, please see the{" "}
-          <a href="/day-attendee-guide" className="type-link">
-            Day Attendee Guide
-          </a>{" "}
-          if you're coming for the day, or the{" "}
-          <a href="/overnight-guest-guide" className="type-link">
-            Overnight Guest Guide
-          </a>{" "}
-          if you're staying overnight, for helpful information before your
-          visit.
+          {rich(
+            "If you're joining an event or retreat, please see the <0>Day Attendee Guide</0> if you're coming for the day, or the <1>Overnight Guest Guide</1> if you're staying overnight, for helpful information before your visit.",
+            <a href="/day-attendee-guide" className="type-link" />,
+            <a href="/overnight-guest-guide" className="type-link" />,
+          )}
         </p>
 
         <p
@@ -142,9 +141,9 @@ export function EventsSchedule() {
             marginBottom: "2.5rem",
           }}
         >
-          Select an event below for more information and how to register. If an
-          event doesn't have its own page yet, please contact the monastery to
-          register. More detailed retreat information is coming soon.
+          {tr(
+            "Select an event below for more information and how to register. If an event doesn't have its own page yet, please contact the monastery to register. More detailed retreat information is coming soon.",
+          )}
         </p>
       </div>
 
@@ -158,7 +157,9 @@ export function EventsSchedule() {
             className="mb-8 inline-flex cursor-pointer touch-manipulation select-none items-center gap-2.5 rounded-[var(--radius)] border border-[var(--border)] bg-transparent px-5 py-2.5 text-[0.9rem] text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--color-accent-gold)] hover:bg-[var(--color-accent-gold-10)] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ fontFamily: "var(--font-body)", lineHeight: 1.4 }}
           >
-            <span>{showPast ? "Hide past events" : "Show past events"}</span>
+            <span>
+              {showPast ? tr("Hide past events") : tr("Show past events")}
+            </span>
             <svg
               aria-hidden="true"
               width="14"
@@ -192,7 +193,7 @@ export function EventsSchedule() {
               className="type-body"
               style={{ color: "var(--muted-foreground)", fontSize: "0.98rem" }}
             >
-              New events will be announced soon.
+              {tr("New events will be announced soon.")}
             </p>
           )}
 
@@ -317,7 +318,7 @@ export function EventsSchedule() {
                                     color: "var(--color-accent-on-light)",
                                   }}
                                 >
-                                  Join on Zoom
+                                  {tr("Join on Zoom")}
                                 </a>
                               )}
 
@@ -367,7 +368,7 @@ export function EventsSchedule() {
                               color: "var(--color-accent-on-light)",
                             }}
                           >
-                            Join on Zoom
+                            {tr("Join on Zoom")}
                           </a>
                         </div>
                       )}

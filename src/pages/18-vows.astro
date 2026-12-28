@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { EighteenVows } from "../components/EighteenVows";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="The 18 Vows - GCDR" theme="light">
+<BaseLayout title={tr("The 18 Vows - GCDR")} theme="light">
   <EighteenVows />
 </BaseLayout>
