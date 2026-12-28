@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { BlogList } from "./BlogList";
 import { BlogEditor } from "./BlogEditor";
 import { MediaManager } from "./MediaManager";
+import { MantraManager } from "./MantraManager";
 import { MemberManager } from "./MemberManager";
 import type { BlogPost } from "../../lib/admin-api";
 import { authApi, blogApi } from "../../lib/admin-api";
@@ -21,11 +22,11 @@ import {
   SidebarTrigger,
 } from "../ui/sidebar";
 import { Button } from "../ui/button";
-import { FileText, Image, LogOut, Plus, Users } from "lucide-react";
+import { FileText, Flower2, Image, LogOut, Plus, Users } from "lucide-react";
 import { cn } from "../ui/utils";
 import { Toaster } from "../ui/sonner";
 
-type View = "blogs" | "editor" | "media" | "members";
+type View = "blogs" | "editor" | "media" | "members" | "mantra";
 type EditorMode = "new" | "edit";
 
 export function DashboardLayout() {
@@ -154,6 +155,16 @@ export function DashboardLayout() {
                         <span>Members</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => setCurrentView("mantra")}
+                        tooltip="Guan Yin Mantra"
+                        className="hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                      >
+                        <Flower2 className="size-4" />
+                        <span>Guan Yin Mantra</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
@@ -260,6 +271,21 @@ export function DashboardLayout() {
                       <span>Members</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setCurrentView("mantra")}
+                      isActive={currentView === "mantra"}
+                      tooltip="Guan Yin Mantra"
+                      className={cn(
+                        "hover:bg-slate-100 hover:text-slate-900 transition-colors",
+                        currentView === "mantra" &&
+                          "bg-blue-50 text-blue-900 font-semibold hover:bg-blue-100",
+                      )}
+                    >
+                      <Flower2 className="size-4" />
+                      <span>Guan Yin Mantra</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -313,6 +339,7 @@ export function DashboardLayout() {
           {currentView === "media" && <MediaManager />}
 
           {currentView === "members" && <MemberManager />}
+          {currentView === "mantra" && <MantraManager />}
         </SidebarInset>
       </div>
       <Toaster position="top-right" />

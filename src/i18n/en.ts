@@ -15,6 +15,7 @@ export const en = {
     gcdr: "GCDR",
     buildings: "The Buildings of GCDR",
     allPosts: "All Posts",
+    mantraGroup: "Great Compassion Mantra",
     member: "Members",
     teachers: "Our Teachers",
     volunteering: "Volunteering",
@@ -109,11 +110,16 @@ export const en = {
     backToLogin: "Back to the login page",
     pending:
       "Your email is confirmed. You can use the pages for members after the temple approves your account.",
-    passwordOptional: "A password is optional. You can always log in by email.",
+    passwordTitle: "Password (optional)",
+    passwordOptional:
+      "You do not need a password. You can always log in by email.",
     newPassword: "New password",
     newPasswordHelp:
       "At least 10 characters. Your other devices must log in again after the change.",
+    setPassword: "Set a password",
+    changePassword: "Change the password",
     savePassword: "Save password",
+    cancel: "Cancel",
     saving: "Saving…",
     passwordSaved: "The password is saved.",
     logout: "Log out",
@@ -131,9 +137,52 @@ export const en = {
       disabled:
         "This account is closed. Please contact the temple if you have a question.",
       password: "The password needs 10 to 200 characters.",
+      count: "Please type a whole number from 1 to 10,000.",
+      date: "The end date is not correct. Choose today or a later date.",
+      approval:
+        "Please log in again. New members must wait for the approval of the temple.",
       again:
         "For your security, log out, log in by email, and then set the password.",
     },
+  },
+  mantra: {
+    title: "Great Compassion Mantra Group Recitation",
+    total: "Total recitations",
+    today: "Today",
+    goal: "Our goal",
+    progress: "Progress",
+    done: "{percent}% complete",
+    greeting: "Welcome, {name}",
+    ownNumbers: "Your recitations: today {today}, total {total}",
+    choose: "Choose one way",
+    report: "Report by hand",
+    auto: "Automatic daily count",
+    reportHelp:
+      "If you report again on the same day, the new number replaces the earlier one.",
+    reportHelpAuto:
+      "Your automatic daily count ({daily}) is still on. A report here replaces the number of today only.",
+    reportCount: "Recitations today",
+    saveReport: "Save the number of today",
+    autoHelp:
+      "Set it one time, and the website adds this number each day. You do not have to report each day.",
+    autoOn:
+      "The website adds {daily} each day. You do not have to report each day.",
+    autoOnUntil:
+      "The website adds {daily} each day until {until}. You do not have to report each day.",
+    autoCount: "Recitations each day",
+    until: "End date (optional)",
+    startAuto: "Start the automatic count",
+    changeAuto: "Change the automatic count",
+    stopAuto: "Stop the automatic count",
+    saving: "Saving…",
+    saved: "Saved.",
+    people: "Everyone in the group",
+    nobody: "Nobody has reported yet. You can be the first.",
+    name: "Name",
+    you: " (you)",
+    sum: "Total",
+    since: "First day",
+    last: "Latest day",
   },
   footer: {
     about:

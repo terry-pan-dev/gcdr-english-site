@@ -25,8 +25,15 @@ export interface Store {
   get(id: string): Promise<Item | undefined>;
   /** False when an item with this id exists. */
   create(item: Item): Promise<boolean>;
-  /** Changes some fields. `undefined` removes a field. False: no such item. */
-  change(id: string, fields: Record<string, unknown>): Promise<boolean>;
+  /**
+   * Changes some fields. `undefined` removes a field. False: no such item, or
+   * its field `version` does not have the given value.
+   */
+  change(
+    id: string,
+    fields: Record<string, unknown>,
+    version?: number,
+  ): Promise<boolean>;
   /** Deletes and returns the item, so that only one caller can use it. */
   take(id: string): Promise<Item | undefined>;
   /** Adds one to a counter that ends at `expiresAt`, and returns its value. */
@@ -74,7 +81,7 @@ export function dynamoStore(table: string): Store {
       }
     },
 
-    async change(id, fields) {
+    async change(id, fields, version) {
       const names: Record<string, string> = {};
       const values: Record<string, unknown> = {};
       const set: string[] = [];
@@ -88,6 +95,12 @@ export function dynamoStore(table: string): Store {
           set.push(`#f${i} = :v${i}`);
         }
       });
+      let condition = "attribute_exists(id)";
+      if (version !== undefined) {
+        condition = "#version = :version";
+        names["#version"] = "version";
+        values[":version"] = version;
+      }
       const expression = [
         set.length > 0 && `SET ${set.join(", ")}`,
         remove.length > 0 && `REMOVE ${remove.join(", ")}`,
@@ -98,9 +111,11 @@ export function dynamoStore(table: string): Store {
             TableName: table,
             Key: { id },
             UpdateExpression: expression.filter(Boolean).join(" "),
-            ConditionExpression: "attribute_exists(id)",
+            ConditionExpression: condition,
             ExpressionAttributeNames: names,
-            ...(set.length > 0 && { ExpressionAttributeValues: values }),
+            ...(Object.keys(values).length > 0 && {
+              ExpressionAttributeValues: values,
+            }),
           }),
         );
         return true;
@@ -169,9 +184,11 @@ export function memoryStore(): Store {
       items.set(item.id, structuredClone(item));
       return true;
     },
-    change: async (id, fields) => {
+    change: async (id, fields, version) => {
       const item = items.get(id);
-      if (!item) return false;
+      if (!item || (version !== undefined && item.version !== version)) {
+        return false;
+      }
       Object.assign(item, structuredClone(fields));
       return true;
     },

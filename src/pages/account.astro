@@ -22,9 +22,18 @@ if (!member) return Astro.redirect("/login?next=/account");
       </p>
     )
   }
+  {
+    member.status === "active" && (
+      <p class="mt-6">
+        <a href="/guan-yin-mantra" class="underline underline-offset-4">
+          {t.mantra.title}
+        </a>
+      </p>
+    )
+  }
   <section class="mt-12">
-    <h2 class="type-section-title mb-2">{t.member.password}</h2>
-    <p class="mb-6">{t.member.passwordOptional}</p>
+    <h2 class="type-section-title mb-2">{t.member.passwordTitle}</h2>
+    <p class="mb-2">{t.member.passwordOptional}</p>
     <PasswordForm client:load hasPassword={Boolean(member.passwordHash)} />
   </section>
   <div class="mt-10 pt-6 border-t border-[var(--border)]">
