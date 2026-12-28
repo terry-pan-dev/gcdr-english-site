@@ -1,0 +1,33 @@
+---
+import MemberLayout from "../../layouts/MemberLayout.astro";
+import { LoginForm } from "../../components/member/LoginForm";
+import { isChinese } from "../../i18n";
+import { currentMember, getMembers } from "../../lib/members/server";
+
+export const prerender = false;
+
+if (!isChinese) return new Response("Not found", { status: 404 });
+if (await currentMember(Astro)) return Astro.redirect("/account");
+---
+
+<MemberLayout title="註冊會員">
+  {
+    getMembers() ? (
+      <>
+        <p class="type-body mb-8">註冊後，道場人員會審核您的申請。</p>
+        <LoginForm client:load register next="/account" />
+        <p class="mt-6 text-sm text-[var(--muted-foreground)]">
+          為了防止濫用，我們會記錄會員的登入時間與網路位址，並保存 90 天。
+        </p>
+        <p class="mt-10 pt-6 border-t border-[var(--border)]">
+          已經是會員？
+          <a href="/login" class="underline underline-offset-4">
+            登入
+          </a>
+        </p>
+      </>
+    ) : (
+      <p class="type-body">會員註冊即將開放。</p>
+    )
+  }
+</MemberLayout>

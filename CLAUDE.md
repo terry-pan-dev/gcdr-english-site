@@ -115,11 +115,20 @@ request at a time, with long pauses. `scripts/wordpress/saved/posts.json.gz` hol
 posts of 2026-12-28, so a run reads only the later changes. Import to staging first:
 production takes the media files from the staging bucket, not from the old server.
 
+### Members of the Chinese Site
+
+`src/lib/members/` holds the registration and login of members: by email (link and
+code), or with a password. Members are in the `Members` table, never in Cognito,
+which holds dashboard users only. Pages: `/login`, `/register`, `/account`; API:
+`/api/member/*`. A page for members calls `currentMember(Astro)` and checks that
+`status` is `active`. The login is closed until the SST secret `ResendApiKey` is set.
+`pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.
+
 ### SST Infrastructure (sst.config.ts)
 
 Resources created:
 
-- **DynamoDB:** BlogPosts, MediaAssets tables
+- **DynamoDB:** BlogPosts, MediaAssets, Members tables
 - **S3:** BlogStorage (private), MediaStorage (public)
 - **Cognito:** AdminUserPool + client (manual user creation). Only for dashboard users;
   each one needs an authenticator app (MFA is "on")

@@ -78,6 +78,29 @@ export default $config({
       deletionProtection: isProduction,
     });
 
+    // Members of the Chinese site, their sessions and their activity
+    // (src/lib/members). Dashboard users are in Cognito.
+    const membersTable = new sst.aws.Dynamo("Members", {
+      fields: {
+        id: "string",
+        list: "string",
+        memberId: "string",
+        sort: "string",
+      },
+      primaryIndex: { hashKey: "id" },
+      // The names are the names of the first field (Index in store.ts)
+      globalIndexes: {
+        list: { hashKey: "list", rangeKey: "sort" },
+        memberId: { hashKey: "memberId", rangeKey: "sort" },
+      },
+      ttl: "expiresAt",
+      deletionProtection: isProduction,
+    });
+
+    // Sends the login emails. The member login is closed until it has a value:
+    // sst secret set ResendApiKey <key> --stage <stage>
+    const resendApiKey = new sst.Secret("ResendApiKey", "not-set");
+
     // S3 Buckets
     const blogStorage = new sst.aws.Bucket("BlogStorage", {
       public: false,
@@ -261,7 +284,24 @@ export default $config({
     // sites/zh/dist. It has a "noindex" tag and no domain until it opens.
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
-      environment: languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
+      link: [...siteArgs.link, membersTable],
+      edge: {
+        ...siteArgs.edge,
+        // The address of the visitor, for the limits of the member login
+        viewerRequest: {
+          injection: `event.request.headers["x-visitor-ip"] = { value: event.viewer.ip };`,
+        },
+      },
+      environment: {
+        ...languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
+        MEMBERS_TABLE: membersTable.name,
+        RESEND_API_KEY: resendApiKey.value,
+        // The links in the login emails. Not from the request, because a
+        // visitor can change that.
+        MEMBER_SITE_URL: isProduction
+          ? "https://dk07lwc834cxa.cloudfront.net"
+          : "https://d12xfd2qll35l.cloudfront.net",
+      },
       path: "sites/zh",
       dev: {
         command: "pnpm run dev:zh",

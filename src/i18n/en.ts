@@ -15,6 +15,7 @@ export const en = {
     gcdr: "GCDR",
     buildings: "The Buildings of GCDR",
     allPosts: "All Posts",
+    member: "Members",
     teachers: "Our Teachers",
     volunteering: "Volunteering",
     teachings: "Teachings",

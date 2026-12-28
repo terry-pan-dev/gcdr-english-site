@@ -17,6 +17,7 @@ export const zh: Messages = {
     gcdr: "金岸法界",
     buildings: "關於金岸",
     allPosts: "文章匯總",
+    member: "會員",
     teachers: "道場法師",
     volunteering: "義工服務",
     teachings: "佛法修學",
