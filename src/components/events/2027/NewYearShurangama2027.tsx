@@ -1,10 +1,13 @@
 import { newYearLunchEndpoint } from "@/data/newYearLunch";
-import shurangamaBell from "@/assets/ShurangamaBell.webp";
+import shurangamaBellFile from "@/assets/ShurangamaBell.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 import { directionsUrl } from "@/lib/site-links";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/NewYearShurangama2027";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const shurangamaBell = await responsiveImage(shurangamaBellFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -290,7 +293,8 @@ export function NewYearShurangama() {
 
             <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
               <img
-                src={shurangamaBell.src}
+                {...shurangamaBell}
+                sizes="(min-width: 768px) 480px, 100vw"
                 alt={tr(
                   "Ringing the Shurangama Bell at Gold Coast Dharma Realm",
                 )}

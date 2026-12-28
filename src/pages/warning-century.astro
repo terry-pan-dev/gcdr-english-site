@@ -2,8 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { WarningCentury as WarningCenturyComponent } from "../components/WarningCentury";
 import { tr } from "../i18n/page-titles";
+import { responsiveImage } from "../lib/responsive-image";
+import heroBackground from "../assets/HeroBackground.png";
+
+const background = await responsiveImage(heroBackground);
 ---
 
 <BaseLayout title={tr("Warning of the Century - GCDR")} theme="light">
-  <WarningCenturyComponent client:load />
+  <WarningCenturyComponent client:load background={background} />
 </BaseLayout>

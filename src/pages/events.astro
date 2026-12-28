@@ -5,11 +5,17 @@ import { EventsRegular } from "../components/EventsRegular";
 import { FeaturedEvent } from "../components/FeaturedEvent";
 import { EventsSchedule } from "../components/EventsSchedule";
 import { tr } from "../i18n/page-titles";
+import { responsiveImage } from "../lib/responsive-image";
+import { featuredEventImages } from "../lib/featured-event-images";
+import buddhaHallEvent from "../assets/BuddhaHallEvent.webp";
+
+const featuredImages = await featuredEventImages();
+const scheduleImage = await responsiveImage(buddhaHallEvent);
 ---
 
 <BaseLayout title={tr("Events - GCDR")} theme="light">
   <EventsIntro />
   <EventsRegular client:load />
-  <FeaturedEvent client:load />
-  <EventsSchedule client:load />
+  <FeaturedEvent client:load images={featuredImages} />
+  <EventsSchedule client:load image={scheduleImage} />
 </BaseLayout>

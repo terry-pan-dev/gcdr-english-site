@@ -15,6 +15,7 @@
 // OPTIONAL FIELDS (leave them out and that line, and its divider, is simply not shown):
 // subtitle, tagline, ledBy, href, linkText, imageClassName
 
+import type { ImageMetadata } from "astro";
 import amitabhaImage from "@/assets/Amituofo.webp";
 import guanYinImage from "@/assets/GuanYinRetreat.webp";
 import shurangamaBellImage from "@/assets/ShurangamaBell.webp";
@@ -41,8 +42,8 @@ export type FeaturedEventContent = {
   description: string;
   /** Names only. The card adds "Led by " in front. */
   ledBy?: string;
-  image: { src: string };
-  mobileImage?: { src: string };
+  image: ImageMetadata;
+  mobileImage?: ImageMetadata;
   imageAlt: string;
   /** Tailwind classes for cropping, e.g. "object-[center_45%]" */
   imageClassName?: string;

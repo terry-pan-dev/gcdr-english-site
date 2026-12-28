@@ -1,12 +1,19 @@
-import youngMeditationSrc from "@/assets/MasterHuaYoungMeditating.jpg";
-import xuyunNanhuaSrc from "@/assets/MasterHuaXuYun.jpg";
-import sfPondSrc from "@/assets/MasterHuaDuckPond.jpg";
-import laterLifeSrc from "@/assets/MasterHuaLater.jpg";
-import heroSrc from "@/assets/MasterHuaGroup.webp";
+import youngMeditationSrcFile from "@/assets/MasterHuaYoungMeditating.jpg";
+import xuyunNanhuaSrcFile from "@/assets/MasterHuaXuYun.jpg";
+import sfPondSrcFile from "@/assets/MasterHuaDuckPond.jpg";
+import laterLifeSrcFile from "@/assets/MasterHuaLater.jpg";
+import heroSrcFile from "@/assets/MasterHuaGroup.webp";
 import { VideoFrame } from "@/components/VideoFrame";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/MasterBio";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const youngMeditationSrc = await responsiveImage(youngMeditationSrcFile);
+const xuyunNanhuaSrc = await responsiveImage(xuyunNanhuaSrcFile);
+const sfPondSrc = await responsiveImage(sfPondSrcFile);
+const laterLifeSrc = await responsiveImage(laterLifeSrcFile);
+const heroSrc = await responsiveImage(heroSrcFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -71,7 +78,8 @@ export function MasterBio() {
           }}
         >
           <img
-            src={heroSrc.src}
+            {...heroSrc}
+            sizes="(min-width: 1024px) 1280px, (min-width: 768px) 125vw, 650px"
             alt={tr("Venerable Master Hsuan Hua with disciples")}
             style={{
               width: "100%",
@@ -133,7 +141,9 @@ export function MasterBio() {
                 <figure className="mb-6 w-full md:float-right md:mb-4 md:ml-10 md:w-[35%] md:max-w-[320px]">
                   <div className="overflow-hidden rounded-sm">
                     <img
-                      src={youngMeditationSrc.src}
+                      {...youngMeditationSrc}
+                      sizes="(min-width: 768px) 320px, 100vw"
+                      loading="lazy"
                       alt={tr(
                         "Master Hua in meditation, early period, Manchuria",
                       )}
@@ -185,7 +195,9 @@ export function MasterBio() {
                 <figure className="mb-6 w-full md:float-right md:mb-4 md:ml-10 md:w-[35%] md:max-w-[320px]">
                   <div className="overflow-hidden rounded-sm">
                     <img
-                      src={xuyunNanhuaSrc.src}
+                      {...xuyunNanhuaSrc}
+                      sizes="(min-width: 768px) 320px, 100vw"
+                      loading="lazy"
                       alt={tr(
                         "Young Master Hua with Elder Master Xuyun at Nanhua Monastery, 1948",
                       )}
@@ -255,7 +267,9 @@ export function MasterBio() {
                 <figure className="mb-6 w-full md:float-right md:mb-4 md:ml-10 md:w-[55%] md:max-w-[480px]">
                   <div className="overflow-hidden rounded-sm">
                     <img
-                      src={sfPondSrc.src}
+                      {...sfPondSrc}
+                      sizes="(min-width: 768px) 480px, 100vw"
+                      loading="lazy"
                       alt={tr(
                         "Master Hua by a pond in San Francisco, early 1960s",
                       )}
@@ -383,7 +397,9 @@ export function MasterBio() {
                 <figure className="mb-6 w-full md:float-right md:mb-4 md:ml-10 md:w-[55%] md:max-w-[480px]">
                   <div className="overflow-hidden rounded-sm">
                     <img
-                      src={laterLifeSrc.src}
+                      {...laterLifeSrc}
+                      sizes="(min-width: 768px) 480px, 100vw"
+                      loading="lazy"
                       alt={tr("Venerable Master Hsuan Hua in later life")}
                       style={{
                         width: "100%",

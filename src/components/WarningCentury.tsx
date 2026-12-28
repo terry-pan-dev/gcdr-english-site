@@ -1,12 +1,17 @@
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { motion } from "motion/react";
+import type { ResponsiveImage } from "@/lib/responsive-image";
 
 interface BilingualText {
   chinese: string;
   english: string;
 }
 
-export function WarningCentury() {
+export function WarningCentury({
+  background,
+}: {
+  background: ResponsiveImage;
+}) {
   const teachings: BilingualText[] = [
     {
       chinese:
@@ -574,7 +579,8 @@ export function WarningCentury() {
       <div className="relative h-[50vh] min-h-[400px] w-full overflow-hidden">
         <div className="absolute inset-0">
           <ImageWithFallback
-            src="/assets/hero-bg.png"
+            {...background}
+            sizes="(min-width: 700px) 100vw, 700px"
             alt="Background Texture"
             className="w-full h-full object-cover opacity-50 grayscale"
           />

@@ -1,7 +1,10 @@
-import masterHuaImage from "@/assets/MasterHuaBW.webp";
+import masterHuaImageFile from "@/assets/MasterHuaBW.webp";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/HomeMasterHua";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const masterHuaImage = await responsiveImage(masterHuaImageFile);
 
 const { tr } = pageText(isChinese ? zh : {});
 
@@ -30,7 +33,9 @@ export function HomeMasterHua() {
             aria-label={tr("Read more about Master Hua")}
           >
             <img
-              src={masterHuaImage.src}
+              {...masterHuaImage}
+              sizes="420px"
+              loading="lazy"
               alt={tr("The Venerable Master Hsuan Hua")}
               className="w-full"
               style={{

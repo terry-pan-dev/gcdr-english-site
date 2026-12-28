@@ -1,8 +1,12 @@
-import buddhaHall from "@/assets/BuddhaHallLights.webp";
-import lotusPond from "@/assets/LotusPond.webp";
+import buddhaHallFile from "@/assets/BuddhaHallLights.webp";
+import lotusPondFile from "@/assets/LotusPond.webp";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/VisitWhatToExpect";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const lotusPond = await responsiveImage(lotusPondFile);
+const buddhaHall = await responsiveImage(buddhaHallFile);
 
 const { tr } = pageText(isChinese ? zh : {});
 
@@ -50,7 +54,9 @@ export function VisitWhatToExpect() {
             style={{ flexShrink: 0, maxWidth: 260, alignSelf: "center" }}
           >
             <img
-              src={lotusPond.src}
+              {...lotusPond}
+              sizes="260px"
+              loading="lazy"
               alt={tr(
                 "A stream and waterfall among rocks and trees on the monastery grounds",
               )}
@@ -104,7 +110,9 @@ export function VisitWhatToExpect() {
           }}
         >
           <img
-            src={buddhaHall.src}
+            {...buddhaHall}
+            sizes="(min-width: 896px) 832px, 100vw"
+            loading="lazy"
             alt={tr(
               "The exterior of the Main Buddha Hall with traditional curved roofline and manicured gardens",
             )}

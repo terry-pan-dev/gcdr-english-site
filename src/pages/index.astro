@@ -5,6 +5,9 @@ import { HomeMasterHua } from "../components/HomeMasterHua";
 import { HomeVisit } from "../components/HomeVisit";
 import { FeaturedEvent } from "../components/FeaturedEvent";
 import { tr } from "../i18n/page-titles";
+import { featuredEventImages } from "../lib/featured-event-images";
+
+const featuredImages = await featuredEventImages();
 ---
 
 <BaseLayout
@@ -14,6 +17,6 @@ import { tr } from "../i18n/page-titles";
 >
   <HomeIntro />
   <HomeVisit />
-  <FeaturedEvent client:load />
+  <FeaturedEvent client:load images={featuredImages} />
   <HomeMasterHua />
 </BaseLayout>

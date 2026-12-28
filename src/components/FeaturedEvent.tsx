@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatDateRange, getToday } from "@/data/events";
 import { getFeaturedEvent } from "@/data/featuredEvents";
+import type { FeaturedEventImages } from "@/lib/featured-event-images";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/FeaturedEvent";
@@ -11,6 +12,8 @@ const { tr } = pageText(isChinese ? zh : {});
 // Card content lives in src/data/featuredEvents.ts.
 
 type FeaturedEventProps = {
+  /** From featuredEventImages(), called in the Astro page */
+  images: FeaturedEventImages;
   /**
    * Today's Brisbane date ("YYYY-MM-DD") as computed when the site was built.
    * Pass it from the Astro page so the first render matches the server HTML.
@@ -19,7 +22,7 @@ type FeaturedEventProps = {
   buildDate?: string;
 };
 
-export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
+export function FeaturedEvent({ images, buildDate }: FeaturedEventProps) {
   const [today, setToday] = useState<string>(buildDate ?? getToday());
 
   useEffect(() => {
@@ -30,6 +33,7 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
   if (!featured) return null;
 
   const { content, event } = featured;
+  const { image, mobileImage } = images[content.eventId];
   const href = content.href ?? event.href ?? "/events";
 
   return (
@@ -55,14 +59,16 @@ export function FeaturedEvent({ buildDate }: FeaturedEventProps) {
             }}
           >
             <picture>
-              {content.mobileImage && (
+              {mobileImage && (
                 <source
                   media="(max-width: 767px)"
-                  srcSet={content.mobileImage.src}
+                  srcSet={mobileImage.srcSet}
+                  sizes="(min-width: 480px) 100vw, 480px"
                 />
               )}
               <img
-                src={content.image.src}
+                {...image}
+                sizes="(min-width: 768px) 480px, 100vw"
                 alt={content.imageAlt}
                 className={`absolute inset-0 w-full h-full object-cover ${
                   content.imageClassName ?? "object-center"
