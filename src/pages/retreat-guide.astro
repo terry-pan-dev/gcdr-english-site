@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { RetreatGuide as RetreatGuideComponent } from "../components/RetreatGuide";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Retreat Guide - GCDR" theme="light">
+<BaseLayout title={tr("Retreat Guide - GCDR")} theme="light">
   <RetreatGuideComponent />
 </BaseLayout>

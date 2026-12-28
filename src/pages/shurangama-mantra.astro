@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { ShurangamaMantra as ShurangamaMantraComponent } from "../components/ShurangamaMantra";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="The Shurangama Mantra - GCDR" theme="light">
+<BaseLayout title={tr("The Shurangama Mantra - GCDR")} theme="light">
   <ShurangamaMantraComponent client:load />
 </BaseLayout>

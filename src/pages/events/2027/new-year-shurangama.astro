@@ -2,6 +2,7 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { NewYearShurangama as NewYearEvent } from "../../../components/events/2027/NewYearShurangama2027";
 import { getEvent, formatDateRange } from "../../../data/events";
+import { tr } from "../../../i18n/page-titles";
 
 // The date in the description comes from src/data/events.ts, not typed by hand.
 const event = getEvent("shurangama-12-hour-2027");
@@ -9,8 +10,10 @@ const dateText = formatDateRange(event, { showYear: true });
 ---
 
 <BaseLayout
-  title="Making Wishes and Ringing the Bell: 12-Hour Shurangama Mantra Recitation | GCDR"
-  description={`Begin the new year with 12 hours of Shurangama Mantra recitation at Gold Coast Dharma Realm on ${dateText}, and ring the Shurangama Bell to make a New Year's wish.`}
+  title={tr("Making Wishes and Ringing the Bell: 12-Hour Shurangama Mantra Recitation | GCDR")}
+  description={tr(
+    "Begin the new year with 12 hours of Shurangama Mantra recitation at Gold Coast Dharma Realm on {date}, and ring the Shurangama Bell to make a New Year's wish.",
+  ).replace("{date}", dateText)}
   theme="dark"
 >
   <NewYearEvent />

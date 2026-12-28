@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Resources as ResourcesComponent } from "../components/Resources";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Resources - GCDR" theme="light">
+<BaseLayout title={tr("Resources - GCDR")} theme="light">
   <ResourcesComponent />
 </BaseLayout>

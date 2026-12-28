@@ -4,6 +4,11 @@ import HengChihImg from "../assets/DharmaMasterHengChih.webp";
 import HengChihMobileImg from "../assets/DharmaMasterHengChihMobile.webp";
 import LaiFashrImg from "../assets/DharmaMasterHengLai.webp";
 import LaiFashrMobileImg from "../assets/DharmaMasterHengLaiMobile.webp";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/DharmaMasters";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 const headingStyle = {
   color: "var(--heading-foreground)",
@@ -79,38 +84,42 @@ function renderDescription(text: string) {
 
 const residentTeachers = [
   {
-    title: "Rev. Heng Sure",
-    description:
+    title: tr("Rev. Heng Sure"),
+    description: tr(
       "Rev. Heng Sure was ordained as a Buddhist monk in 1976. For the sake of world peace, he undertook a pilgrimage of more than six hundred miles from South Pasadena to Ukiah, repeatedly taking three steps and one bow to cover the entire journey. He was accompanied by fellow monk Heng Chau, now known as [Dr Martin Verhoeven](https://www.drbu.edu/people/martin-verhoeven/). Throughout the two years it took to complete the pilgrimage, Rev. Heng Sure observed total silence. Rev. Heng Sure now serves as Managing Director of Berkeley Buddhist Monastery and teaches at the Institute for World Religions. He is based at Gold Coast Dharma Realm for half the year, and in the United States for the other half. He gives Sunday-afternoon lectures on the Avatamsaka Sūtra and is actively involved in interfaith dialogue and the ongoing conversation between spirituality and technology.",
+    ),
     image: RevHengSureImg,
     mobileImage: RevHengSureMobileImg,
     imageClassName: "object-cover",
   },
   {
-    title: "Dharma Master Jin Fu",
-    role: "Monastic Director of Gold Coast Dharma Realm",
-    description:
+    title: tr("Dharma Master Jin Fu"),
+    role: tr("Monastic Director of Gold Coast Dharma Realm"),
+    description: tr(
       "Dharma Master Jin Fu serves as the monastic director of Gold Coast Dharma Realm in Queensland. Over the years, she has devoted herself to Buddhist education, translation, editing, and the propagation of the Buddhadharma. She founded Source of Wisdom (智慧之源) in 1994, a monthly Buddhist publication that has inspired many readers to deepen their study and practice, with some eventually ordaining as monastics—a legacy that continues to this day. Since assuming her managerial responsibilities at Gold Coast Dharma Realm, she has dedicated herself to nurturing its growth as a place of Dharma learning, cultivation, and service to both the local and overseas community. Alongside her monastic responsibilities, DM Jin Fu regularly lectures on a wide range of Buddhist texts, including the Śūraṅgama Sūtra, the Avataṃsaka Sūtra, Dharma Flower Sūtra among others, and continues to contribute to the Buddhist Text Translation Society's publications.",
+    ),
   },
 ];
 
 const associatedTeachers = [
   {
-    title: "Dharma Master Heng Lai",
-    location: "Snow Mountain Monastery",
+    title: tr("Dharma Master Heng Lai"),
+    location: tr("Snow Mountain Monastery"),
     locationUrl: "https://smm.drba.org/",
-    description:
+    description: tr(
       "Dharma Master Heng Lai met Venerable Master Hsuan Hua in 1969 and received full ordination as a Buddhist monk in 1976 at the City of Ten Thousand Buddhas (CTTB). Before ordination, he served in the US Navy on an aircraft carrier and later worked on a research vessel for the oceanography department. A senior disciple of Venerable Master Hsuan Hua, Dharma Master Heng Lai founded Snow Mountain Monastery in Washington State and has dedicated his life to Chan meditation and community practice. He has completed three periods of seven-day fasting during meditation retreats, with the third lasting 36 days. Known for his deep devotion and storytelling, he often shares insights from his cultivation journey and encourages practitioners to uphold precepts and samadhi as the foundation for wisdom.",
+    ),
     image: LaiFashrImg,
     mobileImage: LaiFashrMobileImg,
     imageClassName: "object-contain",
   },
   {
-    title: "Dharma Master Heng Chih",
-    location: "City of Ten Thousand Buddhas",
+    title: tr("Dharma Master Heng Chih"),
+    location: tr("City of Ten Thousand Buddhas"),
     locationUrl: "https://www.cttbusa.org/",
-    description:
+    description: tr(
       "Dharma Master Heng Chih is a Buddhist nun in the Mahayana tradition and was among the first five American disciples of the late Venerable Master Hsuan Hua. Ordained in 1969, she later earned a Ph.D. in Translation and became a founding member of the Buddhist Text Translation Society. She served as Assistant Professor of Buddhist Philosophy at Bond University in Australia until her retirement in 2013 and holds the title of Professor Emerita at Dharma Realm Buddhist University. Her work has focused on teaching, translating Mahayana texts, and supporting authentic Buddhist practice and monastic training throughout the Dharma Realm Buddhist Association.",
+    ),
     image: HengChihImg,
     mobileImage: HengChihMobileImg,
     imageClassName: "object-contain",
@@ -290,7 +299,7 @@ export function DharmaMasters() {
               ...headingStyle,
             }}
           >
-            Our Dharma Teachers
+            {tr("Our Dharma Teachers")}
           </h1>
 
           <div style={accentRuleStyle} />
@@ -301,8 +310,10 @@ export function DharmaMasters() {
       <section className="border-t" style={{ borderColor: "var(--border)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Resident Teachers */}
-          <GroupHeading description="Teachers based at Gold Coast Dharma Realm">
-            Resident Teachers
+          <GroupHeading
+            description={tr("Teachers based at Gold Coast Dharma Realm")}
+          >
+            {tr("Resident Teachers")}
           </GroupHeading>
 
           {residentTeachers.map((master, index) =>
@@ -352,8 +363,10 @@ export function DharmaMasters() {
               />
             </div>
 
-            <GroupHeading description="Teachers from other DRBA monasteries">
-              Associated Teachers
+            <GroupHeading
+              description={tr("Teachers from other DRBA monasteries")}
+            >
+              {tr("Associated Teachers")}
             </GroupHeading>
 
             {associatedTeachers.map((master, index) => (

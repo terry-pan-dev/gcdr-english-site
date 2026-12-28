@@ -1,4 +1,5 @@
 ---
+import { isChinese } from "../../i18n";
 import template from "../../../new-year-lunch/Lunch.html?raw";
 
 interface Props {
@@ -24,14 +25,20 @@ const script = contents("script")
   .replace(
     /const eventDate\s*=\s*"[^"]+";/,
     `const eventDate = "${eventDate}";`,
-  );
+  )
+  // The form has both languages. It starts in the language of the site.
+  .replace("let zh = false", `let zh = ${isChinese}`);
 ---
 
 <!-- BaseLayout already loads Cormorant Garamond for the headings. -->
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap"
-/>
+{
+  !isChinese && (
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap"
+    />
+  )
+}
 <div class="lunch-registration">
   <style
     is:inline

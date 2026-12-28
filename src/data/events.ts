@@ -22,6 +22,15 @@
 // To link an event to its own info page, set `href`. The schedule then shows the same
 // "More information" link for every event that has one. Registration details belong
 // on the event page itself, not here.
+//
+// Write the titles, times and notes in English. The Chinese text is in
+// src/i18n/pages/events.ts, and a test finds each text that is not there.
+
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/events";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 export type Session = {
   time: string;
@@ -53,7 +62,7 @@ export type YearGroup = {
   months: MonthGroup[];
 };
 
-export const events: ScheduleEvent[] = [
+const schedule: ScheduleEvent[] = [
   {
     id: "medicine-buddha-blessing-2026",
     start: "2026-02-16",
@@ -278,6 +287,20 @@ export const events: ScheduleEvent[] = [
   },
 ];
 
+const translate = <T extends string | string[] | undefined>(text: T): T =>
+  (Array.isArray(text) ? text.map(tr) : text && tr(text)) as T;
+
+export const events: ScheduleEvent[] = schedule.map((event) => ({
+  ...event,
+  title: tr(event.title),
+  time: translate(event.time),
+  note: translate(event.note),
+  sessions: event.sessions?.map(({ time, label }) => ({
+    time: tr(time),
+    label: tr(label),
+  })),
+}));
+
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
@@ -310,9 +333,10 @@ export function getEvent(id: string): ScheduleEvent {
 
 // Dates are parsed and formatted in UTC so the visitor's time zone can never shift the day.
 const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-AU", { ...options, timeZone: "UTC" }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+  new Intl.DateTimeFormat(isChinese ? "zh-TW" : "en-AU", {
+    ...options,
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
 
 const fullDate = (iso: string, showYear: boolean) =>
   format(iso, {
@@ -334,6 +358,16 @@ export function formatDateRange(
 
   if (start === end) return fullDate(start, showYear);
 
+  // 12月5日至11日, 6月13日至7月11日. The year comes first, and only one time.
+  if (isChinese) {
+    const crossesYear = start.slice(0, 4) !== end.slice(0, 4);
+    const lastDay =
+      start.slice(0, 7) === end.slice(0, 7)
+        ? format(end, { day: "numeric" })
+        : fullDate(end, crossesYear);
+    return `${fullDate(start, showYear || crossesYear)}至${lastDay}`;
+  }
+
   if (start.slice(0, 4) !== end.slice(0, 4)) {
     return `${fullDate(start, true)} – ${fullDate(end, true)}`;
   }
@@ -346,7 +380,9 @@ export function formatDateRange(
 }
 
 const withWeekday = (iso: string, showYear: boolean) =>
-  `${format(iso, { weekday: "long" })} ${fullDate(iso, showYear)}`;
+  isChinese
+    ? `${fullDate(iso, showYear)}（${format(iso, { weekday: "long" })}）`
+    : `${format(iso, { weekday: "long" })} ${fullDate(iso, showYear)}`;
 
 /** "Saturday 5 December to Friday 11 December 2026", or "Saturday 5 December 2026" for a single day. */
 export function formatLongDateRange(e: ScheduleEvent): string {
@@ -356,6 +392,9 @@ export function formatLongDateRange(e: ScheduleEvent): string {
   if (start === end) return withWeekday(start, true);
 
   const crossesYear = start.slice(0, 4) !== end.slice(0, 4);
+  if (isChinese) {
+    return `${withWeekday(start, true)}至${withWeekday(end, crossesYear)}`;
+  }
   return `${withWeekday(start, crossesYear)} to ${withWeekday(end, true)}`;
 }
 

@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Volunteering as VolunteeringComponent } from "../components/Volunteering";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Volunteering - GCDR" theme="light">
+<BaseLayout title={tr("Volunteering - GCDR")} theme="light">
   <VolunteeringComponent />
 </BaseLayout>

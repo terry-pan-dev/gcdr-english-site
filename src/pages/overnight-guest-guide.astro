@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { OvernightGuestGuide as OvernightGuide } from "../components/EventOvernightGuestGuide";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Overnight Guest Guide - GCDR" theme="light">
+<BaseLayout title={tr("Overnight Guest Guide - GCDR")} theme="light">
   <OvernightGuide />
 </BaseLayout>

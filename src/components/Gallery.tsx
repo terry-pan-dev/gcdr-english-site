@@ -9,6 +9,11 @@ import {
   X,
 } from "lucide-react";
 import "../styles/gallery.css";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/Gallery";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 export type Photo = {
   src: string;
@@ -27,7 +32,7 @@ export type Album = {
 type GalleryPhoto = Photo & { category: string };
 type Session = { photos: Photo[]; index: number; title: string };
 
-const ALL_PHOTOS = "All photos";
+const ALL_PHOTOS = tr("All photos");
 const BATCH_SIZE = 12;
 
 export function Gallery({
@@ -65,20 +70,23 @@ export function Gallery({
     <main id="gallery" className="gallery">
       <header className="pt-nav pb-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-          <h1 className="type-page-title mb-6">Gallery</h1>
+          <h1 className="type-page-title mb-6">{tr("Gallery")}</h1>
           <p className="type-body">
-            Explore the monastery through photographs of its temples, gardens
-            and ceremonies.
+            {tr(
+              "Explore the monastery through photographs of its temples, gardens and ceremonies.",
+            )}
           </p>
           <div className="gallery-jumps">
             {photos.length > 0 && (
               <a className="type-link" href="#gallery-photos">
-                Browse photos <ArrowDown size={16} aria-hidden="true" />
+                {tr("Browse photos ")}
+                <ArrowDown size={16} aria-hidden="true" />
               </a>
             )}
             {albums.length > 0 && (
               <a className="type-link" href="#gallery-albums">
-                Browse albums <ArrowDownRight size={17} aria-hidden="true" />
+                {tr("Browse albums ")}
+                <ArrowDownRight size={17} aria-hidden="true" />
               </a>
             )}
           </div>
@@ -116,17 +124,19 @@ export function Gallery({
         >
           <div className="gallery-section-head">
             <h2 className="type-section-title" id="gallery-photos-title">
-              Around the monastery
+              {tr("Around the monastery")}
             </h2>
             <p className="gallery-count" role="status">
-              Showing {Math.min(limit, filtered.length)} of {filtered.length}{" "}
-              photos
+              {tr("Showing ")}
+              {Math.min(limit, filtered.length)}
+              {tr(" of ")}
+              {filtered.length} {tr("photos")}
             </p>
           </div>
           <div
             className="gallery-filters"
             role="group"
-            aria-label="Filter photographs"
+            aria-label={tr("Filter photographs")}
           >
             {categories.map((item) => (
               <button
@@ -183,7 +193,8 @@ export function Gallery({
                   setLimit(limit + BATCH_SIZE);
                 }}
               >
-                Show more photos <ArrowDown size={16} aria-hidden="true" />
+                {tr("Show more photos ")}
+                <ArrowDown size={16} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -198,7 +209,7 @@ export function Gallery({
         >
           <div className="gallery-section-head">
             <h2 className="type-section-title" id="gallery-albums-title">
-              Photo albums
+              {tr("Photo albums")}
             </h2>
           </div>
           <ul className="gallery-albums">
@@ -223,11 +234,12 @@ export function Gallery({
                   <span className="gallery-album-copy">
                     <span className="gallery-eyebrow">
                       {albumPhotos.length}{" "}
-                      {albumPhotos.length === 1 ? "photo" : "photos"}
+                      {albumPhotos.length === 1 ? tr("photo") : tr("photos")}
                     </span>
                     <span className="gallery-album-title">{title}</span>
                     <span className="gallery-album-link">
-                      Open album <ArrowUpRight size={17} aria-hidden="true" />
+                      {tr("Open album ")}
+                      <ArrowUpRight size={17} aria-hidden="true" />
                     </span>
                   </span>
                 </button>
@@ -294,7 +306,7 @@ function Lightbox({
     <dialog
       ref={dialog}
       className="gallery-viewer"
-      aria-label={`${title} photo viewer`}
+      aria-label={title + tr(" photo viewer")}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -311,7 +323,7 @@ function Lightbox({
           <button
             ref={closeButton}
             type="button"
-            aria-label="Close photo viewer"
+            aria-label={tr("Close photo viewer")}
             onClick={onClose}
           >
             <X aria-hidden="true" />
@@ -353,7 +365,7 @@ function Lightbox({
           {count > 1 && (
             <button
               type="button"
-              aria-label="Previous photo"
+              aria-label={tr("Previous photo")}
               onClick={() => go(-1)}
             >
               <ChevronLeft aria-hidden="true" />
@@ -363,7 +375,11 @@ function Lightbox({
             {index + 1} / {count}
           </p>
           {count > 1 && (
-            <button type="button" aria-label="Next photo" onClick={() => go(1)}>
+            <button
+              type="button"
+              aria-label={tr("Next photo")}
+              onClick={() => go(1)}
+            >
               <ChevronRight aria-hidden="true" />
             </button>
           )}
@@ -373,14 +389,14 @@ function Lightbox({
             ref={strip}
             className="gallery-filmstrip"
             role="group"
-            aria-label="Photo thumbnails"
+            aria-label={tr("Photo thumbnails")}
           >
             {photos.map((item, i) => (
               <button
                 key={item.src}
                 type="button"
                 ref={i === index ? activeThumb : undefined}
-                aria-label={`Photo ${i + 1}: ${item.alt}`}
+                aria-label={`${tr("Photo")} ${i + 1}: ${item.alt}`}
                 aria-current={i === index ? "true" : undefined}
                 tabIndex={i === index ? 0 : -1}
                 onClick={() => onChange(i)}

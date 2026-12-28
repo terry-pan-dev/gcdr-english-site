@@ -1,28 +1,46 @@
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/VisitGuidelines";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
+
 export function VisitGuidelines() {
   const guidelines = [
     {
-      title: "Dress Comfortably and Modestly",
-      body: "Please wear comfortable, modest clothing with shoulders and knees covered. Loose-fitting clothing is recommended, as it makes bowing and sitting in meditation easier.\n\nIf you arrive dressed differently, you are still very welcome. We simply ask that you keep this in mind for future visits.",
+      title: tr("Dress Comfortably and Modestly"),
+      body: tr(
+        "Please wear comfortable, modest clothing with shoulders and knees covered. Loose-fitting clothing is recommended, as it makes bowing and sitting in meditation easier.\n\nIf you arrive dressed differently, you are still very welcome. We simply ask that you keep this in mind for future visits.",
+      ),
     },
     {
-      title: "What to Leave at Home",
-      body: "In keeping with the monastery's traditions and practices, please do not bring alcohol, meat (including fish & poultry), eggs, illicit drugs, or cigarettes into the monastery.",
+      title: tr("What to Leave at Home"),
+      body: tr(
+        "In keeping with the monastery's traditions and practices, please do not bring alcohol, meat (including fish & poultry), eggs, illicit drugs, or cigarettes into the monastery.",
+      ),
     },
     {
-      title: "Families Welcome",
-      body: "Children are welcome at the monastery. Parents and carers are asked to supervise children to help maintain a peaceful environment.",
+      title: tr("Families Welcome"),
+      body: tr(
+        "Children are welcome at the monastery. Parents and carers are asked to supervise children to help maintain a peaceful environment.",
+      ),
     },
     {
-      title: "Care for All Living Beings",
-      body: "In keeping with the Buddhist principle of non-harming, we ask visitors not to harm any living beings while on the monastery grounds, including small creatures such as ants or insects.",
+      title: tr("Care for All Living Beings"),
+      body: tr(
+        "In keeping with the Buddhist principle of non-harming, we ask visitors not to harm any living beings while on the monastery grounds, including small creatures such as ants or insects.",
+      ),
     },
     {
-      title: "Shared Spaces and Seating",
-      body: "In some areas of the monastery, such as the Buddha Hall, seating may be arranged separately for men and women. This follows the monastery's traditional practice and helps support a focused and respectful environment. Visitors are welcome to follow the general arrangement in these spaces.",
+      title: tr("Shared Spaces and Seating"),
+      body: tr(
+        "In some areas of the monastery, such as the Buddha Hall, seating may be arranged separately for men and women. This follows the monastery's traditional practice and helps support a focused and respectful environment. Visitors are welcome to follow the general arrangement in these spaces.",
+      ),
     },
     {
-      title: "Respect for Buddhist Texts",
-      body: "Sutras and other Buddhist texts are regarded with care and reverence. Please avoid placing them on the floor or in unsuitable areas, and handle them respectfully.",
+      title: tr("Respect for Buddhist Texts"),
+      body: tr(
+        "Sutras and other Buddhist texts are regarded with care and reverence. Please avoid placing them on the floor or in unsuitable areas, and handle them respectfully.",
+      ),
     },
   ];
 
@@ -47,7 +65,7 @@ export function VisitGuidelines() {
             }}
           />
           <h2 className="type-section-title" style={{ marginBottom: "1rem" }}>
-            Visitor Guidelines
+            {tr("Visitor Guidelines")}
           </h2>
           <p
             className="type-body"
@@ -57,8 +75,9 @@ export function VisitGuidelines() {
               marginBottom: "3rem",
             }}
           >
-            To help maintain a peaceful and harmonious environment for everyone,
-            we kindly ask visitors to observe the following guidelines.
+            {tr(
+              "To help maintain a peaceful and harmonious environment for everyone, we kindly ask visitors to observe the following guidelines.",
+            )}
           </p>
 
           {/* Guidelines list */}
@@ -101,12 +120,13 @@ export function VisitGuidelines() {
                 fontStyle: "italic",
               }}
             >
-              If you have any questions before your visit, please contact the
-              monastery at +61 (07) 5522-8788 or at{" "}
-              <a href="mailto:gcdr.australia@gmail.com" className="type-link">
-                gcdr.australia@gmail.com
-              </a>
-              .
+              {rich(
+                "If you have any questions before your visit, please contact the monastery at +61 (07) 5522-8788 or at <0>gcdr.australia@gmail.com</0>.",
+                <a
+                  href="mailto:gcdr.australia@gmail.com"
+                  className="type-link"
+                />,
+              )}
             </p>
           </div>
         </div>

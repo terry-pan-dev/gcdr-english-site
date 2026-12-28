@@ -1,5 +1,13 @@
 import amitabhaBuddha from "@/assets/Amituofo.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
+import { directionsUrl } from "@/lib/site-links";
+import { VideoFrame } from "@/components/VideoFrame";
+import { GoogleFormNote } from "@/components/GoogleFormNote";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/Amitabha2026";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 // Dates come from src/data/events.ts. Do not type them in by hand. Keep this note in future files.
 const event = getEvent("amitabha-retreat-2026");
@@ -7,20 +15,24 @@ const event = getEvent("amitabha-retreat-2026");
 // Daily times are the same every day of the retreat, so they live here rather than in events.ts.
 const schedule = [
   {
-    time: "8:00 to 10:00 am",
-    en: "Pure Land Praise, Amitabha Sutra, Bowing to the 48 Vows, Amitabha Great Praise, Amitabha Praise, and Reciting Buddha’s Name",
+    time: tr("8:00 to 10:00 am"),
+    en: tr(
+      "Pure Land Praise, Amitabha Sutra, Bowing to the 48 Vows, Amitabha Great Praise, Amitabha Praise, and Reciting Buddha’s Name",
+    ),
   },
   {
-    time: "1:30 to 3:30 pm",
-    en: "Pure Land Praise, Amitabha Sutra, Amitabha Praise, Reciting Buddha’s Name, and Rebirth Dedication of Merit",
+    time: tr("1:30 to 3:30 pm"),
+    en: tr(
+      "Pure Land Praise, Amitabha Sutra, Amitabha Praise, Reciting Buddha’s Name, and Rebirth Dedication of Merit",
+    ),
   },
   {
-    time: "7:00 to 8:00 pm",
-    en: "Dharma talk",
+    time: tr("7:00 to 8:00 pm"),
+    en: tr("Dharma talk"),
   },
   {
-    time: "8:00 to 8:30 pm",
-    en: "Great Dedication of Merit",
+    time: tr("8:00 to 8:30 pm"),
+    en: tr("Great Dedication of Merit"),
   },
 ];
 
@@ -128,7 +140,7 @@ function RegistrationButtons({
         className="type-body inline-block"
         style={filledButtonStyle}
       >
-        Register to Stay {"\u2192"}
+        {tr("Register to Stay →")}
       </a>
 
       <a
@@ -138,7 +150,7 @@ function RegistrationButtons({
         className="type-body inline-block"
         style={filledButtonStyle}
       >
-        Register for the Day {"\u2192"}
+        {tr("Register for the Day →")}
       </a>
     </>
   );
@@ -153,7 +165,7 @@ function ZoomButton() {
       className="type-body inline-block"
       style={outlineButtonStyle}
     >
-      Join on Zoom {"\u2192"}
+      {tr("Join on Zoom →")}
     </a>
   );
 }
@@ -194,9 +206,11 @@ export function AmitabhaBuddhaRecitation2026({
                   lineHeight: 1.12,
                 }}
               >
-                <span style={{ display: "block" }}>Amitabha Buddha</span>{" "}
+                <span style={{ display: "block" }}>
+                  {tr("Amitabha Buddha")}
+                </span>{" "}
                 <span style={{ display: "block", fontSize: "0.85em" }}>
-                  Recitation Retreat
+                  {tr("Recitation Retreat")}
                 </span>
               </h1>
 
@@ -230,19 +244,16 @@ export function AmitabhaBuddhaRecitation2026({
                   marginBottom: "1.5rem",
                 }}
               >
-                Join Dharma Master Heng Yang and the monastic community for
-                seven days devoted to reciting the Amitabha Sutra and Amitabha
-                Buddha&apos;s name, Na Mo Amituofo (南無阿彌陀佛).
-                <span
-                  style={{
-                    display: "block",
-                    marginTop: "0.75rem",
-                    fontSize: "0.94rem",
-                  }}
-                >
-                  Chanting in Chinese, with English translation for Dharma
-                  talks.
-                </span>
+                {rich(
+                  "Join Dharma Master Heng Yang and the monastic community for seven days devoted to reciting the Amitabha Sutra and Amitabha Buddha's name, Na Mo Amituofo (南無阿彌陀佛).<0>Chanting in Chinese, with English translation for Dharma talks.</0>",
+                  <span
+                    style={{
+                      display: "block",
+                      marginTop: "0.75rem",
+                      fontSize: "0.94rem",
+                    }}
+                  />,
+                )}
               </p>
 
               <div
@@ -276,7 +287,7 @@ export function AmitabhaBuddhaRecitation2026({
                         fontSize: "0.94rem",
                       }}
                     >
-                      Seven-day Amitabha Buddha recitation retreat
+                      {tr("Seven-day Amitabha Buddha recitation retreat")}
                     </p>
                   </div>
 
@@ -293,7 +304,7 @@ export function AmitabhaBuddhaRecitation2026({
                         fontWeight: 600,
                       }}
                     >
-                      Gold Coast Dharma Realm
+                      {tr("Gold Coast Dharma Realm")}
                     </p>
 
                     <p
@@ -304,7 +315,7 @@ export function AmitabhaBuddhaRecitation2026({
                         fontSize: "0.94rem",
                       }}
                     >
-                      106 Bonogin Road, Bonogin QLD 4213
+                      {tr("106 Bonogin Road, Bonogin QLD 4213")}
                     </p>
                   </div>
 
@@ -313,7 +324,7 @@ export function AmitabhaBuddhaRecitation2026({
                   </div>
 
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                    href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
@@ -322,7 +333,7 @@ export function AmitabhaBuddhaRecitation2026({
                       width: "fit-content",
                     }}
                   >
-                    Get Directions {"\u2192"}
+                    {tr("Get Directions →")}
                   </a>
                 </div>
               </div>
@@ -331,7 +342,7 @@ export function AmitabhaBuddhaRecitation2026({
             <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
               <img
                 src={amitabhaBuddha.src}
-                alt="Amitabha Buddha statue at Gold Coast Dharma Realm"
+                alt={tr("Amitabha Buddha statue at Gold Coast Dharma Realm")}
                 className="w-full h-auto block md:absolute md:inset-0 md:h-full md:object-cover"
                 style={{ objectPosition: "center" }}
               />
@@ -351,7 +362,7 @@ export function AmitabhaBuddhaRecitation2026({
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            Amitabha Buddha and the Pure Land
+            {tr("Amitabha Buddha and the Pure Land")}
           </h2>
 
           <div
@@ -359,26 +370,24 @@ export function AmitabhaBuddhaRecitation2026({
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              Amitabha Buddha is the Buddha of the Western Pure Land (Sukhāvatī
-              極樂世界), the Land of Ultimate Bliss.
+              {tr(
+                "Amitabha Buddha is the Buddha of the Western Pure Land (Sukhāvatī 極樂世界), the Land of Ultimate Bliss.",
+              )}
             </p>
 
             <p>
-              Amitabha Buddha is also known by the Sanskrit names Amitābha,
-              meaning “Infinite Light” (<span lang="zh-Hant">無量光</span>), and
-              Amitāyus, meaning “Infinite Life” (
-              <span lang="zh-Hant">無量壽</span>). These names express the
-              Buddha&apos;s immeasurable wisdom and infinite lifespan. In
-              Chinese, his name is rendered as Amituofo (
-              <span lang="zh-Hant">阿彌陀佛</span>).
+              {rich(
+                "Amitabha Buddha is also known by the Sanskrit names Amitābha, meaning “Infinite Light” (<0>無量光</0>), and Amitāyus, meaning “Infinite Life” (<1>無量壽</1>). These names express the Buddha's immeasurable wisdom and infinite lifespan. In Chinese, his name is rendered as Amituofo (<2>阿彌陀佛</2>).",
+                <span lang="zh-Hant" />,
+                <span lang="zh-Hant" />,
+                <span lang="zh-Hant" />,
+              )}
             </p>
 
             <p>
-              The Pure Land Path is a Buddhist practice grounded in Amitabha
-              Buddha&apos;s great vows of compassion. Practitioners recite his
-              name with faith and sincerity, cultivating the aspiration for
-              rebirth in the Pure Land, where they can progress towards
-              enlightenment.
+              {tr(
+                "The Pure Land Path is a Buddhist practice grounded in Amitabha Buddha's great vows of compassion. Practitioners recite his name with faith and sincerity, cultivating the aspiration for rebirth in the Pure Land, where they can progress towards enlightenment.",
+              )}
             </p>
           </div>
 
@@ -396,7 +405,7 @@ export function AmitabhaBuddhaRecitation2026({
                 fontWeight: 500,
               }}
             >
-              More about Amitabha Buddha and the Pure Land
+              {tr("More about Amitabha Buddha and the Pure Land")}
             </summary>
 
             <div
@@ -404,35 +413,28 @@ export function AmitabhaBuddhaRecitation2026({
               style={{ color: "var(--foreground)" }}
             >
               <p>
-                Unlike our present world, known in Buddhism as the Saha World (
-                <span lang="zh-Hant">娑婆世界</span>), where suffering,
-                afflictions and worldly distractions present constant obstacles
-                to spiritual cultivation, the Western Pure Land is free from
-                such adverse conditions. There, beings can hear the Dharma
-                continually, receive the guidance of Amitabha Buddha and the
-                bodhisattvas, and progress towards enlightenment without the
-                obstacles that so often hinder cultivation in our world.
+                {rich(
+                  "Unlike our present world, known in Buddhism as the Saha World (<0>娑婆世界</0>), where suffering, afflictions and worldly distractions present constant obstacles to spiritual cultivation, the Western Pure Land is free from such adverse conditions. There, beings can hear the Dharma continually, receive the guidance of Amitabha Buddha and the bodhisattvas, and progress towards enlightenment without the obstacles that so often hinder cultivation in our world.",
+                  <span lang="zh-Hant" />,
+                )}
               </p>
 
               <p>
-                Saha is often translated as the “World of Endurance”, reflecting
-                the suffering that sentient beings experience and endure in this
-                world.
+                {tr(
+                  "Saha is often translated as the “World of Endurance”, reflecting the suffering that sentient beings experience and endure in this world.",
+                )}
               </p>
 
               <p>
-                Rebirth in the Pure Land is not an end in itself, nor is it
-                simply the attainment of a blissful existence. The ultimate
-                aspiration is to attain Buddhahood and, through wisdom and
-                compassion, benefit and liberate all sentient beings.
+                {tr(
+                  "Rebirth in the Pure Land is not an end in itself, nor is it simply the attainment of a blissful existence. The ultimate aspiration is to attain Buddhahood and, through wisdom and compassion, benefit and liberate all sentient beings.",
+                )}
               </p>
 
               <p>
-                In Chinese Buddhist communities, people often say “Amituofo”
-                when greeting one another, expressing gratitude, offering
-                blessings, or wishing others peace and well-being. Beyond a
-                simple greeting, it is also a reminder of Amitabha Buddha and an
-                expression of mindfulness, compassion, and reverence.
+                {tr(
+                  "In Chinese Buddhist communities, people often say “Amituofo” when greeting one another, expressing gratitude, offering blessings, or wishing others peace and well-being. Beyond a simple greeting, it is also a reminder of Amitabha Buddha and an expression of mindfulness, compassion, and reverence.",
+                )}
               </p>
 
               <div
@@ -442,15 +444,15 @@ export function AmitabhaBuddhaRecitation2026({
                 }}
               >
                 <p style={{ margin: 0 }}>
-                  <em>Pronunciation</em>
+                  <em>{tr("Pronunciation")}</em>
                 </p>
 
                 <p style={{ margin: "0.5rem 0 0" }}>
-                  Approximate pronunciation: Ah-mee-twoah-foh
+                  {tr("Approximate pronunciation: Ah-mee-twoah-foh")}
                 </p>
 
                 <p style={{ margin: "0.35rem 0 0" }}>
-                  Mandarin pinyin: Āmítuófó
+                  {tr("Mandarin pinyin: Āmítuófó")}
                 </p>
               </div>
             </div>
@@ -465,7 +467,7 @@ export function AmitabhaBuddhaRecitation2026({
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            About the Retreat
+            {tr("About the Retreat")}
           </h2>
 
           <div
@@ -473,16 +475,15 @@ export function AmitabhaBuddhaRecitation2026({
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              The retreat offers seven days to make Buddha recitation the focus
-              of your day, practising alongside the monastic community. Each day
-              includes morning and afternoon recitation, an evening Dharma talk,
-              and the Great Dedication of Merit.
+              {tr(
+                "The retreat offers seven days to make Buddha recitation the focus of your day, practising alongside the monastic community. Each day includes morning and afternoon recitation, an evening Dharma talk, and the Great Dedication of Merit.",
+              )}
             </p>
 
             <p>
-              Chanting is in Chinese. Chanting books include Chinese text and
-              romanised pinyin to help participants follow along. English
-              translation is available for the Dharma talks.
+              {tr(
+                "Chanting is in Chinese. Chanting books include Chinese text and romanised pinyin to help participants follow along. English translation is available for the Dharma talks.",
+              )}
             </p>
           </div>
         </div>
@@ -492,7 +493,7 @@ export function AmitabhaBuddhaRecitation2026({
       <div className="pt-10 pb-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            Daily Schedule
+            {tr("Daily Schedule")}
           </h2>
 
           <ul
@@ -533,12 +534,13 @@ export function AmitabhaBuddhaRecitation2026({
               marginTop: "1.25rem",
             }}
           >
-            Plaques may be requested for the dedication of merit during the
-            retreat. Please email{" "}
+            {tr(
+              "Plaques may be requested for the dedication of merit during the retreat. Please email",
+            )}{" "}
             <a href={`mailto:${PLAQUE_EMAIL}`} className="type-link">
               {PLAQUE_EMAIL}
             </a>{" "}
-            for details.
+            {tr("for details.")}
           </p>
         </div>
       </div>
@@ -551,7 +553,7 @@ export function AmitabhaBuddhaRecitation2026({
         >
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="type-section-title" style={headingStyle}>
-              A Talk from Last Year&apos;s Retreat
+              {tr("A Talk from Last Year's Retreat")}
             </h2>
 
             <p
@@ -561,16 +563,21 @@ export function AmitabhaBuddhaRecitation2026({
                 marginBottom: "1.5rem",
               }}
             >
-              A Dharma talk by Dharma Master Heng Yang, given in Chinese.
+              {tr(
+                "A Dharma talk by Dharma Master Heng Yang, given in Chinese.",
+              )}
             </p>
 
             <div
               className="aspect-video w-full overflow-hidden rounded-sm"
               style={{ border: "1px solid var(--border)" }}
             >
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${TALK_VIDEO_ID}`}
-                title="Dharma talk by Dharma Master Heng Yang, from last year's retreat"
+              <VideoFrame
+                host="www.youtube-nocookie.com"
+                videoId={TALK_VIDEO_ID}
+                title={tr(
+                  "Dharma talk by Dharma Master Heng Yang, from last year's retreat",
+                )}
                 className="w-full h-full"
                 loading="lazy"
                 allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
@@ -588,13 +595,15 @@ export function AmitabhaBuddhaRecitation2026({
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="type-section-title" style={headingStyle}>
-            Join the Retreat
+            {tr("Join the Retreat")}
           </h2>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            The retreat runs from <strong>{formatLongDateRange(event)}</strong>.
-            You are welcome to join for the full week or individual sessions, in
-            person or online.
+            {tr("The retreat runs from ")}
+            <strong>{formatLongDateRange(event)}</strong>
+            {tr(
+              ". You are welcome to join for the full week or individual sessions, in person or online.",
+            )}
           </p>
 
           <h3
@@ -605,7 +614,7 @@ export function AmitabhaBuddhaRecitation2026({
               marginBottom: "1rem",
             }}
           >
-            Accommodation and Meals
+            {tr("Accommodation and Meals")}
           </h3>
 
           <div
@@ -613,47 +622,43 @@ export function AmitabhaBuddhaRecitation2026({
             style={{ color: "var(--foreground)" }}
           >
             <p>
-              The Dharma teachings are offered freely to everyone. The monastery
-              is grateful for the generosity of all those who help sustain its
-              activities.
+              {tr(
+                "The Dharma teachings are offered freely to everyone. The monastery is grateful for the generosity of all those who help sustain its activities.",
+              )}
             </p>
 
             <p>
-              <strong style={{ color: "var(--heading-foreground)" }}>
-                Residential participants:
-              </strong>{" "}
-              Accommodation and all meals are provided for a contribution of{" "}
-              <strong>$50 per night</strong>, payable in full upon arrival by
-              cash or bank transfer. If paying in cash, please bring the exact
-              amount. Bank transfer details will be provided at check-in.
+              {rich(
+                "<0>Residential participants:</0> Accommodation and all meals are provided for a contribution of <1>$50 per night</1>, payable in full upon arrival by cash or bank transfer. If paying in cash, please bring the exact amount. Bank transfer details will be provided at check-in.",
+                <strong style={{ color: "var(--heading-foreground)" }} />,
+                <strong />,
+              )}
             </p>
 
             <p>
-              <strong style={{ color: "var(--heading-foreground)" }}>
-                Day participants:
-              </strong>{" "}
-              You are welcome to attend during the day. Please register in
-              advance so we can prepare sufficient meals for everyone.
+              {rich(
+                "<0>Day participants:</0> You are welcome to attend during the day. Please register in advance so we can prepare sufficient meals for everyone.",
+                <strong style={{ color: "var(--heading-foreground)" }} />,
+              )}
             </p>
 
             <p>
-              If your plans change, kindly let us know at least one day in
-              advance so that the kitchen can adjust meal preparations
-              accordingly.
+              {tr(
+                "If your plans change, kindly let us know at least one day in advance so that the kitchen can adjust meal preparations accordingly.",
+              )}
             </p>
             <p>
-              For more about attending as a day visitor or overnight guest, see
-              the{" "}
-              <a href="/retreat-guide" className="type-link">
-                Retreat Guide
-              </a>
-              .
+              {rich(
+                "For more about attending as a day visitor or overnight guest, see the <0>Retreat Guide</0>.",
+                <a href="/retreat-guide" className="type-link" />,
+              )}
             </p>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4">
             <RegistrationButtons registrationHref={registrationHref} />
           </div>
+          <GoogleFormNote email="gcdr.australia@gmail.com" />
 
           <h3
             className="type-subtitle"
@@ -663,11 +668,11 @@ export function AmitabhaBuddhaRecitation2026({
               marginBottom: "1rem",
             }}
           >
-            Joining Online
+            {tr("Joining Online")}
           </h3>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            Sessions can be joined online via Zoom.
+            {tr("Sessions can be joined online via Zoom.")}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-4">

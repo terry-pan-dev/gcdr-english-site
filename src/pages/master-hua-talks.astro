@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { MasterHuaTalks as MasterHuaTalksComponent } from "../components/MasterHuaTalks";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Master Hua's Talks - GCDR" theme="light">
+<BaseLayout title={tr("Master Hua's Talks - GCDR")} theme="light">
   <MasterHuaTalksComponent />
 </BaseLayout>

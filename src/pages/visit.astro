@@ -3,9 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { VisitIntro } from "../components/VisitIntro";
 import { VisitWhatToExpect } from "../components/VisitWhatToExpect";
 import { VisitGuidelines } from "../components/VisitGuidelines";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Visit - GCDR" theme="light">
+<BaseLayout title={tr("Visit - GCDR")} theme="light">
   <VisitIntro />
   <VisitWhatToExpect />
   <VisitGuidelines />

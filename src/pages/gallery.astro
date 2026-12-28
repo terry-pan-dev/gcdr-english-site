@@ -4,7 +4,12 @@ import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Gallery as GalleryContent } from "../components/Gallery";
 import type { Album, Photo } from "../components/Gallery";
+import { isChinese, t } from "../i18n";
+import { pageText } from "../i18n/page-text";
+import zh from "../i18n/pages/gallery-photos";
 import { featuredPhotos, photoCollections } from "../data/gallery";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 type Mod = { default: ImageMetadata };
 
@@ -42,7 +47,7 @@ async function toPhoto(
     thumbnail: thumb.src,
     width: image.width,
     height: image.height,
-    alt: details.get(filename(path))?.alt ?? fallback,
+    alt: tr(details.get(filename(path))?.alt ?? fallback),
   };
 }
 
@@ -58,7 +63,9 @@ const photos = await Promise.all(
     })
     .map(async ([path, mod]) => ({
       ...(await toPhoto(path, mod, "Photograph at Gold Coast Dharma Realm")),
-      category: details.get(filename(path))?.category ?? "Other photographs",
+      category: tr(
+        details.get(filename(path))?.category ?? "Other photographs",
+      ),
     })),
 );
 
@@ -103,8 +110,10 @@ const hero = heroImage
 ---
 
 <BaseLayout
-  title="Gallery - GCDR"
-  description="Explore photographs of the temples, gardens and ceremonies at Gold Coast Dharma Realm, and browse the Venerable Master Hua archive."
+  title={isChinese ? `金岸風采 - ${t.site.name}` : "Gallery - GCDR"}
+  description={tr(
+    "Explore photographs of the temples, gardens and ceremonies at Gold Coast Dharma Realm, and browse the Venerable Master Hua archive.",
+  )}
 >
   <GalleryContent
     client:load

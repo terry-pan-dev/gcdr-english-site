@@ -4,6 +4,12 @@ import {
   ArrowRightIcon,
   ClockIcon,
 } from "@phosphor-icons/react";
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/EventOvernightGuestGuide";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 // ─── Size settings ───────────────────────────────────────────────────────────
 // Change these numbers to resize the transport icons.
@@ -19,29 +25,37 @@ type Item = { title: string; body: React.ReactNode };
 
 const PHONE = "+61 (07) 5522-8788";
 const EMAIL = "gcdr.australia@gmail.com";
-const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213";
 
 const overnightItems: Item[] = [
   {
-    title: "Accommodation",
-    body: "Accommodation and bathrooms are simple and shared. Rooms are dormitory-style with bunk beds and basic mattresses. Sheets, pillows, blankets and doonas are provided.",
+    title: tr("Accommodation"),
+    body: tr(
+      "Accommodation and bathrooms are simple and shared. Rooms are dormitory-style with bunk beds and basic mattresses. Sheets, pillows, blankets and doonas are provided.",
+    ),
   },
   {
-    title: "Living together",
-    body: "Please come prepared for communal living, with consideration for one another's comfort, rest and privacy. Food and drinks are kept to the dining area and not the sleeping quarters, which helps keep the rooms clean and free of pests.",
+    title: tr("Living together"),
+    body: tr(
+      "Please come prepared for communal living, with consideration for one another's comfort, rest and privacy. Food and drinks are kept to the dining area and not the sleeping quarters, which helps keep the rooms clean and free of pests.",
+    ),
   },
   {
-    title: "When to arrive",
-    body: "Retreats usually begin in the morning of the first day, so we recommend arriving the day before, unless the retreat page says otherwise. This gives you time to settle in and be ready for the start.",
+    title: tr("When to arrive"),
+    body: tr(
+      "Retreats usually begin in the morning of the first day, so we recommend arriving the day before, unless the retreat page says otherwise. This gives you time to settle in and be ready for the start.",
+    ),
   },
   {
-    title: "Arriving early or staying longer",
-    body: "If you'd like to stay extra nights before or after the retreat, ask the organisers about availability when you register.",
+    title: tr("Arriving early or staying longer"),
+    body: tr(
+      "If you'd like to stay extra nights before or after the retreat, ask the organisers about availability when you register.",
+    ),
   },
   {
-    title: "Contribution for overnight guests",
-    body: "The requested contribution for accommodation and meals is listed on the page for each retreat.",
+    title: tr("Contribution for overnight guests"),
+    body: tr(
+      "The requested contribution for accommodation and meals is listed on the page for each retreat.",
+    ),
   },
 ];
 
@@ -67,57 +81,65 @@ type TravelOption = {
 const AIRTRAIN_URL = "https://www.airtrain.com.au/timetable/";
 
 // Update this date whenever the times and costs below are re-checked.
-const TRAVEL_LAST_UPDATED = "November 2026";
+const TRAVEL_LAST_UPDATED = tr("November 2026");
 
 // Costs are rounded up and always shown as approximate.
 const travelOptions: TravelOption[] = [
   {
-    label: "Option A",
+    label: tr("Option A"),
     icons: ["car"],
-    airport: "Brisbane Airport",
-    title: "Taxi or rideshare",
-    time: "About 1\u20132 hours",
-    cost: "About $150\u2013$200 per car",
+    airport: tr("Brisbane Airport"),
+    title: tr("Taxi or rideshare"),
+    time: tr("About 1–2 hours"),
+    cost: tr("About $150–$200 per car"),
   },
   {
-    label: "Option B",
+    label: tr("Option B"),
     icons: ["train", "arrow", "car"],
-    airport: "Brisbane Airport",
-    title: "Airtrain, then rideshare",
-    note: "Get off at Robina station or Varsity Lakes",
-    time: "About 2\u00bc\u20132\u00be hours",
+    airport: tr("Brisbane Airport"),
+    title: tr("Airtrain, then rideshare"),
+    note: tr("Get off at Robina station or Varsity Lakes"),
+    time: tr("About 2¼–2¾ hours"),
     // CONFIRM: does this include the rideshare, and does the fare differ between Varsity Lakes and Robina?
-    cost: "About $50 for one adult",
+    cost: tr("About $50 for one adult"),
   },
   {
-    label: "Option C",
+    label: tr("Option C"),
     icons: ["car"],
-    airport: "Gold Coast Airport",
-    title: "Taxi or rideshare",
-    time: "About 25 minutes",
-    cost: "About $50 per car",
+    airport: tr("Gold Coast Airport"),
+    title: tr("Taxi or rideshare"),
+    time: tr("About 25 minutes"),
+    cost: tr("About $50 per car"),
   },
 ];
 
 const bringItems: string[] = [
-  "Comfortable, modest clothing that covers your shoulders and knees",
-  "Clothing suitable for both warm and cooler weather",
-  "Water-resistant, comfortable walking shoes",
-  "Hat and sunscreen",
-  "Waterproof jacket or umbrella in case of rain (umbrellas are available)",
-  "Water bottle or thermos",
-  "Torch or headlamp",
-  "Towel",
-  "Toiletries and other personal necessities",
-  "Earplugs",
-  "Optional: your own meditation cushion",
+  tr("Comfortable, modest clothing that covers your shoulders and knees"),
+  tr("Clothing suitable for both warm and cooler weather"),
+  tr("Water-resistant, comfortable walking shoes"),
+  tr("Hat and sunscreen"),
+  tr("Waterproof jacket or umbrella in case of rain (umbrellas are available)"),
+  tr("Water bottle or thermos"),
+  tr("Torch or headlamp"),
+  tr("Towel"),
+  tr("Toiletries and other personal necessities"),
+  tr("Earplugs"),
+  tr("Optional: your own meditation cushion"),
 ];
 
 const mealParagraphs: string[] = [
-  "We provide one main vegetarian meal each day at 11am. Meals are prepared without meat, fish, eggs or alliums such as onion, garlic, chives and leeks, or asafoetida (also called 'hing'). Vegan options are readily available.",
-  "Breakfast is simple and usually includes oats, cereal and bread. Times may vary during retreats.",
-  "We encourage participants to follow the Eight Precepts to the best of their ability, which generally includes not eating after midday. Those who wish to have evening meals can request them on the registration form. This is a portion of lunch that you pack and take with you to eat later. If your plans change during the retreat, please let the retreat organisers know by noon the day before.",
-  "Please bring your own food only when needed for health reasons, and make sure it follows the monastery's dietary guidelines. If you have food allergies or other health-related dietary needs, please contact us before the retreat so we can discuss what is possible. The kitchen is simple, and we may not be able to meet every need.",
+  tr(
+    "We provide one main vegetarian meal each day at 11am. Meals are prepared without meat, fish, eggs or alliums such as onion, garlic, chives and leeks, or asafoetida (also called 'hing'). Vegan options are readily available.",
+  ),
+  tr(
+    "Breakfast is simple and usually includes oats, cereal and bread. Times may vary during retreats.",
+  ),
+  tr(
+    "We encourage participants to follow the Eight Precepts to the best of their ability, which generally includes not eating after midday. Those who wish to have evening meals can request them on the registration form. This is a portion of lunch that you pack and take with you to eat later. If your plans change during the retreat, please let the retreat organisers know by noon the day before.",
+  ),
+  tr(
+    "Please bring your own food only when needed for health reasons, and make sure it follows the monastery's dietary guidelines. If you have food allergies or other health-related dietary needs, please contact us before the retreat so we can discuss what is possible. The kitchen is simple, and we may not be able to meet every need.",
+  ),
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -463,8 +485,8 @@ function TravelOptionRow({ option }: { option: TravelOption }) {
 
       <div className="eg-option-meta">
         <div className="eg-option-meta-inner">
-          <MetaRow label="Time" value={option.time} />
-          <MetaRow label="Cost" value={option.cost} />
+          <MetaRow label={tr("Time")} value={option.time} />
+          <MetaRow label={tr("Cost")} value={option.cost} />
         </div>
       </div>
     </div>
@@ -480,51 +502,54 @@ export function OvernightGuestGuide() {
       <section style={{ backgroundColor: "var(--background)" }}>
         <div className="pt-nav pb-12">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="type-page-title mb-6">Overnight Guest Guide</h1>
+            <h1 className="type-page-title mb-6">
+              {tr("Overnight Guest Guide")}
+            </h1>
             <p
               className="type-body"
               style={{ color: "var(--foreground)", marginBottom: "0.75rem" }}
             >
-              Information for guests staying overnight at Gold Coast Dharma
-              Realm.
+              {tr(
+                "Information for guests staying overnight at Gold Coast Dharma Realm.",
+              )}
             </p>
           </div>
         </div>
       </section>
 
       {/* ── Staying overnight ── */}
-      <Section id="overnight" title="Staying overnight">
+      <Section id="overnight" title={tr("Staying overnight")}>
         <ItemList items={overnightItems} />
       </Section>
 
       {/* ── Getting here ── */}
-      <Section id="getting-here" title="Travel options">
+      <Section id="getting-here" title={tr("Travel options")}>
         <TravelStyles />
 
-        <SubHeading first>Via car</SubHeading>
+        <SubHeading first>{tr("Via car")}</SubHeading>
         <p
           className="type-body"
           style={{ color: "var(--foreground)", margin: 0 }}
         >
-          Ample parking is available on site. The monastery gates are closed on
-          retreat evenings, but you can still leave whenever you need to. Please
-          don’t leave any valuables in your car.
+          {tr(
+            "Ample parking is available on site. The monastery gates are closed on retreat evenings, but you can still leave whenever you need to. Please don’t leave any valuables in your car.",
+          )}
         </p>
         <a
-          href={MAPS_URL}
+          href={directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="type-link inline-block font-medium"
           style={{ marginTop: "0.75rem" }}
         >
-          Get Directions {"\u2192"}
+          {tr("Get Directions →")}
         </a>
 
-        <SubHeading>Via plane</SubHeading>
+        <SubHeading>{tr("Via plane")}</SubHeading>
         <p className="type-body mb-5">
-          If you are flying in, you can arrive at either Brisbane Airport or
-          Gold Coast Airport. Here are three common ways to reach the monastery
-          from either airport without a car.
+          {tr(
+            "If you are flying in, you can arrive at either Brisbane Airport or Gold Coast Airport. Here are three common ways to reach the monastery from either airport without a car.",
+          )}
         </p>
 
         <div className="grid gap-4">
@@ -549,48 +574,50 @@ export function OvernightGuestGuide() {
           >
             <p style={{ margin: "0 0 0.5rem" }}>
               <strong>
-                Times and costs are approximate and are for reference only.
+                {tr(
+                  "Times and costs are approximate and are for reference only.",
+                )}
               </strong>{" "}
-              They are not updated and vary widely through the day, depending on
-              traffic, demand, and when you travel. Last updated{" "}
+              {tr(
+                "They are not updated and vary widely through the day, depending on traffic, demand, and when you travel. Last updated",
+              )}{" "}
               {TRAVEL_LAST_UPDATED}.
             </p>
             <p style={{ margin: 0 }}>
-              Uber and DiDi are the common rideshare options in Australia. Taxis
-              are also available.
+              {tr(
+                "Uber and DiDi are the common rideshare options in Australia. Taxis are also available.",
+              )}
             </p>
           </div>
         </div>
 
         <div className="grid gap-4" style={{ marginTop: "2rem" }}>
           {/* Airtrain notice */}
-          <InfoBlock icon="clock" title="Airtrain times">
+          <InfoBlock icon="clock" title={tr("Airtrain times")}>
             <p style={{ margin: 0 }}>
-              The last Airtrain from Brisbane Airport leaves at around 10 pm.
-              Please check the{" "}
-              <a
-                href={AIRTRAIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-link"
-              >
-                Airtrain timetable
-              </a>{" "}
-              to confirm the departure time for your trip.
+              {rich(
+                "The last Airtrain from Brisbane Airport leaves at around 10 pm. Please check the <0>Airtrain timetable</0> to confirm the departure time for your trip.",
+                <a
+                  href={AIRTRAIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="type-link"
+                />,
+              )}
             </p>
           </InfoBlock>
         </div>
       </Section>
 
       {/* ── What to bring ── */}
-      <Section id="bring" title="What to bring">
+      <Section id="bring" title={tr("What to bring")}>
         <p
           className="type-body"
           style={{ color: "var(--foreground)", marginBottom: "1.75rem" }}
         >
-          A few things to bring with you when staying overnight. Please pack for
-          the weather and the season. Note that it can get quite cool in the
-          mornings and evenings, even in the warmer months.
+          {tr(
+            "A few things to bring with you when staying overnight. Please pack for the weather and the season. Note that it can get quite cool in the mornings and evenings, even in the warmer months.",
+          )}
         </p>
         <ul
           className="type-body"
@@ -610,7 +637,7 @@ export function OvernightGuestGuide() {
       </Section>
 
       {/* ── Meals ── */}
-      <Section id="meals" title="Meals">
+      <Section id="meals" title={tr("Meals")}>
         {mealParagraphs.map((text) => (
           <p
             key={text}
@@ -623,29 +650,30 @@ export function OvernightGuestGuide() {
       </Section>
 
       {/* ── Mindful service ── */}
-      <Section id="service" title="Mindful service">
+      <Section id="service" title={tr("Mindful service")}>
         <p
           className="type-body"
           style={{ color: "var(--foreground)", margin: 0 }}
         >
-          In addition to cleaning up after meals, guests may be asked to spend a
-          short time each day helping with tasks such as cleaning shared spaces
-          or gardening. These tasks are an opportunity to practise mindfulness
-          while caring for the monastery.
+          {tr(
+            "In addition to cleaning up after meals, guests may be asked to spend a short time each day helping with tasks such as cleaning shared spaces or gardening. These tasks are an opportunity to practise mindfulness while caring for the monastery.",
+          )}
         </p>
       </Section>
 
       {/* ── Contact ── */}
       <Section
         id="contact"
-        title="Contact"
-        intro="If you have any questions about joining a retreat, please contact us."
+        title={tr("Contact")}
+        intro={tr(
+          "If you have any questions about joining a retreat, please contact us.",
+        )}
       >
         <ItemList
           narrow
           items={[
             {
-              title: "Phone",
+              title: tr("Phone"),
               body: (
                 <a href="tel:+61755228788" className="type-link">
                   {PHONE}
@@ -653,7 +681,7 @@ export function OvernightGuestGuide() {
               ),
             },
             {
-              title: "Email",
+              title: tr("Email"),
               body: (
                 <a href={`mailto:${EMAIL}`} className="type-link">
                   {EMAIL}
@@ -661,24 +689,22 @@ export function OvernightGuestGuide() {
               ),
             },
             {
-              title: "Address",
+              title: tr("Address"),
               body: (
                 <>
-                  Gold Coast Dharma Realm
-                  <br />
-                  106 Bonogin Road
-                  <br />
-                  Bonogin, Queensland, 4213
-                  <br />
-                  <a
-                    href={MAPS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-link inline-block font-medium"
-                    style={{ marginTop: "0.5rem" }}
-                  >
-                    Get Directions {"\u2192"}
-                  </a>
+                  {rich(
+                    "Gold Coast Dharma Realm<0/>106 Bonogin Road<1/>Bonogin, Queensland, 4213<2/><3>Get Directions →</3>",
+                    <br />,
+                    <br />,
+                    <br />,
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="type-link inline-block font-medium"
+                      style={{ marginTop: "0.5rem" }}
+                    />,
+                  )}
                 </>
               ),
             },

@@ -4,11 +4,12 @@ import { HomeIntro } from "../components/HomeIntro";
 import { HomeMasterHua } from "../components/HomeMasterHua";
 import { HomeVisit } from "../components/HomeVisit";
 import { FeaturedEvent } from "../components/FeaturedEvent";
+import { tr } from "../i18n/page-titles";
 ---
 
 <BaseLayout
-  title="Gold Coast Dharma Realm"
-  description="Gold Coast Dharma Realm is a Mahayana Buddhist monastery in Bonogin, Gold Coast hinterland. Home to resident monastics, offering teachings, ceremonies, and retreats open to all."
+  title={tr("Gold Coast Dharma Realm")}
+  description={tr("Gold Coast Dharma Realm is a Mahayana Buddhist monastery in Bonogin, Gold Coast hinterland. Home to resident monastics, offering teachings, ceremonies, and retreats open to all.")}
   theme="light"
 >
   <HomeIntro />

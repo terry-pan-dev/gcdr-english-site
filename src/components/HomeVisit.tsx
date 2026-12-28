@@ -1,3 +1,10 @@
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/HomeVisit";
+
+const { tr } = pageText(isChinese ? zh : {});
+
 export function HomeVisit() {
   return (
     <section>
@@ -15,7 +22,7 @@ export function HomeVisit() {
             />
 
             <h3 className="type-subtitle" style={{ marginBottom: "1rem" }}>
-              Visit
+              {tr("Visit")}
             </h3>
 
             <p
@@ -25,8 +32,9 @@ export function HomeVisit() {
                 maxWidth: "26rem",
               }}
             >
-              Hours, directions, and what to expect if you're coming for the
-              first time.
+              {tr(
+                "Hours, directions, and what to expect if you're coming for the first time.",
+              )}
             </p>
 
             <a
@@ -34,7 +42,7 @@ export function HomeVisit() {
               className="type-link inline-block font-medium"
               style={{ marginTop: "1.5rem" }}
             >
-              Plan your visit {"\u2192"}
+              {tr("Plan your visit →")}
             </a>
           </div>
 
@@ -56,7 +64,7 @@ export function HomeVisit() {
             />
 
             <h3 className="type-subtitle" style={{ marginBottom: "1rem" }}>
-              Events
+              {tr("Events")}
             </h3>
 
             <p
@@ -66,7 +74,9 @@ export function HomeVisit() {
                 maxWidth: "26rem",
               }}
             >
-              Dharma talks, ceremonies, and retreats held throughout the year.
+              {tr(
+                "Dharma talks, ceremonies, and retreats held throughout the year.",
+              )}
             </p>
 
             <a
@@ -74,7 +84,7 @@ export function HomeVisit() {
               className="type-link inline-block font-medium"
               style={{ marginTop: "1.5rem" }}
             >
-              See upcoming events {"\u2192"}
+              {tr("See upcoming events →")}
             </a>
           </div>
         </div>
@@ -101,7 +111,7 @@ export function HomeVisit() {
                   borderBottom: "1px solid var(--border)",
                 }}
               >
-                Visiting Hours
+                {tr("Visiting Hours")}
               </h3>
 
               <div className="type-body" style={{ color: "var(--foreground)" }}>
@@ -114,9 +124,9 @@ export function HomeVisit() {
                     borderBottom: "1px solid var(--border)",
                   }}
                 >
-                  <span>Saturday</span>
+                  <span>{tr("Saturday")}</span>
                   <span style={{ whiteSpace: "nowrap" }}>
-                    7:30 AM {"\u2013"} 3:00 PM
+                    {tr("7:30 AM – 3:00 PM")}
                   </span>
                 </div>
 
@@ -128,9 +138,9 @@ export function HomeVisit() {
                     padding: "0.7rem 0 0",
                   }}
                 >
-                  <span>Sunday</span>
+                  <span>{tr("Sunday")}</span>
                   <span style={{ whiteSpace: "nowrap" }}>
-                    7:30 AM {"\u2013"} 11:30 AM
+                    {tr("7:30 AM – 11:30 AM")}
                   </span>
                 </div>
               </div>
@@ -153,21 +163,21 @@ export function HomeVisit() {
                   borderBottom: "1px solid var(--border)",
                 }}
               >
-                Location
+                {tr("Location")}
               </h3>
 
               <p className="type-body" style={{ color: "var(--foreground)" }}>
-                106 Bonogin Road, Bonogin, QLD
+                {tr("106 Bonogin Road, Bonogin, QLD")}
               </p>
 
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="type-link inline-block font-medium"
                 style={{ marginTop: "1.25rem" }}
               >
-                Get directions {"\u2192"}
+                {tr("Get directions →")}
               </a>
             </div>
           </div>
