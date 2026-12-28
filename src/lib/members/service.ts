@@ -24,7 +24,6 @@ export const ACTIVITY_TIME = 90 * DAY;
 const CODE_TRIES = 5;
 const EMAILS_PER_ADDRESS = 3; // each hour
 const EMAILS_PER_VISITOR = 10; // each hour
-const EMAILS_PER_DAY = 90; // the free plan of Resend sends 100
 const PASSWORD_TRIES = 5; // each hour, for one member and one visitor
 const PASSWORD_TRIES_PER_VISITOR = 20; // each hour
 const PASSWORD_TRIES_PER_MEMBER = 50; // each day, from all visitors
@@ -112,18 +111,13 @@ export function memberService(
     return botKey;
   };
 
-  const limit = async (
-    name: string,
-    max: number,
-    period: number,
-    error: MemberError = "limit",
-  ) => {
+  const limit = async (name: string, max: number, period: number) => {
     const window = Math.floor(seconds() / period);
     const used = await store.count(
       `limit#${sha(name)}#${period}#${window}`,
       (window + 1) * period + HOUR,
     );
-    if (used > max) throw new MemberProblem(error);
+    if (used > max) throw new MemberProblem("limit");
   };
 
   const log = (memberId: string, action: string, ip: string, detail?: string) =>
@@ -280,7 +274,6 @@ export function memberService(
       const member = await findMember(email);
       if (!name && !member) return { request };
 
-      await limit("all emails", EMAILS_PER_DAY, DAY, "busy");
       const token = secret();
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
       const loginId = `login#${sha(token)}`;
