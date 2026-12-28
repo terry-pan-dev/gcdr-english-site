@@ -1,9 +1,13 @@
-import buddhaLotusPond from "@/assets/BuddhaLotusPond.webp";
-import blessingsHouse from "@/assets/BlessingsHouse.webp";
+import buddhaLotusPondFile from "@/assets/BuddhaLotusPond.webp";
+import blessingsHouseFile from "@/assets/BlessingsHouse.webp";
 import { directionsUrl } from "@/lib/site-links";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/Yoga";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const buddhaLotusPond = await responsiveImage(buddhaLotusPondFile);
+const blessingsHouse = await responsiveImage(blessingsHouseFile);
 
 const { tr } = pageText(isChinese ? zh : {});
 
@@ -273,7 +277,8 @@ export function Yoga() {
 
             <div className="min-h-0 overflow-hidden rounded-sm">
               <img
-                src={buddhaLotusPond.src}
+                {...buddhaLotusPond}
+                sizes="(min-width: 768px) 640px, 100vw"
                 alt={tr(
                   "Buddha statue by the lotus pond at Gold Coast Dharma Realm",
                 )}
@@ -567,7 +572,9 @@ export function Yoga() {
                 }}
               >
                 <img
-                  src={blessingsHouse.src}
+                  {...blessingsHouse}
+                  sizes="(min-width: 768px) 304px, 100vw"
+                  loading="lazy"
                   alt={tr(
                     "Entrance to Blessings House at Gold Coast Dharma Realm",
                   )}

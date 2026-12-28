@@ -1,8 +1,11 @@
-import pathImage from "@/assets/PathOffice.webp";
+import pathImageFile from "@/assets/PathOffice.webp";
 import { directionsUrl } from "@/lib/site-links";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/VisitIntro";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const pathImage = await responsiveImage(pathImageFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -36,7 +39,8 @@ export function VisitIntro() {
           }}
         >
           <img
-            src={pathImage.src}
+            {...pathImage}
+            sizes="(min-width: 1152px) 1088px, (min-width: 480px) 100vw, 480px"
             alt={tr("Garden path and grounds of Gold Coast Dharma Realm")}
             style={{
               width: "100%",

@@ -1,7 +1,10 @@
-import qigongImage from "@/assets/QiGong.webp";
+import qigongImageFile from "@/assets/QiGong.webp";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/EventsIntro";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const qigongImage = await responsiveImage(qigongImageFile);
 
 const { tr } = pageText(isChinese ? zh : {});
 
@@ -29,7 +32,8 @@ export function EventsIntro() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-[225px] sm:h-[405px] overflow-hidden rounded-sm">
             <img
-              src={qigongImage.src}
+              {...qigongImage}
+              sizes="(min-width: 1024px) 960px, (min-width: 640px) 100vw, 400px"
               alt={tr("Qi Gong during Chan Session at Gold Coast Dharma Realm")}
               className="block w-full h-full object-cover object-[center_100%]"
             />

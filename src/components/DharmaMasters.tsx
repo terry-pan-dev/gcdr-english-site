@@ -1,12 +1,20 @@
-import RevHengSureImg from "../assets/RevHengSure.webp";
-import RevHengSureMobileImg from "../assets/RevHengSureMobile.webp";
-import HengChihImg from "../assets/DharmaMasterHengChih.webp";
-import HengChihMobileImg from "../assets/DharmaMasterHengChihMobile.webp";
-import LaiFashrImg from "../assets/DharmaMasterHengLai.webp";
-import LaiFashrMobileImg from "../assets/DharmaMasterHengLaiMobile.webp";
+import RevHengSureImgFile from "../assets/RevHengSure.webp";
+import RevHengSureMobileImgFile from "../assets/RevHengSureMobile.webp";
+import HengChihImgFile from "../assets/DharmaMasterHengChih.webp";
+import HengChihMobileImgFile from "../assets/DharmaMasterHengChihMobile.webp";
+import LaiFashrImgFile from "../assets/DharmaMasterHengLai.webp";
+import LaiFashrMobileImgFile from "../assets/DharmaMasterHengLaiMobile.webp";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/DharmaMasters";
+import { responsiveImage, type ResponsiveImage } from "@/lib/responsive-image";
+
+const RevHengSureImg = await responsiveImage(RevHengSureImgFile);
+const RevHengSureMobileImg = await responsiveImage(RevHengSureMobileImgFile);
+const HengChihImg = await responsiveImage(HengChihImgFile);
+const HengChihMobileImg = await responsiveImage(HengChihMobileImgFile);
+const LaiFashrImg = await responsiveImage(LaiFashrImgFile);
+const LaiFashrMobileImg = await responsiveImage(LaiFashrMobileImgFile);
 
 const { tr } = pageText(isChinese ? zh : {});
 
@@ -126,10 +134,6 @@ const associatedTeachers = [
   },
 ];
 
-function getImageSrc(image: ImageMetadata | string) {
-  return typeof image === "string" ? image : image.src;
-}
-
 function GroupHeading({
   children,
   description,
@@ -171,8 +175,8 @@ function TeacherArticle({
   firstInGroup,
 }: {
   master: (typeof residentTeachers)[0] & {
-    image: ImageMetadata | string;
-    mobileImage: ImageMetadata | string;
+    image: ResponsiveImage;
+    mobileImage: ResponsiveImage;
     imageClassName: string;
     location?: string;
     locationUrl?: string;
@@ -199,10 +203,14 @@ function TeacherArticle({
         <picture>
           <source
             media="(max-width: 639px)"
-            srcSet={getImageSrc(master.mobileImage)}
+            srcSet={master.mobileImage.srcSet}
+            sizes="100vw"
+            width={master.mobileImage.width}
+            height={master.mobileImage.height}
           />
           <img
-            src={getImageSrc(master.image)}
+            {...master.image}
+            sizes="(min-width: 768px) 400px, 100vw"
             alt={master.title}
             className={`w-full h-auto md:h-full md:max-h-[520px] md:min-h-[360px] ${master.imageClassName}`}
           />
@@ -322,8 +330,8 @@ export function DharmaMasters() {
                 key={master.title}
                 master={
                   master as (typeof residentTeachers)[0] & {
-                    image: ImageMetadata | string;
-                    mobileImage: ImageMetadata | string;
+                    image: ResponsiveImage;
+                    mobileImage: ResponsiveImage;
                     imageClassName: string;
                   }
                 }
