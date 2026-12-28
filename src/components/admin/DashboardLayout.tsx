@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { BlogList } from "./BlogList";
 import { BlogEditor } from "./BlogEditor";
 import { MediaManager } from "./MediaManager";
+import { MemberManager } from "./MemberManager";
 import type { BlogPost } from "../../lib/admin-api";
 import { authApi, blogApi } from "../../lib/admin-api";
 import { LOGIN_REDIRECT_KEY } from "../../lib/admin-access";
@@ -20,11 +21,11 @@ import {
   SidebarTrigger,
 } from "../ui/sidebar";
 import { Button } from "../ui/button";
-import { FileText, Image, LogOut, Plus } from "lucide-react";
+import { FileText, Image, LogOut, Plus, Users } from "lucide-react";
 import { cn } from "../ui/utils";
 import { Toaster } from "../ui/sonner";
 
-type View = "blogs" | "editor" | "media";
+type View = "blogs" | "editor" | "media" | "members";
 type EditorMode = "new" | "edit";
 
 export function DashboardLayout() {
@@ -143,6 +144,16 @@ export function DashboardLayout() {
                         <span>Media</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => setCurrentView("members")}
+                        tooltip="Members"
+                        className="hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                      >
+                        <Users className="size-4" />
+                        <span>Members</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
@@ -234,6 +245,21 @@ export function DashboardLayout() {
                       <span>Media</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setCurrentView("members")}
+                      isActive={currentView === "members"}
+                      tooltip="Members"
+                      className={cn(
+                        "hover:bg-slate-100 hover:text-slate-900 transition-colors",
+                        currentView === "members" &&
+                          "bg-blue-50 text-blue-900 font-semibold hover:bg-blue-100",
+                      )}
+                    >
+                      <Users className="size-4" />
+                      <span>Members</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -285,6 +311,8 @@ export function DashboardLayout() {
           )}
 
           {currentView === "media" && <MediaManager />}
+
+          {currentView === "members" && <MemberManager />}
         </SidebarInset>
       </div>
       <Toaster position="top-right" />
