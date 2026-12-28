@@ -181,6 +181,7 @@ export default $config({
         BLOG_STORAGE_BUCKET: blogStorage.name,
         MEDIA_ASSETS_TABLE: mediaAssetsTable.name,
         MEDIA_STORAGE_BUCKET: mediaStorage.name,
+        MEMBERS_TABLE: membersTable.name,
         COGNITO_USER_POOL_ID: userPool.id,
         COGNITO_USER_POOL_CLIENT_ID: userPoolClient.id,
       },
@@ -189,6 +190,7 @@ export default $config({
         blogStorage,
         mediaAssetsTable,
         mediaStorage,
+        membersTable,
         userPool,
       ],
     });

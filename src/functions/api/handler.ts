@@ -16,6 +16,8 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
+import { AdminProblem, memberAdmin } from "../../lib/members/admin";
+import { dynamoStore } from "../../lib/members/store";
 import { MAX_MEDIA_BYTES, mediaTypeOf } from "../../lib/media-types";
 import {
   isPublished,
@@ -570,6 +572,48 @@ async function handleMediaDelete(id: string) {
   };
 }
 
+// Members of both sites
+// GET    /api/admin/members                 all members
+// GET    /api/admin/members/activity        what members and admins did
+//        ?member=<id>                       the activity of one member
+// POST   /api/admin/members                 add a member
+// PUT    /api/admin/members/:id             change the status or the name
+// DELETE /api/admin/members/:id             delete the account
+async function handleMembers(
+  method: string,
+  id: string | undefined,
+  query: Record<string, string>,
+  body: any,
+  admin: string,
+) {
+  const members = memberAdmin(dynamoStore(process.env.MEMBERS_TABLE!), admin);
+  const answer = (data: object, statusCode = 200) => ({
+    statusCode,
+    body: JSON.stringify(data),
+  });
+
+  try {
+    if (method === "GET" && id === "activity") {
+      return answer({ activity: await members.activity(query.member) });
+    }
+    if (method === "GET" && !id) {
+      return answer({ members: await members.list() });
+    }
+    if (method === "POST" && !id) return answer(await members.add(body), 201);
+    if (method === "PUT" && id) return answer(await members.change(id, body));
+    if (method === "DELETE" && id) {
+      await members.remove(id);
+      return answer({ message: "Member deleted" });
+    }
+    return answer({ error: "Method not allowed" }, 405);
+  } catch (error) {
+    if (error instanceof AdminProblem) {
+      return answer({ error: error.message }, 400);
+    }
+    throw error;
+  }
+}
+
 // Helper function to verify Cognito access token using JWT verification
 // This is faster and more efficient than GetUserCommand (no API call needed)
 async function verifyCognitoToken(
@@ -647,6 +691,8 @@ export async function handler(event: any) {
     // Public routes (no auth required)
     const isPublicRoute = rawPath.startsWith("/api/public/");
 
+    let admin = "";
+
     // Check authentication for protected routes (all routes except login and public routes)
     if (!rawPath.startsWith("/api/admin/auth/login") && !isPublicRoute) {
       const token = extractToken(event);
@@ -681,6 +727,7 @@ export async function handler(event: any) {
           body: JSON.stringify({ error: "Forbidden: Admin access required" }),
         };
       }
+      admin = user.email;
     }
 
     let result: { statusCode: number; body: string } | undefined;
@@ -727,6 +774,14 @@ export async function handler(event: any) {
           body: JSON.stringify({ error: "Method not allowed" }),
         };
       }
+    } else if (/^\/api\/admin\/members(\/|$)/.test(rawPath)) {
+      result = await handleMembers(
+        method,
+        pathParts[3],
+        event.queryStringParameters ?? {},
+        body,
+        admin,
+      );
     } else if (rawPath.startsWith("/api/admin/media")) {
       if (method === "GET") {
         result = await handleMediaList();

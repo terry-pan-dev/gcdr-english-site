@@ -19,7 +19,7 @@ const DAY = 24 * HOUR;
 
 const LOGIN_TIME = 15 * MINUTE;
 export const SESSION_TIME = 30 * DAY;
-const ACTIVITY_TIME = 90 * DAY;
+export const ACTIVITY_TIME = 90 * DAY;
 
 const CODE_TRIES = 5;
 const EMAILS_PER_ADDRESS = 3; // each hour
@@ -39,8 +39,8 @@ export interface Member extends Item {
   email: string;
   name: string;
   status: MemberStatus;
-  /** The site where the member registered */
-  language: Language;
+  /** The site where the member registered. None if an admin added them. */
+  language?: Language;
   passwordHash?: string;
   createdAt: string;
   lastLoginAt?: string;
@@ -77,6 +77,16 @@ export class MemberProblem extends Error {
   constructor(public code: MemberError) {
     super(code);
   }
+}
+
+/** The name in its usual form, or null when it is not a usable name. */
+export function cleanName(value: unknown): string | null {
+  const name = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name && name.length <= 40 && !/[\p{Cc}\p{Cf}<>]/u.test(name)
+    ? name
+    : null;
 }
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -256,13 +266,8 @@ export function memberService(
       const email = cleanEmail(input.email);
       if (!email) throw new MemberProblem("email");
 
-      let name: string | undefined;
-      if (input.name !== undefined) {
-        name = String(input.name).replace(/\s+/g, " ").trim();
-        if (!name || name.length > 40 || /[\p{Cc}\p{Cf}<>]/u.test(name)) {
-          throw new MemberProblem("name");
-        }
-      }
+      const name = input.name === undefined ? undefined : cleanName(input.name);
+      if (name === null) throw new MemberProblem("name");
 
       await checkBot(input.bot);
       await limit(`emails from ${input.ip}`, EMAILS_PER_VISITOR, HOUR);

@@ -150,6 +150,9 @@ GET/POST         /api/admin/blogs
 GET/PUT/DELETE   /api/admin/blogs/:id
 GET/POST         /api/admin/media
 DELETE           /api/admin/media/:id
+GET/POST         /api/admin/members
+GET              /api/admin/members/activity
+PUT/DELETE       /api/admin/members/:id
 ```
 
 ---

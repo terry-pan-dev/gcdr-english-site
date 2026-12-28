@@ -11,6 +11,9 @@ import {
 import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
+import type { ActivityRow, MemberRow } from "./members/admin";
+
+export type { ActivityRow, MemberRow };
 
 // Cache for API base URL
 let apiBaseUrlCache: string | null = null;
@@ -460,6 +463,33 @@ export const blogApi = {
       method: "DELETE",
     });
   },
+};
+
+// Members of both sites
+export const memberApi = {
+  list: () => apiRequest<{ members: MemberRow[] }>("/api/admin/members"),
+
+  activity: (id?: string) =>
+    apiRequest<{ activity: ActivityRow[] }>(
+      `/api/admin/members/activity${id ? `?member=${encodeURIComponent(id)}` : ""}`,
+    ),
+
+  add: (member: { email: string; name: string }) =>
+    apiRequest<MemberRow>("/api/admin/members", {
+      method: "POST",
+      body: JSON.stringify(member),
+    }),
+
+  change: (id: string, changes: Partial<Pick<MemberRow, "status" | "name">>) =>
+    apiRequest<MemberRow>(`/api/admin/members/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(changes),
+    }),
+
+  delete: (id: string) =>
+    apiRequest<{ message: string }>(`/api/admin/members/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 // Media API
