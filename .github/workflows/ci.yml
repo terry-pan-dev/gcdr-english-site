@@ -236,7 +236,9 @@ jobs:
           SITE_URL: ${{ needs.deploy-sirius.outputs.chinese_url }}
         run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --output /dev/null "$SITE_URL"
 
-  # Deploy to Production: push to main or manual dispatch with production
+  # Deploy to Production: push to main or manual dispatch with production.
+  # As for Sirius, one deployment updates both sites. The two jobs after it
+  # check each site and show its address.
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
@@ -244,9 +246,10 @@ jobs:
     if: |
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_stage == 'prod')
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.url }}
+    environment: production
+    outputs:
+      english_url: ${{ steps.deploy.outputs.english_url }}
+      chinese_url: ${{ steps.deploy.outputs.chinese_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -288,21 +291,25 @@ jobs:
           if [ $EXIT_CODE -ne 0 ]; then
             exit $EXIT_CODE
           fi
-          URL=$(echo "$DEPLOY_OUTPUT" | grep -E "astro:\s*https?://" | sed -E 's/.*astro:\s*(https?:\/\/[^\s]+).*/\1/' | head -1)
-          if [ -z "$URL" ]; then
-            URL=$(echo "$DEPLOY_OUTPUT" | grep -oE "https?://[a-z0-9-]+\.cloudfront\.net[^\s]*" | head -1)
+          # The names come from the return value of run() in sst.config.ts
+          site_url() {
+            echo "$DEPLOY_OUTPUT" | sed -nE "s/^[[:space:]]*$1:[[:space:]]*(https:[^[:space:]]+).*/\1/p" | tail -1
+          }
+          ENGLISH_URL=$(site_url astro)
+          CHINESE_URL=$(site_url chineseSite)
+          if [ -z "$ENGLISH_URL" ] || [ -z "$CHINESE_URL" ]; then
+            echo "The deployment output does not show the address of each site"
+            exit 1
           fi
-          if [ -z "$URL" ]; then
-            URL=$(echo "$DEPLOY_OUTPUT" | grep -oE "https?://[^\s]+" | head -1)
-          fi
-          echo "url=$URL" >> $GITHUB_OUTPUT
+          echo "english_url=$ENGLISH_URL" >> "$GITHUB_OUTPUT"
+          echo "chinese_url=$CHINESE_URL" >> "$GITHUB_OUTPUT"
         env:
           ENV: prod
 
       # A deployment can succeed and still break the domain or certificate
       - name: Check the live site
         env:
-          DEPLOYED_URL: ${{ steps.deploy.outputs.url }}
+          DEPLOYED_URL: ${{ steps.deploy.outputs.english_url }}
         run: |
           # The deployment must own the domain. If it does not, the domain is
           # only a console setting, and a later deployment can remove it.
@@ -311,3 +318,29 @@ jobs:
             *) echo "The deployment did not set the domain gcdr.org.au"; exit 1 ;;
           esac
           curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors --output /dev/null https://gcdr.org.au/
+
+  production-english:
+    name: Deploy to Production English
+    runs-on: ubuntu-latest
+    needs: [deploy-production]
+    environment:
+      name: production-english
+      url: ${{ needs.deploy-production.outputs.english_url }}
+    steps:
+      - name: Check that the site opens
+        env:
+          SITE_URL: ${{ needs.deploy-production.outputs.english_url }}
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --output /dev/null "$SITE_URL"
+
+  production-chinese:
+    name: Deploy to Production Chinese
+    runs-on: ubuntu-latest
+    needs: [deploy-production]
+    environment:
+      name: production-chinese
+      url: ${{ needs.deploy-production.outputs.chinese_url }}
+    steps:
+      - name: Check that the site opens
+        env:
+          SITE_URL: ${{ needs.deploy-production.outputs.chinese_url }}
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --output /dev/null "$SITE_URL"
