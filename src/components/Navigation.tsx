@@ -214,6 +214,7 @@ export function Navigation() {
       name: t.nav.about,
       submenu: [
         { name: t.nav.gcdr, href: "/about" },
+        ...(isChinese ? [{ name: t.nav.buildings, href: "/about-gcdr" }] : []),
         { name: t.nav.teachers, href: "/dharma-masters" },
         //{ name: "Gallery", href: "/gallery" },
         { name: t.nav.volunteering, href: "/volunteering" },
@@ -247,6 +248,7 @@ export function Navigation() {
         { name: t.nav.masterHuaTalks, href: "/master-hua-talks" },
       ],
     },
+    ...(isChinese ? [{ name: t.nav.allPosts, href: "/all-posts" }] : []),
   ];
 
   const forceSolidNav = true;
@@ -290,7 +292,7 @@ export function Navigation() {
           <div className="hidden min-[800px]:block flex-[1]" />
 
           {/* ── Nav links ── */}
-          <div className="hidden min-[800px]:flex items-center gap-6 shrink-0">
+          <div className="hidden min-[800px]:flex items-center gap-4 lg:gap-6 shrink-0">
             {navLinks.map((link) => {
               const isActive =
                 link.href === activeHash ||

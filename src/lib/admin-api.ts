@@ -347,6 +347,8 @@ export const authApi = {
 // Blog API
 export interface BlogPost {
   id: string;
+  // No value: an English post from before the Chinese site
+  locale?: "en" | "zh";
   title: string;
   subtitle?: string;
   author: string;
