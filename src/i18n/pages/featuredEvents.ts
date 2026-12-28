@@ -20,4 +20,7 @@ export default {
   "Everyone is welcome to join us on New Year's Day. Come and ring the Shurangama Bell and make a wish for the new year, or join twelve hours of Shurangama Mantra recitation, praying for world peace and for the Buddha's teachings to remain in the world.":
     "元旦當天，歡迎大家來敲響楞嚴鐘，為新的一年許下心願；也歡迎參加十二小時的楞嚴咒持誦，祈求世界和平、正法久住。",
   "View event": "查看活動",
+  "Amitabha Buddha statue at Gold Coast Dharma Realm": "金岸法界的阿彌陀佛像",
+  "Guan Yin Bodhisattva at Gold Coast Dharma Realm": "金岸法界的觀音菩薩像",
+  "Ringing the Shurangama Bell at Gold Coast Dharma Realm": "金岸法界的楞嚴鐘",
 };

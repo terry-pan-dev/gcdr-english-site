@@ -32,6 +32,9 @@ export const zh: Messages = {
     sixPrinciples: "六大宗旨",
     whiteUniverse: "宇宙白",
     masterHuaTalks: "上人開示",
+    openMenu: "開啟選單",
+    closeMenu: "關閉選單",
+    language: "語言",
   },
   posts: {
     title: "文章匯總",

@@ -58,6 +58,7 @@ const main = isChinese
       h1, section > h2 { margin-left: calc(-1 * var(--heading-hang)); }
       h1 { font-size: var(--type-page-title-size); }
       p { margin-block: 1em; }
+      ${isChinese ? "& { font-family: var(--font-body); }" : ""}
     }`}
   ></style>
   <main>

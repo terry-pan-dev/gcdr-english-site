@@ -497,6 +497,8 @@ export function Navigation() {
             ref={langRef}
           >
             <button
+              aria-label={t.nav.language}
+              aria-expanded={isLangOpen}
               onClick={() => setIsLangOpen(!isLangOpen)}
               className="flex items-center gap-1.5 nav-link transition-colors"
               style={{ color: "var(--color-dark-text)" }}
@@ -534,7 +536,10 @@ export function Navigation() {
           {/* ── Mobile menu button — visible below 800px ── */}
           <div className="min-[800px]:hidden flex flex-1 justify-end">
             <button
+              className="flex size-11 items-center justify-center -mr-2.5"
               style={{ color: "var(--color-dark-text)" }}
+              aria-label={isMobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
+              aria-expanded={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -744,6 +749,7 @@ export function Navigation() {
               </span>
               <a
                 href={otherSite.href}
+                className="inline-flex min-h-11 items-center px-2 -mx-2"
                 style={{
                   color: "var(--color-dark-text)",
                   opacity: 0.7,

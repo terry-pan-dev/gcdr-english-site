@@ -6,6 +6,8 @@ export default {
   Archive: "上人照片集",
   "Other photographs": "其他照片",
   "Photograph at Gold Coast Dharma Realm": "金岸法界的照片",
+  "Venerable Master Hua": "宣化上人",
+  "Photograph from Venerable Master Hua": "宣化上人的照片",
   "Explore photographs of the temples, gardens and ceremonies at Gold Coast Dharma Realm, and browse the Venerable Master Hua archive.":
     "欣賞金岸法界的殿堂、花園和法會照片，以及宣化上人的照片集。",
   "The entrance to the Buddha Hall": "大殿入口",

@@ -591,7 +591,7 @@ export function WarningCentury() {
               世紀末警鐘
             </h1>
             <div className="h-1 w-24 bg-[#c9a050] mx-auto mb-6" />
-            <p className="type-subtitle text-xl md:text-2xl uppercase opacity-90">
+            <p className="type-subtitle text-xl md:text-2xl uppercase opacity-90 text-[#EBE9CF]">
               Warning of the Century
             </p>
             <p className="type-subtitle text-lg md:text-xl italic text-[#c9a050]/80 mt-4">
