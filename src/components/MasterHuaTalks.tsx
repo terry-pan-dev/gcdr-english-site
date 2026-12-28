@@ -118,7 +118,11 @@ export function MasterHuaTalks() {
               )}
             />
             <TeachingLink
-              href="https://www.cttbusa.org/talks_on_dharma/ultimate_bliss.htm"
+              href={
+                isChinese
+                  ? "https://www.drbachinese.org/online_reading/dharma_talks/kaishrlu-1/volume1-ce-03.htm"
+                  : "https://www.cttbusa.org/talks_on_dharma/ultimate_bliss.htm"
+              }
               title={tr("The Land of Ultimate Bliss Is Right Before Our Eyes")}
               detail={tr(
                 "A talk given June 14, 1958, at Western Bliss Garden Monastery, Hong Kong.",

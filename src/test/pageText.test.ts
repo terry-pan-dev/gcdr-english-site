@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { events } from "../data/events";
@@ -46,7 +46,13 @@ function textsOf(path: string) {
 }
 
 describe("Chinese text of the pages", () => {
-  const files = globSync("src/{components,data,pages}/**/*.{ts,tsx,astro}");
+  const files = ["src/components", "src/data", "src/pages"]
+    .flatMap((folder) =>
+      readdirSync(folder, { recursive: true, encoding: "utf8" }).map(
+        (name) => `${folder}/${name}`,
+      ),
+    )
+    .filter((name) => /\.(ts|tsx|astro)$/.test(name));
   const pages = files.flatMap((path) => {
     const found = textsOf(path);
     return found ? [{ path, ...found }] : [];

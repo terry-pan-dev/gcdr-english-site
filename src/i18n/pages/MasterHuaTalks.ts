@@ -7,17 +7,17 @@ export default {
   "The Buddhadharma Is in Practice, Not in Talking": "佛法在行不在說",
   "A talk given June 13, 1958, during a Guanyin Session at Western Bliss Garden Monastery, Hong Kong.":
     "1958 年 6 月 13 日，觀音七期間開示於香港西樂園寺。",
-  "The Land of Ultimate Bliss Is Right Before Our Eyes": "極樂世界就在目前",
+  "The Land of Ultimate Bliss Is Right Before Our Eyes": "極樂世界在眼前",
   "A talk given June 14, 1958, at Western Bliss Garden Monastery, Hong Kong.":
     "1958 年 6 月 14 日，開示於香港西樂園寺。",
-  "Don't Wait Till You're Thirsty to Dig a Well": "不要臨渴掘井",
+  "Don't Wait Till You're Thirsty to Dig a Well": "毋臨渴而掘井",
   "A talk given June 17, 1958, at Western Bliss Garden Monastery, Hong Kong.":
     "1958 年 6 月 17 日，開示於香港西樂園寺。",
   "To Study Buddhism, We Must Cultivate Precepts, Samadhi, and Wisdom":
     "學佛要修戒定慧",
   "From the same 1958 series of talks at Western Bliss Garden Monastery, Hong Kong.":
     "同為 1958 年在香港西樂園寺的系列開示。",
-  "Doing It Just Right Is the Middle Way": "恰到好處就是中道",
+  "Doing It Just Right Is the Middle Way": "恰到好處是中道",
   "On investigating Chan and the Middle Way.": "關於參禪和中道。",
   "The Greatest Thing in Life, Taking Refuge with the Triple Jewel":
     "人生最大的事：皈依三寶",
@@ -29,7 +29,7 @@ export default {
   "Why Should We Receive and Uphold the Five Precepts": "為什麼要受持五戒",
   "An instructional talk on the five precepts and why they matter.":
     "講解五戒的內容和重要性。",
-  "The Six Great Principles Are in Fact the Five Precepts": "六大宗旨就是五戒",
+  "The Six Great Principles Are in Fact the Five Precepts": "六大宗旨即是五戒",
   "Master Hua drawing the connection between the six principles and the five precepts.":
     "上人說明六大宗旨和五戒的關係。",
   "Questions & Answers": "問答",
