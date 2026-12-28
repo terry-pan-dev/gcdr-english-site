@@ -17,6 +17,14 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
 import { MAX_MEDIA_BYTES, mediaTypeOf } from "../../lib/media-types";
+import {
+  isPublished,
+  localeOf,
+  neighboursOf,
+  pageOfPosts,
+  publishedPosts,
+  type ListedPost,
+} from "../../lib/post-list";
 
 const dynamoClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -80,8 +88,25 @@ async function handleBlogList() {
   };
 }
 
+// The public pages use this list on each request, so keep it for a short time.
+// An edit in the dashboard is visible after this time at the latest.
+const LIST_CACHE_MS = 30_000;
+let listCache: { time: number; items: ListedPost[] } | null = null;
+
+async function cachedPosts(tableName: string): Promise<ListedPost[]> {
+  if (!listCache || Date.now() - listCache.time > LIST_CACHE_MS) {
+    const items = (await scanAll(tableName)) as ListedPost[];
+    listCache = { time: Date.now(), items };
+  }
+  return listCache.items;
+}
+
 // Public blog list - returns only published blogs (no auth required)
-async function handlePublicBlogList() {
+// ?locale=zh   posts of the Chinese site (default: English)
+// ?page=1      one page only, with total, categories and tags. Filters:
+//              pageSize, category, tag, search
+// ?legacyPath= the post that had this path on the old Chinese site
+async function handlePublicBlogList(query: Record<string, string>) {
   const tableName = process.env.BLOG_POSTS_TABLE;
   if (!tableName) {
     return {
@@ -90,33 +115,29 @@ async function handlePublicBlogList() {
     };
   }
 
-  const items = await scanAll(tableName);
+  const items = await cachedPosts(tableName);
+  const blogs = publishedPosts(items, localeOf(query));
 
-  // Filter only published blogs with current or past dates
-  const now = new Date();
-  const publishedBlogs = items.filter((blog: any) => {
-    if (!blog.publish) return false;
-    const postDate = new Date(blog.date);
-    postDate.setHours(0, 0, 0, 0);
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
-    return postDate <= today;
-  });
+  if (query.legacyPath) {
+    const found = blogs.filter((post) => post.legacyPath === query.legacyPath);
+    return { statusCode: 200, body: JSON.stringify({ blogs: found }) };
+  }
 
-  // Sort by pinned first, then by date (newest first)
-  publishedBlogs.sort((a: any, b: any) => {
-    const aPinned = a.pinned ?? false;
-    const bPinned = b.pinned ?? false;
-    if (aPinned !== bPinned) {
-      return bPinned ? 1 : -1;
-    }
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+  if (query.page) {
+    const result = pageOfPosts(blogs, {
+      page: Number.parseInt(query.page, 10) || 1,
+      pageSize: Math.min(
+        Math.max(Number.parseInt(query.pageSize, 10) || 12, 1),
+        50,
+      ),
+      category: query.category,
+      tag: query.tag,
+      search: query.search?.slice(0, 100),
+    });
+    return { statusCode: 200, body: JSON.stringify(result) };
+  }
 
-  return {
-    statusCode: 200,
-    body: JSON.stringify({ blogs: publishedBlogs }),
-  };
+  return { statusCode: 200, body: JSON.stringify({ blogs }) };
 }
 
 // Public blog get - returns single published blog (no auth required)
@@ -141,20 +162,8 @@ async function handlePublicBlogGet(id: string) {
     };
   }
 
-  // Check if blog is published
-  if (!result.Item.publish) {
-    return {
-      statusCode: 404,
-      body: JSON.stringify({ error: "Blog not found" }),
-    };
-  }
-
-  // Check if blog date is in the past
-  const postDate = new Date(result.Item.date);
-  postDate.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (postDate > today) {
+  // Only published blogs with a current or past date
+  if (!isPublished(result.Item as ListedPost)) {
     return {
       statusCode: 404,
       body: JSON.stringify({ error: "Blog not found" }),
@@ -175,7 +184,14 @@ async function handlePublicBlogGet(id: string) {
     }
   }
 
-  return { statusCode: 200, body: JSON.stringify(result.Item) };
+  const sameLocale = publishedPosts(
+    await cachedPosts(tableName),
+    localeOf(result.Item),
+  );
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ ...result.Item, ...neighboursOf(sameLocale, id) }),
+  };
 }
 
 async function handleBlogGet(id: string) {
@@ -242,6 +258,7 @@ async function handleBlogCreate(body: any) {
     seo,
     content,
   } = body;
+  const locale = localeOf(body);
 
   if (!title || !author || !category || !excerpt || !content) {
     return {
@@ -267,6 +284,7 @@ async function handleBlogCreate(body: any) {
   // Save to DynamoDB
   const blogItem = {
     id: blogId,
+    locale,
     title,
     subtitle: subtitle || "",
     author,
@@ -287,6 +305,7 @@ async function handleBlogCreate(body: any) {
   await docClient.send(
     new PutCommand({ TableName: tableName, Item: blogItem }),
   );
+  listCache = null;
 
   return { statusCode: 201, body: JSON.stringify(blogItem) };
 }
@@ -329,6 +348,7 @@ async function handleBlogUpdate(id: string, body: any) {
   // Update DynamoDB
   const updatedItem = {
     ...existing.Item,
+    ...(body.locale !== undefined && { locale: localeOf(body) }),
     ...(body.title !== undefined && { title: body.title }),
     ...(body.subtitle !== undefined && { subtitle: body.subtitle }),
     ...(body.author !== undefined && { author: body.author }),
@@ -348,6 +368,7 @@ async function handleBlogUpdate(id: string, body: any) {
   await docClient.send(
     new PutCommand({ TableName: tableName, Item: updatedItem }),
   );
+  listCache = null;
 
   return { statusCode: 200, body: JSON.stringify(updatedItem) };
 }
@@ -392,6 +413,8 @@ async function handleBlogDelete(id: string) {
   await docClient.send(
     new DeleteCommand({ TableName: tableName, Key: { id } }),
   );
+
+  listCache = null;
 
   return {
     statusCode: 200,
@@ -675,7 +698,7 @@ export async function handler(event: any) {
       if (method === "GET" && isIdRoute) {
         result = await handlePublicBlogGet(id);
       } else if (method === "GET") {
-        result = await handlePublicBlogList();
+        result = await handlePublicBlogList(event.queryStringParameters ?? {});
       } else {
         result = {
           statusCode: 405,

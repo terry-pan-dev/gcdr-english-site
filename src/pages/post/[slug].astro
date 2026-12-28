@@ -3,7 +3,9 @@ export const prerender = false;
 
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { BlogNavigation } from "../../components/BlogNavigation";
+import { htmlLang, isChinese, postsHref, t } from "../../i18n";
 import { renderPostHtml } from "../../lib/post-html";
+import { isPublished, localeOf } from "../../lib/post-list";
 
 const { slug } = Astro.params;
 
@@ -12,6 +14,8 @@ const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API
 
 // Fetch blog post from public API (which has S3 access)
 let post: any = null;
+let previousPost: any = null;
+let nextPost: any = null;
 let blogContent = "";
 let fetchError: string = ""; // For the server log only
 
@@ -26,14 +30,12 @@ if (apiBaseUrl) {
     if (response.ok) {
       const blogData = await response.json();
 
-      if (blogData && blogData.publish) {
-        // Check if blog date is in the past
-        const postDate = new Date(blogData.date);
-        postDate.setHours(0, 0, 0, 0);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+      // Each site shows only the posts in its own language
+      const isHere = localeOf(blogData) === (isChinese ? "zh" : "en");
+      if (isHere && isPublished(blogData)) {
+        previousPost = blogData.previous;
+        nextPost = blogData.next;
 
-        if (postDate <= today) {
           // Convert Markdown to safe HTML (the admin preview uses the same function)
           const rawContent = blogData.content || "";
           blogContent = renderPostHtml(rawContent);
@@ -57,7 +59,6 @@ if (apiBaseUrl) {
             body: blogContent,
             slug: blogData.id,
           };
-        }
       }
     } else {
       fetchError = `API returned ${response.status}`;
@@ -76,12 +77,12 @@ if (!post) {
   console.warn("Blog post not available:", fetchError || "not found or not published");
   return new Response(
     `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>Post not found - GCDR</title></head>
+<html lang="${htmlLang}">
+<head><meta charset="UTF-8"><title>${t.posts.notFound} - ${t.site.name}</title></head>
 <body>
-<h1>Post not found</h1>
-<p>This post does not exist or is not published.</p>
-<p><a href="/blog">Back to all posts</a></p>
+<h1>${t.posts.notFound}</h1>
+<p>${t.posts.notFoundText}</p>
+<p><a href="${postsHref}">${t.posts.notFoundBack}</a></p>
 </body>
 </html>`,
     {
@@ -91,59 +92,8 @@ if (!post) {
   );
 }
 
-// Get all published posts for navigation from public API
-let allPublishedPosts: any[] = [];
-try {
-  const listResponse = await fetch(`${apiBaseUrl}/api/public/blogs`);
-  if (listResponse.ok) {
-    const listData = await listResponse.json();
-    const blogs = listData.blogs || [];
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    allPublishedPosts = blogs
-      .filter((blog: any) => {
-        if (!blog.publish) return false;
-        const pDate = new Date(blog.date);
-        pDate.setHours(0, 0, 0, 0);
-        return pDate <= today;
-      })
-      .map((blog: any) => ({
-        id: blog.id,
-        data: {
-          title: blog.title,
-          date: new Date(blog.date),
-          author: blog.author,
-          category: blog.category,
-          excerpt: blog.excerpt,
-          image: blog.image,
-          featured: blog.featured,
-          pinned: blog.pinned,
-          tags: blog.tags || [],
-          publish: blog.publish,
-          seo: blog.seo,
-        },
-      }));
-  }
-} catch (error) {
-  console.warn("Could not fetch blogs for navigation:", error);
-}
-
-// Sort posts: pinned first, then by date (newest first)
-const sortedPosts = allPublishedPosts.sort((a, b) => {
-  const aPinned = a.data.pinned ?? false;
-  const bPinned = b.data.pinned ?? false;
-  if (aPinned !== bPinned) {
-    return bPinned ? 1 : -1;
-  }
-  return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-});
-
-// Find current post index
-const currentIndex = sortedPosts.findIndex((p) => p.id === post.id);
-const previousPost = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null;
-const nextPost = currentIndex < sortedPosts.length - 1 ? sortedPosts[currentIndex + 1] : null;
+// CloudFront can keep the page for a short time
+Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
 ---
 
 <BlogLayout post={post}>

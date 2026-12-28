@@ -39,8 +39,12 @@ export const siteConfig = {
     }),
     mdx(),
     sitemap({
-      // Exclude admin pages from sitemap
-      filter: (page) => !page.includes("/admin"),
+      // Exclude admin pages, and pages that only one of the sites has
+      filter: (page) =>
+        !page.includes("/admin") &&
+        !new RegExp(
+          process.env.PUBLIC_SITE_LOCALE === "zh" ? "/blog/$" : "/about-gcdr/$",
+        ).test(page),
     }),
   ],
   vite: {

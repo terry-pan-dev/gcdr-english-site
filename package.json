@@ -94,6 +94,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
+    "import:posts": "tsx scripts/wordpress/import-posts.ts",
     "typecheck": "astro check && tsc --noEmit",
     "ci": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test && pnpm run build",
     "deploy": "sst deploy --stage $ENV",

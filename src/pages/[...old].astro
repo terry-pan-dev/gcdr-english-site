@@ -1,0 +1,48 @@
+---
+// All addresses without a page. Links to the old Chinese site (gcdrchinese.com)
+// are in search engines and in messages of members, so they go to the new pages.
+export const prerender = false;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { isChinese, t } from "../i18n";
+import { legacyPathOf } from "../lib/post-list";
+
+const PAGES: Record<string, string> = {
+  "/關於金岸": "/about-gcdr",
+  "/portfolio/the-main-hall-of-gcdr": "/about-gcdr/main-hall",
+  "/portfolio/pagoda": "/about-gcdr/pagoda",
+  "/portfolio/wisdom-palace": "/about-gcdr/manjushri-hall",
+  "/portfolio/lotus-pool": "/about-gcdr/lotus-pond",
+  "/portfolio/dinning-room": "/about-gcdr/dining-hall",
+  "/portfolio/main-gate": "/about-gcdr/inner-gate",
+  "/portfolio/外山門": "/about-gcdr/outer-gate",
+};
+
+let target = "";
+if (isChinese) {
+  const path = legacyPathOf(Astro.url.pathname);
+  target = PAGES[path] ?? "";
+  // Posts of the old site have a Chinese path, or two or more parts
+  if (!target && (path.includes("/", 1) || /\p{Script=Han}/u.test(path))) {
+    const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API_BASE_URL || "";
+    try {
+      const query = new URLSearchParams({ locale: "zh", legacyPath: path });
+      const response = await fetch(`${apiBaseUrl}/api/public/blogs?${query}`);
+      const { blogs } = await response.json();
+      if (blogs?.[0]) target = `/post/${blogs[0].id}`;
+    } catch (error) {
+      console.error("Error finding an old address:", error);
+    }
+  }
+}
+if (target) return Astro.redirect(target, 301);
+Astro.response.status = 404;
+---
+
+<BaseLayout title={`${t.notFound.title} - ${t.site.name}`}>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <h1 class="type-page-title">{t.notFound.title}</h1>
+    <p class="type-body mt-4">{t.notFound.text}</p>
+    <a href="/" class="type-link inline-flex items-center min-h-11 mt-4">{t.notFound.home}</a>
+  </main>
+</BaseLayout>

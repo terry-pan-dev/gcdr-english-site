@@ -1,0 +1,65 @@
+name: Import Chinese posts
+
+# Copies the public posts of gcdrchinese.com to our tables. It is safe to run it
+# again (see scripts/wordpress/import-posts.ts). Use the staging site first.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Site"
+        required: true
+        type: choice
+        options:
+          - sirius
+          - prod
+      write:
+        description: "Write the posts (off: read and convert only)"
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: import-posts-${{ inputs.stage }}
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    name: Import
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.stage == 'prod' && 'production' || 'sirius' }}
+    env:
+      STAGE: ${{ inputs.stage }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read and convert only
+        if: ${{ !inputs.write }}
+        run: pnpm run import:posts
+
+      - name: Configure AWS credentials
+        if: ${{ inputs.write }}
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ inputs.stage == 'prod' && secrets.AWS_ACCESS_KEY_ID_PRODUCTION || secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ inputs.stage == 'prod' && secrets.AWS_SECRET_ACCESS_KEY_PRODUCTION || secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ inputs.stage == 'prod' && 'us-east-1' || 'ap-southeast-2' }}
+
+      - name: Import the posts
+        if: ${{ inputs.write }}
+        run: pnpm exec sst shell --stage "$STAGE" -- pnpm run import:posts --write

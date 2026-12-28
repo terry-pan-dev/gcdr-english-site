@@ -1,0 +1,53 @@
+---
+// 關於金岸: the buildings of the monastery. Only on the Chinese site.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BuildingCard from "../../components/BuildingCard.astro";
+import PhotoSlides from "../../components/PhotoSlides.astro";
+import { buildings, introduction, videos } from "../../data/buildings";
+import { isChinese, t } from "../../i18n";
+
+if (!isChinese) return Astro.redirect("/about");
+
+const slides = buildings.flatMap(({ id, name, alt, slide }) =>
+  slide ? [{ ...slide, alt, title: name, href: `/about-gcdr/${id}` }] : [],
+);
+---
+
+<BaseLayout title={`${t.buildings.title} - ${t.site.name}`} description={introduction}>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20">
+    <h1 class="type-page-title">{t.buildings.title}</h1>
+    <p class="type-body mt-6 mb-10">{introduction}</p>
+
+    <PhotoSlides
+      label={t.buildings.title}
+      slides={slides}
+      sizes="(min-width: 1152px) 1088px, 100vw"
+    />
+
+    <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        buildings.map((building, index) => (
+          <li class:list={[index === 0 && "sm:col-span-full"]}>
+            <BuildingCard building={building} wide={index === 0} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-16 grid gap-6 md:grid-cols-2">
+      {
+        videos.map(({ title, src }) => (
+          <figure>
+            <video
+              src={src}
+              controls
+              preload="metadata"
+              class="w-full aspect-video rounded-lg bg-dark-bg"
+            />
+            <figcaption class="mt-2 text-sm text-[var(--muted-foreground)]">{title}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </main>
+</BaseLayout>

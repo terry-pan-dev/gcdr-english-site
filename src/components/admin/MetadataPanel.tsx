@@ -1,10 +1,18 @@
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Switch } from "../ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { Info } from "lucide-react";
 import type { BlogPost } from "../../lib/admin-api";
+import { localeOf } from "../../lib/post-list";
 import { CategoryCombobox } from "./CategoryCombobox";
 import { TagsMultiSelect } from "./TagsMultiSelect";
 import { ImageSelector } from "./ImageSelector";
@@ -23,6 +31,11 @@ interface FieldInfo {
 }
 
 const fieldInfoMap: Record<string, FieldInfo> = {
+  locale: {
+    important: true,
+    whereShown: "The post is only on the site that you select",
+    affectsPublish: true,
+  },
   title: {
     important: true,
     whereShown: "Blog post header, blog listing page, SEO",
@@ -176,6 +189,27 @@ export function MetadataPanel({
     <div className="h-full overflow-auto p-6 space-y-4">
       {/* Basic Information Section */}
       <div className="space-y-4">
+        <div className="space-y-2">
+          <FieldLabel htmlFor="locale" fieldKey="locale">
+            Website *
+          </FieldLabel>
+          <Select
+            value={localeOf(metadata)}
+            onValueChange={(value) => updateField("locale", value)}
+          >
+            <SelectTrigger
+              id="locale"
+              className="border-2 border-slate-300 bg-white shadow-sm"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="zh">Chinese site (中文)</SelectItem>
+              <SelectItem value="en">English site</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="space-y-2">
           <FieldLabel htmlFor="title" fieldKey="title">
             Title *

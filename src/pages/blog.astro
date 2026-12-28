@@ -9,7 +9,10 @@ import { Footer } from "../components/Footer";
 import { BlogList } from "../components/BlogList";
 import SiteFonts from "../components/SiteFonts.astro";
 import { getPrimaryFontFamily } from "../config/fonts";
-import { htmlLang } from "../i18n";
+import { htmlLang, isChinese, postsHref } from "../i18n";
+
+// The Chinese site has its own list of posts
+if (isChinese) return Astro.redirect(postsHref);
 
 const primaryFont = getPrimaryFontFamily();
 
