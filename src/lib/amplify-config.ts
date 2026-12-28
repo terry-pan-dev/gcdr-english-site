@@ -1,5 +1,5 @@
 // AWS Amplify configuration module
-// Initializes Amplify with Cognito UserPool and IdentityPool configuration
+// Initializes Amplify with Cognito UserPool configuration
 
 import { Amplify } from "aws-amplify";
 import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
@@ -14,12 +14,10 @@ let configRetryPromise: Promise<boolean> | null = null;
 const loadCognitoConfig = (): {
   userPoolId: string;
   clientId: string;
-  identityPoolId: string;
   region: string;
 } | null => {
   let userPoolId = "";
   let clientId = "";
-  let identityPoolId = "";
   let region = "ap-southeast-2";
 
   // Try to get from window first (injected by Astro pages)
@@ -27,7 +25,6 @@ const loadCognitoConfig = (): {
     const win = window as any;
     userPoolId = win.__COGNITO_USER_POOL_ID__ || "";
     clientId = win.__COGNITO_USER_POOL_CLIENT_ID__ || "";
-    identityPoolId = win.__COGNITO_IDENTITY_POOL_ID__ || "";
     region = win.__AWS_REGION__ || "ap-southeast-2";
   }
 
@@ -38,16 +35,13 @@ const loadCognitoConfig = (): {
   if (!clientId) {
     clientId = import.meta.env.PUBLIC_COGNITO_USER_POOL_CLIENT_ID || "";
   }
-  if (!identityPoolId) {
-    identityPoolId = import.meta.env.PUBLIC_COGNITO_IDENTITY_POOL_ID || "";
-  }
   if (!region || region === "ap-southeast-2") {
     region = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
   }
 
-  // UserPool ID and Client ID are required, Identity Pool is optional
+  // UserPool ID and Client ID are required
   if (userPoolId && clientId) {
-    return { userPoolId, clientId, identityPoolId, region };
+    return { userPoolId, clientId, region };
   }
 
   // Return null if required config not available yet
@@ -95,7 +89,7 @@ const waitForWindowGlobals = async (
 };
 
 /**
- * Configures AWS Amplify with Cognito UserPool and IdentityPool (synchronous)
+ * Configures AWS Amplify with Cognito UserPool (synchronous)
  * This should be called before using any Amplify Auth methods
  * Safe to call multiple times (will only configure once)
  */
@@ -118,7 +112,6 @@ export const configureAmplify = (): boolean => {
       console.log("Configuring Amplify with:", {
         userPoolId: config.userPoolId,
         clientId: config.clientId ? "***" : "missing",
-        identityPoolId: config.identityPoolId || "(not set)",
         region: config.region,
       });
     }
@@ -132,10 +125,9 @@ export const configureAmplify = (): boolean => {
       aws_user_pools_web_client_id: config.clientId,
     };
 
-    // Add identity pool if available
-    if (config.identityPoolId) {
-      amplifyConfig.aws_cognito_identity_pool_id = config.identityPoolId;
-    }
+    // Do not add the identity pool. With it, Amplify gets temporary AWS
+    // credentials on each page load (two more requests), and nothing uses them:
+    // the API uses the access token, and uploads use presigned URLs.
 
     if (shouldShowDebugLogs()) {
       console.log(

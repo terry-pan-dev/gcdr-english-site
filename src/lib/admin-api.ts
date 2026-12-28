@@ -1,13 +1,7 @@
 // API client for admin dashboard
 // Note: API URLs will be injected from SST config at runtime
 
-import {
-  signIn,
-  signOut,
-  getCurrentUser,
-  fetchAuthSession,
-  fetchUserAttributes,
-} from "aws-amplify/auth";
+import { signIn, signOut, fetchAuthSession } from "aws-amplify/auth";
 import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
@@ -86,11 +80,23 @@ const getApiUrl = async (endpoint: string): Promise<string> => {
 };
 
 /**
- * Gets the access token from Amplify session
- * Also sets a cookie for server-side middleware to read
+ * Writes the access token to a cookie, so that the server middleware can read it.
  *
  * Security: Cookie uses SameSite=Strict, Secure flag (HTTPS only), and 1-hour expiration
  * Note: HttpOnly cannot be set via JavaScript - consider server-side token handling for production
+ */
+const setTokenCookie = (token: string): void => {
+  // Cognito access tokens expire in 1 hour by default, so match that
+  const expires = new Date(Date.now() + 60 * 60 * 1000);
+  const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+  // Use SameSite=Strict for admin routes to prevent CSRF
+  // Path restricted to /admin to limit cookie scope
+  document.cookie = `cognito_access_token=${token}; expires=${expires.toUTCString()}; path=/admin; SameSite=Strict${secureFlag}`;
+};
+
+/**
+ * Gets the access token from Amplify session
+ * Also sets a cookie for server-side middleware to read
  */
 export const getAuthToken = async (): Promise<string | null> => {
   if (typeof window === "undefined") return null;
@@ -98,25 +104,11 @@ export const getAuthToken = async (): Promise<string | null> => {
   try {
     ensureAmplifyConfigured();
     const session = await fetchAuthSession();
+    const token = session.tokens?.accessToken.toString();
+    if (!token) return null;
 
-    if (session.tokens?.accessToken) {
-      const token = session.tokens.accessToken.toString();
-
-      // Set secure cookie for server-side middleware to read
-      // Cognito access tokens expire in 1 hour by default, so match that
-      const expires = new Date();
-      expires.setTime(expires.getTime() + 60 * 60 * 1000); // 1 hour (matches Cognito access token expiration)
-
-      const isSecure = window.location.protocol === "https:";
-      const secureFlag = isSecure ? "; Secure" : "";
-      // Use SameSite=Strict for admin routes to prevent CSRF
-      // Path restricted to /admin to limit cookie scope
-      document.cookie = `cognito_access_token=${token}; expires=${expires.toUTCString()}; path=/admin; SameSite=Strict${secureFlag}`;
-
-      return token;
-    }
-
-    return null;
+    setTokenCookie(token);
+    return token;
   } catch (error) {
     console.error("Error getting auth token:", error);
     return null;
@@ -329,58 +321,25 @@ export const authApi = {
     }
   },
 
-  isAuthenticated: async (): Promise<boolean> => {
+  /**
+   * Reads the stored session and, for an admin, prepares the cookie that the
+   * dashboard page needs. Uses the network only when the token must be renewed.
+   * For the user interface only. The server makes the real check.
+   */
+  openAdminSession: async (): Promise<"admin" | "not-admin" | "none"> => {
     try {
       ensureAmplifyConfigured();
-      await getCurrentUser();
-      return true;
-    } catch (_error) {
-      return false;
-    }
-  },
+      const { tokens } = await fetchAuthSession();
+      if (!tokens) return "none";
+      if (!isAdminClaims(tokens.accessToken.payload)) return "not-admin";
 
-  /** For the user interface only. The server makes the real check. */
-  isAdmin: async (): Promise<boolean> => {
-    try {
-      ensureAmplifyConfigured();
-      const session = await fetchAuthSession();
-      return isAdminClaims(session.tokens?.accessToken.payload ?? {});
-    } catch (_error) {
-      return false;
-    }
-  },
-
-  getCurrentUser: async (): Promise<{ email: string } | null> => {
-    try {
-      ensureAmplifyConfigured();
-
-      // Get current user from Amplify
-      const user = await getCurrentUser();
-
-      if (!user) {
-        if (shouldShowDebugLogs()) {
-          console.log("getCurrentUser: No user found");
-        }
-        return null;
-      }
-
-      // Fetch user attributes to get email
-      const attributes = await fetchUserAttributes();
-      const email = attributes.email || user.username || "";
-
-      if (!email) {
-        if (shouldShowDebugLogs()) {
-          console.error("getCurrentUser: No email found in user");
-        }
-        return null;
-      }
-
-      return { email };
-    } catch (error: any) {
+      setTokenCookie(tokens.accessToken.toString());
+      return "admin";
+    } catch (error) {
       if (shouldShowDebugLogs()) {
-        console.error("getCurrentUser: Exception:", error?.message || error);
+        console.error("openAdminSession:", error);
       }
-      return null;
+      return "none";
     }
   },
 };
