@@ -10,6 +10,7 @@ import {
 } from "aws-amplify/auth";
 import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
+import { isAdminClaims } from "./admin-access";
 
 // Cache for API base URL
 let apiBaseUrlCache: string | null = null;
@@ -333,6 +334,17 @@ export const authApi = {
       ensureAmplifyConfigured();
       await getCurrentUser();
       return true;
+    } catch (_error) {
+      return false;
+    }
+  },
+
+  /** For the user interface only. The server makes the real check. */
+  isAdmin: async (): Promise<boolean> => {
+    try {
+      ensureAmplifyConfigured();
+      const session = await fetchAuthSession();
+      return isAdminClaims(session.tokens?.accessToken.payload ?? {});
     } catch (_error) {
       return false;
     }

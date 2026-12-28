@@ -6,6 +6,7 @@ declare namespace App {
     user?: {
       email: string;
       sub: string;
+      isAdmin: boolean;
     };
     authenticated?: boolean;
   }

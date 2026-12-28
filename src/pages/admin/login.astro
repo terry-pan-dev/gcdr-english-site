@@ -3,6 +3,7 @@ export const prerender = false;
 
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import { LoginForm } from "../../components/admin/LoginForm";
+import { safeAdminRedirect } from "../../lib/admin-access";
 
 // The LoginForm component handles authentication client-side using Cognito
 
@@ -14,8 +15,9 @@ const cognitoClientId = import.meta.env.PUBLIC_COGNITO_USER_POOL_CLIENT_ID || ""
 const cognitoIdentityPoolId = import.meta.env.PUBLIC_COGNITO_IDENTITY_POOL_ID || "";
 const awsRegion = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
 
-// Get redirect parameter if user was redirected here from a protected route
-const redirectTo = Astro.url.searchParams.get("redirect") || "/admin/dashboard";
+// Get redirect parameter if user was redirected here from a protected route.
+// This value comes from the address, so it must be checked before it goes in the page.
+const redirectTo = safeAdminRedirect(Astro.url.searchParams.get("redirect"));
 ---
 
 <AdminLayout title="Admin Login - GCDR">

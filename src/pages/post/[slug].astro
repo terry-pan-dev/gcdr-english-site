@@ -16,24 +16,18 @@ const { slug } = Astro.params;
 // Get API base URL from environment - handle both build-time and runtime
 const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API_BASE_URL || "";
 
-// Debug: Log the API URL
-console.log("API Base URL:", apiBaseUrl);
-console.log("Slug:", slug);
-
 // Fetch blog post from public API (which has S3 access)
 let post: any = null;
 let blogContent = "";
-let fetchError: string = ""; // Used in error page template below
+let fetchError: string = ""; // For the server log only
 
 // Only fetch if we have a valid API URL
 if (apiBaseUrl) {
   try {
-    const fetchUrl = `${apiBaseUrl}/api/public/blogs/${slug}`;
-    console.log("Fetching from:", fetchUrl);
+    const fetchUrl = `${apiBaseUrl}/api/public/blogs/${encodeURIComponent(slug ?? "")}`;
 
     // Fetch single blog with content from public API
     const response = await fetch(fetchUrl);
-    console.log("Response status:", response.status);
 
     if (response.ok) {
       const blogData = await response.json();
@@ -83,27 +77,23 @@ if (apiBaseUrl) {
 }
 
 if (!post) {
-  // Instead of redirecting, show an error page so we can debug
-  // Ensure fetchError is recognized as used by TypeScript
-  const errorMessage = fetchError || "Post not found or not published";
-  // Use errorMessage to avoid TypeScript warning
-  void errorMessage;
+  // Do not print the slug or the error here. The slug comes from the address,
+  // so it can contain HTML.
+  console.warn("Blog post not available:", fetchError || "not found or not published");
   return new Response(
     `<!DOCTYPE html>
-<html>
-<head><title>Blog Error</title></head>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Post not found - GCDR</title></head>
 <body>
-<h1>Blog Post Not Found</h1>
-<p>Slug: ${slug}</p>
-<p>API URL: ${apiBaseUrl || "(not set)"}</p>
-<p>Error: ${errorMessage}</p>
-<p><a href="/blog">Back to Content</a></p>
+<h1>Post not found</h1>
+<p>This post does not exist or is not published.</p>
+<p><a href="/blog">Back to all posts</a></p>
 </body>
 </html>`,
     {
       status: 404,
-      headers: { "Content-Type": "text/html" },
-    }
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    },
   );
 }
 

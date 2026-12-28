@@ -2,6 +2,7 @@
 // Uses AWS Cognito JWT verification for fast, local token validation
 
 import { CognitoJwtVerifier } from "aws-jwt-verify";
+import { isAdminClaims } from "./admin-access";
 
 // Get Cognito config from environment (works in both Node.js and Astro contexts)
 const getCognitoConfig = () => {
@@ -60,6 +61,7 @@ const getJwtVerifier = () => {
 export interface VerifiedUser {
   email: string;
   sub: string;
+  isAdmin: boolean;
 }
 
 /**
@@ -99,7 +101,7 @@ export async function verifyCognitoToken(
       return null;
     }
 
-    return { email, sub };
+    return { email, sub, isAdmin: isAdminClaims(payload) };
   } catch (error: any) {
     // Handle specific error types
     if (

@@ -7,6 +7,10 @@ import {
   configureAmplifyAsync,
 } from "../../lib/amplify-config";
 import { shouldShowDebugLogs } from "../../lib/env";
+import { safeAdminRedirect } from "../../lib/admin-access";
+
+const NOT_ADMIN_MESSAGE =
+  "This account does not have admin access. Ask an administrator to add it, then log in again.";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -64,12 +68,17 @@ export function LoginForm() {
 
         // Verify token is still valid by getting current user
         const user = await authApi.getCurrentUser();
-        if (user) {
+        if (user && !(await authApi.isAdmin())) {
+          // The server refuses this user, so a redirect would cause a loop.
+          // Sign out, so that the next login gets a token with the new role.
+          await authApi.logout();
+          setError(NOT_ADMIN_MESSAGE);
+          setCheckingAuth(false);
+        } else if (user) {
           // User is authenticated - redirect to dashboard or originally requested page
           // Clear any loop detection flags first
           sessionStorage.removeItem("__auth_loop_detected__");
-          const redirectTo =
-            (window as any).__REDIRECT_TO__ || "/admin/dashboard";
+          const redirectTo = safeAdminRedirect((window as any).__REDIRECT_TO__);
           if (shouldShowDebugLogs()) {
             console.log(
               "LoginForm: User authenticated, redirecting to:",
@@ -129,7 +138,10 @@ export function LoginForm() {
 
         // Verify the session is established before redirecting
         const user = await authApi.getCurrentUser();
-        if (user) {
+        if (user && !(await authApi.isAdmin())) {
+          await authApi.logout();
+          setError(NOT_ADMIN_MESSAGE);
+        } else if (user) {
           // Explicitly set the authentication cookie before redirecting
           // This ensures server-side middleware can read it
           const token = await getAuthToken();
@@ -158,8 +170,7 @@ export function LoginForm() {
             Date.now().toString(),
           );
 
-          const redirectTo =
-            (window as any).__REDIRECT_TO__ || "/admin/dashboard";
+          const redirectTo = safeAdminRedirect((window as any).__REDIRECT_TO__);
           window.location.href = redirectTo;
         } else {
           if (shouldShowDebugLogs()) {
