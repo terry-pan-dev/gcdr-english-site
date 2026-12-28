@@ -1,0 +1,42 @@
+---
+import { Image } from "astro:assets";
+import type { Building } from "../data/buildings";
+import { t } from "../i18n";
+
+interface Props {
+  building: Building;
+  // One wide card: photo at the left, text at the right
+  wide?: boolean;
+}
+
+const { building, wide = false } = Astro.props;
+---
+
+<a
+  href={`/about-gcdr/${building.id}`}
+  class:list={[
+    "group flex h-full flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] transition-shadow hover:shadow-lg",
+    wide && "md:grid md:grid-cols-[3fr_2fr]",
+  ]}
+>
+  <div class:list={["aspect-[4/3] overflow-hidden", wide && "md:relative md:aspect-auto md:min-h-96"]}>
+    <Image
+      src={building.photo}
+      alt={building.alt}
+      widths={[480, 800, 1200]}
+      sizes={wide
+        ? "(min-width: 1152px) 660px, (min-width: 768px) 60vw, 100vw"
+        : "(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw"}
+      loading="lazy"
+      class:list={[
+        "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105",
+        wide && "md:absolute md:inset-0",
+      ]}
+    />
+  </div>
+  <div class:list={["flex flex-1 flex-col p-5", wide && "md:justify-center md:p-10"]}>
+    <h2 class:list={[wide ? "type-section-title" : "type-subtitle"]}>{building.name}</h2>
+    <p class:list={["type-body", wide ? "mt-4" : "mt-2 line-clamp-3"]}>{building.summary}</p>
+    <span class:list={["type-link pt-4", !wide && "mt-auto"]}>{t.buildings.readMore}</span>
+  </div>
+</a>

@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import ReloadMedia from "../components/ReloadMedia.astro";
 import "../styles/globals.css";
 import "../styles/blog-content.css";
 import { Navigation } from "../components/Navigation";
@@ -53,6 +54,7 @@ const socialImageURL = post.data.image
     <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter fallback="swap" />
+    <ReloadMedia />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />

@@ -55,7 +55,12 @@ export const zh: Messages = {
   },
   buildings: {
     title: "關於金岸",
-    readMore: "閱讀全文",
+    readMore: "了解更多",
+    photos: "照片",
+    others: "其他建築",
+    back: "返回關於金岸",
+    previousPhoto: "上一張",
+    nextPhoto: "下一張",
   },
   notFound: {
     title: "找不到頁面",

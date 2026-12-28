@@ -54,6 +54,11 @@ export const en = {
   buildings: {
     title: "The Buildings of GCDR",
     readMore: "Read more",
+    photos: "Photos",
+    others: "Other buildings",
+    back: "Back to the buildings",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
   },
   notFound: {
     title: "Page not found",

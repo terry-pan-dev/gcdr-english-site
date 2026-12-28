@@ -3,10 +3,13 @@ import type { ImageMetadata } from "astro";
 import diningHall from "@/assets/buildings/dining-hall.webp";
 import innerGate from "@/assets/buildings/inner-gate.webp";
 import lotusPond from "@/assets/buildings/lotus-pond.webp";
+import lotusSlide from "@/assets/buildings/slide-lotus.webp";
 import mainHall from "@/assets/buildings/main-hall.webp";
+import mainHallSlide from "@/assets/buildings/main-hall/02.webp";
 import manjushriHall from "@/assets/buildings/manjushri-hall.webp";
 import outerGate from "@/assets/buildings/outer-gate.webp";
 import pagoda from "@/assets/buildings/pagoda.webp";
+import pagodaSlide from "@/assets/buildings/pagoda/07.webp";
 import diningHallText from "./dining-hall.md?raw";
 import innerGateText from "./inner-gate.md?raw";
 import lotusPondText from "./lotus-pond.md?raw";
@@ -15,13 +18,27 @@ import manjushriHallText from "./manjushri-hall.md?raw";
 import outerGateText from "./outer-gate.md?raw";
 import pagodaText from "./pagoda.md?raw";
 
+// The photos of a building are in src/assets/buildings/<id>/, in this order
+const galleryFiles = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/buildings/*/*.webp",
+  { eager: true },
+);
+
+export const photosOf = (id: string): ImageMetadata[] =>
+  Object.keys(galleryFiles)
+    .filter((path) => path.includes(`/buildings/${id}/`))
+    .sort()
+    .map((path) => galleryFiles[path].default);
+
 export interface Building {
   id: string;
   name: string;
   photo: ImageMetadata;
   alt: string;
-  // Shown before a long text, which the visitor can open
-  summary?: string;
+  // Short text for the overview and the sidebar
+  summary: string;
+  // Photo and verse for the slides on the overview
+  slide?: { photo: ImageMetadata; verse: [string, string] };
   text: string;
   facts: [string, string][];
 }
@@ -32,6 +49,10 @@ export const buildings: Building[] = [
     name: "金岸大殿",
     photo: mainHall,
     alt: "傍晚時分亮燈的金岸大殿",
+    slide: {
+      photo: mainHallSlide,
+      verse: ["金岸印海說無言衍妙旨", "法界含虛覺實相證真如"],
+    },
     summary:
       "大殿的靈感來源於鑒真和尚建於唐代的招提寺金堂，採用鋼木混合結構，側面採用透光設計，上覆飛鳥瓦。殿內供奉銅鑄華嚴三聖：中央為毗盧遮那佛，左邊為文殊師利菩薩，右邊為普賢菩薩，造像為唐洛陽龍門石窟風格。",
     text: mainHallText,
@@ -39,8 +60,10 @@ export const buildings: Building[] = [
       ["日期", "2016–2017"],
       ["設計師", "Michael Chen"],
       ["施工方", "Bruce Clark"],
+      ["佛像", "華嚴三聖"],
       ["結構", "鋼木混合"],
       ["材料", "飛鳥瓦片、硬木、昆士蘭大理石"],
+      ["設計靈感", "鑒真和尚所建招提寺金堂"],
     ],
   },
   {
@@ -48,6 +71,7 @@ export const buildings: Building[] = [
     name: "舍利塔",
     photo: pagoda,
     alt: "藍天下的金色舍利塔",
+    slide: { photo: pagodaSlide, verse: ["誰建浮圖禮大千", "靈光遙於白雲連"] },
     summary:
       "金剛舍利塔內供奉宣公上人舍利，塔身外刻《金剛般若波羅蜜經》全文。塔的制式以古印度形制為主，通體金色，於2022年落成。",
     text: pagodaText,
@@ -63,11 +87,14 @@ export const buildings: Building[] = [
     name: "文殊殿",
     photo: manjushriHall,
     alt: "文殊殿內供奉的華嚴三聖",
+    summary:
+      "金岸法界歷史最悠久的建築。前殿為圖書館，後殿供奉華嚴三聖，並藏有趙城金藏與龍藏兩部大藏經。",
     text: manjushriHallText,
     facts: [
       ["日期", "2021年10月"],
       ["前身", "金岸法界佛殿"],
       ["建築", "磚木混合結構"],
+      ["佛像", "華嚴三聖"],
       ["藏書", "龍藏、趙城金藏"],
     ],
   },
@@ -76,10 +103,14 @@ export const buildings: Building[] = [
     name: "蓮花池",
     photo: lotusPond,
     alt: "蓮花池中盛開的粉紅色蓮花",
+    summary:
+      "蓮花池呈不規則寶葫蘆狀，以小溪與瀑布相連。池邊有漢白玉佛像和鄰水亭，可供經行和靜坐。",
+    slide: { photo: lotusSlide, verse: ["彼佛眾會咸清淨", "我時於勝蓮華生"] },
     text: lotusPondText,
     facts: [
       ["日期", "2020年4月"],
       ["施工方", "Patrick Handley Waterscapes"],
+      ["防水方式", "防水膜"],
       ["材質", "青石、火山石"],
     ],
   },
@@ -88,6 +119,7 @@ export const buildings: Building[] = [
     name: "五觀堂",
     photo: diningHall,
     alt: "五觀堂內整齊排列的長桌",
+    slide: { photo: diningHall, verse: ["常樂柔和忍辱法", "安住慈悲喜舍中"] },
     summary:
       "新五觀堂於2020年落成，內部可容200人過堂。五觀堂是佛教寺院中大眾吃飯的地方，也叫做齋堂。",
     text: diningHallText,
@@ -104,6 +136,9 @@ export const buildings: Building[] = [
     name: "內山門",
     photo: innerGate,
     alt: "半圓形拱門的內山門與四大天王像",
+    summary:
+      "半圓形的拱門融合典雅和現代，象徵佛教圓融無礙的精神。門前的四大天王像和道旁二十盞石燈，都來自浙江台州。",
+    slide: { photo: innerGate, verse: ["真佛不從心外覓", "此身即是真道場"] },
     text: innerGateText,
     facts: [
       ["日期", "2022年6月"],

@@ -1,0 +1,13 @@
+---
+// A link opens the next page without a full reload (ClientRouter). The browser
+// refuses to load a video or sound that comes into the page in this way, so
+// tell it to load them again.
+---
+
+<script>
+  document.addEventListener("astro:after-swap", () => {
+    document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => {
+      if (media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || media.error) media.load();
+    });
+  });
+</script>
