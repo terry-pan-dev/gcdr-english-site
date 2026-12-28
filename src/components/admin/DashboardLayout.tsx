@@ -4,6 +4,7 @@ import { BlogEditor } from "./BlogEditor";
 import { MediaManager } from "./MediaManager";
 import type { BlogPost } from "../../lib/admin-api";
 import { authApi, blogApi } from "../../lib/admin-api";
+import { LOGIN_REDIRECT_KEY } from "../../lib/admin-access";
 import {
   Sidebar,
   SidebarContent,
@@ -65,7 +66,9 @@ export function DashboardLayout() {
   };
 
   useEffect(() => {
-    // Load blogs on mount - authentication is already verified by AdminPageWrapper
+    // The server accepted the login, so the login page needs no loop check.
+    sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
+    // Load blogs on mount - authentication is already verified by the middleware
     loadBlogs();
   }, []);
 

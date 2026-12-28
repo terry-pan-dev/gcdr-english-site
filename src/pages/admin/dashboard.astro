@@ -2,17 +2,16 @@
 export const prerender = false;
 
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { AdminDashboardWrapper } from "../../components/admin/AdminDashboardWrapper";
+import { DashboardLayout } from "../../components/admin/DashboardLayout";
 
-// Client-side authentication will handle security
-// The AdminDashboardWrapper component handles auth and renders DashboardLayout
+// The middleware checks the token and the admin group before this page renders,
+// so the browser does not check them again.
 
 // Get API base URL and Cognito config from environment variables
 // SST will inject this at build/deploy time
 const apiBaseUrl = import.meta.env.PUBLIC_API_BASE_URL || "";
 const cognitoUserPoolId = import.meta.env.PUBLIC_COGNITO_USER_POOL_ID || "";
 const cognitoClientId = import.meta.env.PUBLIC_COGNITO_USER_POOL_CLIENT_ID || "";
-const cognitoIdentityPoolId = import.meta.env.PUBLIC_COGNITO_IDENTITY_POOL_ID || "";
 const awsRegion = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
 ---
 
@@ -23,7 +22,6 @@ const awsRegion = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
       apiBaseUrl,
       cognitoUserPoolId,
       cognitoClientId,
-      cognitoIdentityPoolId,
       awsRegion,
     }}
   >
@@ -31,8 +29,22 @@ const awsRegion = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
     window.__API_BASE_URL__ = apiBaseUrl;
     window.__COGNITO_USER_POOL_ID__ = cognitoUserPoolId;
     window.__COGNITO_USER_POOL_CLIENT_ID__ = cognitoClientId;
-    window.__COGNITO_IDENTITY_POOL_ID__ = cognitoIdentityPoolId;
     window.__AWS_REGION__ = awsRegion;
   </script>
-  <AdminDashboardWrapper client:only="react" />
+  <DashboardLayout client:only="react">
+    {/* Shows until the dashboard code loads. Same shape as the dashboard. */}
+    <div slot="fallback" class="h-screen flex w-full overflow-hidden" role="status">
+      <div class="hidden md:block w-52 shrink-0 border-r bg-[var(--sidebar)]">
+        <div class="border-b h-16 flex items-center justify-center">
+          <span class="text-lg font-semibold">Admin Dashboard</span>
+        </div>
+      </div>
+      <div class="flex-1 flex flex-col">
+        <div class="border-b h-16"></div>
+        <div class="flex-1 flex items-center justify-center text-muted-foreground">
+          Loading blogs...
+        </div>
+      </div>
+    </div>
+  </DashboardLayout>
 </AdminLayout>

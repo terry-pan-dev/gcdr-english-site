@@ -27,12 +27,14 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      "astro:transitions/client": path.resolve(
-        __dirname,
-        "./src/test/astroTransitions.ts",
-      ),
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      {
+        find: "astro:transitions/client",
+        replacement: path.resolve(__dirname, "./src/test/astroTransitions.ts"),
+      },
+      { find: /^@\//, replacement: `${path.resolve(__dirname, "./src")}/` },
+      // The ui components import packages with a version, such as "sonner@2.0.3"
+      { find: /^(.+)@\d+\.\d+\.\d+$/, replacement: "$1" },
+    ],
   },
 });

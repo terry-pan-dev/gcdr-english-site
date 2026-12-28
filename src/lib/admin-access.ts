@@ -5,6 +5,13 @@ export const ADMIN_GROUP = "admin";
 
 export const DEFAULT_ADMIN_PATH = "/admin/dashboard";
 
+/**
+ * Session storage key. The login page sets it before it opens the dashboard, and
+ * the dashboard removes it. If the login page finds it, the server refused the
+ * session, and a new automatic redirect would cause a loop.
+ */
+export const LOGIN_REDIRECT_KEY = "__admin_login_redirect__";
+
 /** True only when verified token claims contain the admin group. */
 export function isAdminClaims(claims: Record<string, unknown>): boolean {
   const groups = claims["cognito:groups"];
