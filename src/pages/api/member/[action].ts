@@ -1,5 +1,6 @@
 // The login of members, for both sites.
 import type { APIContext, APIRoute } from "astro";
+import { readInput } from "../../../lib/members/input";
 import {
   getMembers,
   removeSessionCookie,
@@ -89,10 +90,8 @@ export const POST: APIRoute = async (context) => {
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     return answer({ error: "type" }, 415);
   }
-  const input = await request.json().catch(() => null);
-  if (!input || typeof input !== "object") {
-    return answer({ error: "input" }, 400);
-  }
+  const input = await readInput(request);
+  if (!input) return answer({ error: "input" }, 400);
 
   try {
     return answer(await action(members, input, context, visitorIp(context)));

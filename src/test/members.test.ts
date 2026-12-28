@@ -18,6 +18,7 @@ import {
   type LoginMail,
 } from "../lib/members/mail";
 import { sharedDomain } from "../lib/members/cookie";
+import { readInput } from "../lib/members/input";
 import { safeNext } from "../lib/members/next";
 import { memberService } from "../lib/members/service";
 import { memoryStore, type Store } from "../lib/members/store";
@@ -273,5 +274,41 @@ describe("members of two sites", () => {
     await register();
     expect(mails[1].language).toBe("zh");
     expect(await store.find("list", "members")).toHaveLength(1);
+  });
+});
+
+describe("input of the member forms", () => {
+  const read = (body: string) =>
+    readInput(new Request("https://example.com", { method: "POST", body }));
+
+  it("reads short JSON objects only", async () => {
+    expect(await read('{"email":"a@example.com"}')).toEqual({
+      email: "a@example.com",
+    });
+    for (const bad of ["", "{", "null", '"text"']) {
+      expect(await read(bad)).toBeNull();
+    }
+    expect(await read(JSON.stringify({ name: "a".repeat(10_000) }))).toBeNull();
+  });
+
+  it("accepts usual email addresses only", () => {
+    expect(cleanEmail(" A.b+c@Mail.example.com ")).toBe(
+      "a.b+c@mail.example.com",
+    );
+    expect(cleanEmail("12345678@qq.com")).toBe("12345678@qq.com");
+    const bad = [
+      undefined,
+      ["a@example.com"],
+      "a",
+      "a@example",
+      "a@b@example.com",
+      "<b>@example.com",
+      "a\u0000@example.com",
+      "a\u200b@example.com",
+      "a@example.com\nBcc: b@example.com",
+      `${"a".repeat(65)}@example.com`,
+      `a@${"b.".repeat(130)}com`,
+    ];
+    for (const value of bad) expect(cleanEmail(value)).toBeNull();
   });
 });

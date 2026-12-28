@@ -84,6 +84,7 @@ export function LoginForm({ register = false, next }: Props) {
       label={text.email}
       type="email"
       autoComplete="email"
+      maxLength={254}
       required
       disabled={busy}
       value={email}
@@ -139,6 +140,7 @@ export function LoginForm({ register = false, next }: Props) {
             help={text.codeHelp}
             inputMode="numeric"
             autoComplete="one-time-code"
+            maxLength={12}
             pattern="\s*(\d\s*){6}"
             title={text.codeTitle}
             required
@@ -172,6 +174,7 @@ export function LoginForm({ register = false, next }: Props) {
             help={text.passwordHelp}
             type="password"
             autoComplete="current-password"
+            maxLength={200}
             required
             disabled={busy}
           />

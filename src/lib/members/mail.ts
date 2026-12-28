@@ -6,7 +6,9 @@ export function cleanEmail(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
   return email.length <= 254 &&
-    /^[^\s@<>()[\]\\,;:"]{1,64}@([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(email)
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@([a-z0-9-]{1,63}\.)+[a-z0-9-]{2,63}$/.test(
+      email,
+    )
     ? email
     : null;
 }
