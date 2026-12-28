@@ -32,6 +32,34 @@ export default $config({
     // 3. Makes development easier without needing to update CORS on each deploy
     // Security: The endpoint is protected by requiring valid Cognito access tokens in the Authorization header
     const allowedOrigins = ["*"];
+
+    // The domain and certificate of the live site. They must be set here:
+    // a deployment removes settings that were made only in the CloudFront
+    // console. The certificate exists already (CloudFront reads us-east-1),
+    // and DNS is managed outside this app. The lookup comes before all
+    // resources, so a deployment without a certificate changes nothing.
+    const liveDomain = isProduction
+      ? {
+          name: "gcdr.org.au",
+          dns: false as const,
+          cert: (
+            await aws.acm.getCertificate(
+              {
+                domain: "gcdr.org.au",
+                statuses: ["ISSUED"],
+                keyTypes: ["RSA_2048", "EC_prime256v1"],
+                mostRecent: true,
+              },
+              {
+                provider: new aws.Provider("CertificateRegion", {
+                  region: "us-east-1",
+                }),
+              },
+            )
+          ).arn,
+        }
+      : undefined;
+
     // DynamoDB Tables
     const blogPostsTable = new sst.aws.Dynamo("BlogPosts", {
       fields: {
@@ -201,6 +229,7 @@ export default $config({
     const astro = new sst.aws.Astro("GCDR", {
       ...siteArgs,
       path: "",
+      domain: liveDomain,
       dev: {
         command: "pnpm run dev",
         autostart: true,
