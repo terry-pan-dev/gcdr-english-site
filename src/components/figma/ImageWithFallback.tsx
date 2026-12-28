@@ -12,7 +12,7 @@ export function ImageWithFallback(
     setDidError(true);
   };
 
-  const { src, alt, style, className, ...rest } = props;
+  const { src, srcSet, sizes, alt, style, className, ...rest } = props;
 
   return didError ? (
     <div
@@ -30,6 +30,8 @@ export function ImageWithFallback(
     </div>
   ) : (
     <img
+      sizes={sizes}
+      srcSet={srcSet}
       src={src}
       alt={alt}
       className={className}
