@@ -89,6 +89,11 @@ export default $config({
 
     const userPool = new sst.aws.CognitoUserPool("AdminUserPool", {
       usernames: ["email"],
+      // Each admin needs an authenticator app. A user without one sets it up
+      // at the next login. Lost phone: delete the user's software token
+      // (aws cognito-idp admin-delete-software-token), and the setup starts again.
+      mfa: "on",
+      softwareToken: true,
       // Users will be created manually, so no self-registration.
       // SST permits self-registration by default, so it must be set here.
       transform: {
@@ -123,7 +128,15 @@ export default $config({
     // Create a client for the user pool
     // Note: If using an existing user pool, this will add a new client if one doesn't exist
     // If you have an existing client ID, you may need to handle it separately
-    const userPoolClient = userPool.addClient("AdminClient");
+    const userPoolClient = userPool.addClient("AdminClient", {
+      transform: {
+        client: {
+          // Minutes between the password and the code. The default of 3 is too
+          // short to install an authenticator app during the first login.
+          authSessionValidity: 15,
+        },
+      },
+    });
 
     // Single Lambda Function for all API endpoints
     const apiFn = new sst.aws.Function("AdminAPI", {

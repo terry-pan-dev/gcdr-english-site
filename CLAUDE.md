@@ -121,7 +121,8 @@ Resources created:
 
 - **DynamoDB:** BlogPosts, MediaAssets tables
 - **S3:** BlogStorage (private), MediaStorage (public)
-- **Cognito:** AdminUserPool + client (manual user creation)
+- **Cognito:** AdminUserPool + client (manual user creation). Only for dashboard users;
+  each one needs an authenticator app (MFA is "on")
 - **Lambda:** AdminAPI function (all endpoints)
 - **Astro:** Static site deployed to CloudFront
 
