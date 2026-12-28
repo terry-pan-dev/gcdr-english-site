@@ -27,8 +27,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     // Verify token with Cognito
     const user = await verifyCognitoToken(token);
 
-    if (!user) {
-      // Invalid token - redirect to login
+    if (!user || !user.isAdmin) {
+      // Invalid token, or a user without the admin role - redirect to login
       const redirectUrl = new URL("/admin/login", url.origin);
       redirectUrl.searchParams.set("redirect", pathname);
       return context.redirect(redirectUrl.toString(), 302);

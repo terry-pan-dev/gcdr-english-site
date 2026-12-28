@@ -3,21 +3,27 @@
 // Store stage globally so run() can access it
 let currentStage = "dev";
 
+// CI deploys the live site with the stage name "prod" (.github/workflows/ci.yml)
+const isProductionStage = (stage: string) =>
+  stage === "prod" || stage === "production";
+
 export default $config({
   app(input) {
     // Store the stage for use in run()
     currentStage = input?.stage || "dev";
     return {
       name: "gcdr-website",
-      removal: currentStage === "production" ? "retain" : "remove",
+      // Keep the tables, buckets and user pool of the live site
+      removal: isProductionStage(currentStage) ? "retain" : "remove",
+      protect: isProductionStage(currentStage),
       home: "aws",
       region: "ap-southeast-2",
     };
   },
   async run() {
     // Use the stage stored from app() function
-    // Only production stage deployments will have PUBLIC_IS_PRODUCTION = "true"
-    const isProduction = currentStage === "production";
+    // Only live site deployments will have PUBLIC_IS_PRODUCTION = "true"
+    const isProduction = isProductionStage(currentStage);
 
     // CORS configuration
     // Using wildcard ["*"] because:
@@ -34,6 +40,7 @@ export default $config({
       primaryIndex: {
         hashKey: "id",
       },
+      deletionProtection: isProduction,
     });
 
     const mediaAssetsTable = new sst.aws.Dynamo("MediaAssets", {
@@ -43,6 +50,7 @@ export default $config({
       primaryIndex: {
         hashKey: "id",
       },
+      deletionProtection: isProduction,
     });
 
     // S3 Buckets
@@ -56,9 +64,11 @@ export default $config({
 
     const userPool = new sst.aws.CognitoUserPool("AdminUserPool", {
       usernames: ["email"],
-      // Users will be created manually, so no self-registration
+      // Users will be created manually, so no self-registration.
+      // SST permits self-registration by default, so it must be set here.
       transform: {
         userPool: (args, opts) => {
+          args.adminCreateUserConfig = { allowAdminCreateUserOnly: true };
           args.schemas = [
             ...(Array.isArray(args.schemas) ? args.schemas : []),
             {
@@ -75,6 +85,14 @@ export default $config({
           ];
         },
       },
+    });
+
+    // Only members of this group can use the dashboard and the admin API.
+    // Add users to it in the Cognito console. Name: ADMIN_GROUP in src/lib/admin-access.ts
+    new aws.cognito.UserGroup("AdminGroup", {
+      userPoolId: userPool.id,
+      name: "admin",
+      description: "Full access to the dashboard and the admin API",
     });
 
     // Create a client for the user pool

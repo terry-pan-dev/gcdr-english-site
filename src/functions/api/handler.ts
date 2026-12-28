@@ -15,6 +15,7 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
+import { isAdminClaims } from "../../lib/admin-access";
 
 const dynamoClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -525,7 +526,7 @@ async function handleMediaDelete(id: string) {
 // This is faster and more efficient than GetUserCommand (no API call needed)
 async function verifyCognitoToken(
   accessToken: string,
-): Promise<{ email: string; sub: string } | null> {
+): Promise<{ email: string; sub: string; isAdmin: boolean } | null> {
   try {
     const verifier = getJwtVerifier();
 
@@ -541,7 +542,7 @@ async function verifyCognitoToken(
       return null;
     }
 
-    return { email, sub };
+    return { email, sub, isAdmin: isAdminClaims(payload) };
   } catch (error: any) {
     // Handle specific error types
     if (error.name === "TokenExpiredError") {
@@ -619,6 +620,17 @@ export async function handler(event: any) {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ error: "Unauthorized: Invalid token" }),
+        };
+      }
+
+      // A valid login is not sufficient. The user must be an admin.
+      if (!user.isAdmin) {
+        return {
+          statusCode: 403,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ error: "Forbidden: Admin access required" }),
         };
       }
     }
