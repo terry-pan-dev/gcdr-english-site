@@ -10,6 +10,7 @@ import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Input } from "../ui/input";
 import { SidebarTrigger } from "../ui/sidebar";
+import { OldSiteImport } from "./OldSiteImport";
 import {
   Table,
   TableBody,
@@ -47,6 +48,7 @@ const ACTIONS: Record<string, string> = {
   "password-wrong": "Wrong password",
   "password-set": "Set a password",
   added: "Added by an admin",
+  imported: "Imported from the old site",
   renamed: "Name changed",
   "status-active": "Approved or enabled",
   "status-disabled": "Disabled",
@@ -69,6 +71,7 @@ export function MemberManager() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   // The member whose activity is open, or "all"
   const [activityOf, setActivityOf] = useState<MemberRow | "all" | null>(null);
@@ -153,6 +156,12 @@ export function MemberManager() {
           <Button variant="outline" onClick={() => setActivityOf("all")}>
             Activity
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => setIsImporting(!isImporting)}
+          >
+            Import
+          </Button>
           <Button onClick={() => setIsAdding(!isAdding)}>Add member</Button>
         </div>
       </div>
@@ -166,6 +175,8 @@ export function MemberManager() {
             }}
           />
         )}
+
+        {isImporting && <OldSiteImport onDone={() => void load()} />}
 
         {activityOf && (
           <Activity

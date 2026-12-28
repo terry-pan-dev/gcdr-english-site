@@ -170,6 +170,7 @@ GET/POST         /api/admin/media
 DELETE           /api/admin/media/:id
 GET/POST         /api/admin/members
 GET              /api/admin/members/activity
+POST             /api/admin/members/import
 PUT/DELETE       /api/admin/members/:id
 GET/POST         /api/admin/mantra
 GET              /api/admin/mantra/history

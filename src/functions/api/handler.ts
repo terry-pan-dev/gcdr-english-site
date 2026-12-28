@@ -17,6 +17,7 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
 import { memberAdmin } from "../../lib/members/admin";
+import { importOldSite } from "../../lib/members/import";
 import { mantraService } from "../../lib/members/mantra-service";
 import { AdminProblem } from "../../lib/members/problem";
 import { dynamoStore } from "../../lib/members/store";
@@ -579,6 +580,7 @@ async function handleMediaDelete(id: string) {
 // GET    /api/admin/members/activity        what members and admins did
 //        ?member=<id>                       the activity of one member
 // POST   /api/admin/members                 add a member
+// POST   /api/admin/members/import          the members of the old site
 // PUT    /api/admin/members/:id             change the status or the name
 // DELETE /api/admin/members/:id             delete the account
 async function handleMembers(
@@ -600,6 +602,10 @@ async function handleMembers(
     }
     if (method === "GET" && !id) {
       return answer({ members: await members.list() });
+    }
+    if (method === "POST" && id === "import") {
+      const store = dynamoStore(process.env.MEMBERS_TABLE!);
+      return answer(await importOldSite(store, body, admin));
     }
     if (method === "POST" && !id) return answer(await members.add(body), 201);
     if (method === "PUT" && id) return answer(await members.change(id, body));

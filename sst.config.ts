@@ -177,6 +177,7 @@ export default $config({
     // Single Lambda Function for all API endpoints
     const apiFn = new sst.aws.Function("AdminAPI", {
       handler: "src/functions/api/handler.handler",
+      timeout: "60 seconds", // the import of members writes many items
       url: {
         cors: {
           // Security: Restrict CORS origins - use wildcard only in dev, specific domains in production

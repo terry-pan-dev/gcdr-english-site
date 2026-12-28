@@ -30,6 +30,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const dayNumber = (date: string) => Date.parse(date) / DAY;
 const dateOf = (day: number) => new Date(day * DAY).toISOString().slice(0, 10);
 
+export const dayAfter = (date: string) => dateOf(dayNumber(date) + 1);
+
 export function isDate(value: unknown): value is string {
   return (
     typeof value === "string" &&

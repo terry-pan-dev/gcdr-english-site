@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { AdminProblem } from "./problem";
 import {
   countOfDay,
+  dayAfter,
   GOAL,
   HOME_ZONE,
   isDate,
@@ -40,6 +41,20 @@ interface Counter extends Item {
   hidden?: boolean;
   /** False for a person without an account */
   isMember: boolean;
+  /** The totals of the old site that are in the numbers, by the key of the row */
+  imported?: Record<string, number>;
+}
+
+/** A row of the old site (import.ts). */
+export interface OldNumbers {
+  key: string;
+  name: string;
+  isMember: boolean;
+  total: number;
+  first: string;
+  last?: string;
+  auto?: Omit<AutoCount, "from">;
+  write: boolean;
 }
 
 /** A person as the members see it: no email. */
@@ -158,7 +173,13 @@ export function mantraService(store: Store) {
       const after = { ...change(before), version: saved.version + 1 };
       const isSaved = await store.change(
         saved.id,
-        { count: after.count, zone: after.zone, version: after.version },
+        {
+          count: after.count,
+          zone: after.zone,
+          since: after.since,
+          imported: after.imported,
+          version: after.version,
+        },
         saved.version,
       );
       if (isSaved) return { before, after };
@@ -302,6 +323,62 @@ export function mantraService(store: Store) {
           time: String(sort),
           personId: String(memberId).slice(memberKey("").length),
         }));
+      },
+
+      /**
+       * Puts the total of the old site into the numbers of a person. A later
+       * run replaces the earlier total, and keeps what the new site counted.
+       */
+      async importOld(id: string, old: OldNumbers) {
+        const saved = (await store.get(PREFIX + id)) as Counter | undefined;
+        const before = saved?.imported?.[old.key];
+        const startsAuto = Boolean(old.auto && !saved?.count.auto);
+        const type =
+          before === undefined
+            ? ("added" as const)
+            : before === old.total && !startsAuto
+              ? ("same" as const)
+              : ("changed" as const);
+        if (!old.write || type === "same") return { type, startsAuto };
+
+        if (!saved) {
+          await store.create({
+            ...newCounter(id, old.name, HOME_ZONE),
+            since: old.first,
+            isMember: old.isMember,
+          });
+        }
+        const result = await update(
+          () => readCounter(id),
+          (counter) => {
+            const difference = old.total - (counter.imported?.[old.key] ?? 0);
+            const { count } = counter;
+            const next: Count = {
+              ...count,
+              saved: Math.max(0, count.saved + difference),
+              last: [count.last, old.last]
+                .filter((day) => day !== undefined)
+                .sort()
+                .at(-1),
+            };
+            if (old.auto && !count.auto) {
+              // The old site counted the last day already
+              const from =
+                old.last && old.last >= count.date
+                  ? dayAfter(old.last)
+                  : count.date;
+              next.auto = { ...old.auto, from };
+            }
+            return {
+              ...counter,
+              count: next,
+              since: old.first < counter.since ? old.first : counter.since,
+              imported: { ...counter.imported, [old.key]: old.total },
+            };
+          },
+        );
+        await log(result.before, result.after, { action: "imported", admin });
+        return { type, startsAuto };
       },
 
       /** Adds a person without an account. */
