@@ -11,6 +11,11 @@ import EbookPathWithin from "@/assets/EbookPathWithin.webp";
 import EbookSixthPatriarch from "@/assets/EbookSixthPatriarch.webp";
 import EbookShurangama from "@/assets/EbookShurangama.webp";
 import type { ImageMetadata } from "astro";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/Resources";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -42,24 +47,28 @@ const shurangamaVolumes: ShurangamaVolume[] = [
 
 const sutras: TextEntry[] = [
   {
-    title: "The Heart of Prajna Paramita Sutra",
-    description:
+    title: tr("The Heart of Prajna Paramita Sutra"),
+    description: tr(
       "One of the most recited sutras in Mahayana Buddhism, on the nature of emptiness and the perfection of wisdom.",
+    ),
     href: "/resources/heart-sutra.pdf",
     image: EbookHeartSutra,
   },
   {
-    title: "The Sixth Patriarch's Dharma Jewel Platform Sutra",
-    description:
+    title: tr("The Sixth Patriarch's Dharma Jewel Platform Sutra"),
+    description: tr(
       "The recorded teachings of Chan Master Hui Neng, the only Chinese text to carry the designation of sutra.",
+    ),
     href: "/resources/the-sixth-patriarchs-dharma-jewel-platform-sutra.pdf",
     image: EbookSixthPatriarch,
   },
   {
-    title:
+    title: tr(
       "The Buddha Speaks the Sutra on the Deep Kindness of Parents and the Difficulty of Repaying It",
-    description:
+    ),
+    description: tr(
       "A sutra on the immeasurable kindness of parents and the Buddhist understanding of filial piety.",
+    ),
     href: "/resources/sutra-on-the-deep-kindness-of-parents.pdf",
     image: EbookDeepKindness,
   },
@@ -67,44 +76,49 @@ const sutras: TextEntry[] = [
 
 const books: TextEntry[] = [
   {
-    title: "The Chan Handbook",
-    description: "Master Hua's instructions on Chan meditation.",
+    title: tr("The Chan Handbook"),
+    description: tr("Master Hua's instructions on Chan meditation."),
     href: "/resources/chan-handbook.pdf",
     image: EbookChan,
   },
   {
-    title: "Ten Dharma Realms Are Not Beyond a Single Thought",
-    description:
+    title: tr("Ten Dharma Realms Are Not Beyond a Single Thought"),
+    description: tr(
       "Verses composed and explained by Master Hua on the ten realms of existence, from the Buddha realm to the hells.",
+    ),
     href: "/resources/one-thought-ten-dharma-realms.pdf",
     image: EbookOneThought,
   },
   {
-    title: "Listen to Yourself, Think Everything Over: Amitabha Recitation",
-    description:
+    title: tr("Listen to Yourself, Think Everything Over: Amitabha Recitation"),
+    description: tr(
       "Dharma talks by Master Hua on Amitabha Buddha recitation and the practice of mindfulness of the Buddha.",
+    ),
     href: "/resources/listen-to-yourself.pdf",
     image: EbookListenToYourself,
   },
   {
-    title: "The Path Within",
-    description:
+    title: tr("The Path Within"),
+    description: tr(
       "Talks by teachers of the Dharma Realm Buddhist Association on practice, precepts, and cultivation.",
+    ),
     href: "/resources/the-path-within.pdf",
     image: EbookPathWithin,
   },
 
   {
-    title: "The Kind Monk",
-    description:
+    title: tr("The Kind Monk"),
+    description: tr(
       "A biography of Venerable Master Hsuan Hua written for young readers, tracing his life from Manchuria to the West.",
+    ),
     href: "/resources/the-kind-monk.pdf",
     image: EbookKindMonk,
   },
   {
-    title: "Meditation Handbook",
-    description:
+    title: tr("Meditation Handbook"),
+    description: tr(
       "An introduction to Buddhist meditation by Rev. Heng Sure and Chin He.",
+    ),
     href: "/resources/meditation-handbook.pdf",
     image: EbookMeditationHandbook,
     imageFit: "contain",
@@ -115,72 +129,83 @@ const books: TextEntry[] = [
 const showEmptyCloudBooks = false;
 const emptyCloudBooks: TextEntry[] = [
   {
-    title: "Empty Cloud: The Autobiography of Xu Yun",
-    description:
+    title: tr("Empty Cloud: The Autobiography of Xu Yun"),
+    description: tr(
       "Master Hsu Yun's account of his own life: his years of wandering practice and the experience of sudden enlightenment at the age of fifty-six.",
+    ),
     href: "http://www.thezensite.com/ZenTeachings/Translations/Empty-Cloud_The_Autobiography_of_Xu_Yun.pdf",
   },
   {
-    title: "Remembrance of a Great Chinese Zen Master",
-    description:
+    title: tr("Remembrance of a Great Chinese Zen Master"),
+    description: tr(
       "Teachings and accounts from Master Hsu Yun's students, compiled as a memorial to his life and practice.",
+    ),
     href: "https://archive.org/download/emptycloudteachingsofzenmasterxuyunremembranceofgreatchinesezenmasterjydinshakyaminzenshakya_698_V/Empty%20Cloud%20Teachings%20of%20Zen%20Master%20Xu%20Yun%20Remembrance%20of%20Great%20Chinese%20Zen%20Master%20Jy%20Din%20Shakya%20Min%20Zen%20Shakya.pdf",
   },
 ];
 
 const links: { title: string; description: string; href: string }[] = [
   {
-    title: "Buddhist Text Translation Society",
-    description:
+    title: tr("Buddhist Text Translation Society"),
+    description: tr(
       "Publisher of Master Hua's sutra commentaries and Dharma talks, with many titles available in print, as ebooks, and free of charge.",
+    ),
     href: "https://www.buddhisttexts.org",
   },
   {
-    title: "City of Ten Thousand Buddhas",
-    description:
+    title: tr("City of Ten Thousand Buddhas"),
+    description: tr(
       "The principal monastery of the Dharma Realm Buddhist Association, with an extensive archive of Master Hua's sutra commentaries and Dharma talks.",
+    ),
     href: "https://www.cttbusa.org",
   },
   {
-    title: "Dharma Realm Buddhist Association",
-    description:
+    title: tr("Dharma Realm Buddhist Association"),
+    description: tr(
       "The parent organisation founded by Master Hua, with monasteries and centres across the United States, Canada, and Asia.",
+    ),
     href: "https://www.drba.org",
   },
   {
-    title: "Dharma Realm Buddhist University",
-    description:
+    title: tr("Dharma Realm Buddhist University"),
+    description: tr(
       "A liberal arts university at the City of Ten Thousand Buddhas offering programmes in Buddhist studies, languages, and the humanities.",
+    ),
     href: "https://www.drbu.edu",
   },
   {
-    title: "Gold Coast Dharma Realm YouTube Channel",
-    description:
+    title: tr("Gold Coast Dharma Realm YouTube Channel"),
+    description: tr(
       "Dharma talks, ceremonies, and recordings from Gold Coast Dharma Realm.",
+    ),
     href: "https://www.youtube.com/channel/UCLPAX1ehGG67tc655xVYy3Q",
   },
   {
-    title: "Vajra Bodhi Sea",
-    description:
+    title: tr("Vajra Bodhi Sea"),
+    description: tr(
       "A monthly journal of orthodox Buddhism published by the Buddhist Text Translation Society since 1970, with Dharma talks, biographies, and translations.",
+    ),
     href: "http://www.drbachinese.org/vbs/publish/main_index.htm",
   },
   {
-    title: "Online Dharma Talks",
-    description:
+    title: tr("Online Dharma Talks"),
+    description: tr(
       "An archive of Dharma talks given at the City of Ten Thousand Buddhas, available to read online.",
+    ),
     href: "http://www.cttbusa.org/dharmatalks.asp",
   },
   {
-    title: "Venerable Master Hua's Talks on Dharma",
-    description:
+    title: tr("Venerable Master Hua's Talks on Dharma"),
+    description: tr(
       "Master Hua's Dharma talks available to read online through the DRBA Chinese website.",
+    ),
     href: "https://www.drbachinese.org/online_reading_simplified/dharma_talks/kaishrlu-1/contents.htm",
   },
   {
-    title: "Dharma Radio",
-    description:
+    title: tr("Dharma Radio"),
+    description: tr(
       "Online radio and podcast featuring Dharma talks, Chan Chronicles, and recordings from DRBA monasteries.",
+    ),
     href: "https://www.dharmaradio.org",
   },
 ];
@@ -188,17 +213,17 @@ const links: { title: string; description: string; href: string }[] = [
 const navSections = [
   {
     id: "sutras",
-    label: "Sutras",
+    label: tr("Sutras"),
     //description: "Free PDFs with Master Hua's commentary",
   },
   {
     id: "books",
-    label: "Books",
+    label: tr("Books"),
     //description: "Practice guides and biographies",
   },
   {
     id: "links",
-    label: "Links",
+    label: tr("Links"),
     //description: "Monasteries and online archives",
   },
 ];
@@ -253,7 +278,7 @@ function SubHeading({ children }: { children: React.ReactNode }) {
 
 function PDFLink({
   href,
-  label = "Download PDF",
+  label = tr("Download PDF"),
 }: {
   href: string;
   label?: string;
@@ -290,7 +315,7 @@ function TextRow({ entry }: { entry: TextEntry }) {
           href={entry.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Download ${entry.title} PDF`}
+          aria-label={`${tr("Download")} ${entry.title} PDF`}
           className="block shrink-0 w-36 sm:w-[200px]"
         >
           <img
@@ -327,7 +352,10 @@ function TextRow({ entry }: { entry: TextEntry }) {
         >
           {entry.description}
         </p>
-        <PDFLink href={entry.href} label={entry.linkLabel ?? "Download PDF"} />
+        <PDFLink
+          href={entry.href}
+          label={entry.linkLabel ?? tr("Download PDF")}
+        />
       </div>
     </div>
   );
@@ -372,7 +400,7 @@ function LinkRow({ item }: { item: (typeof links)[0] }) {
           fontSize: "0.9rem",
         }}
       >
-        Visit {"\u2192"}
+        {tr("Visit →")}
       </a>
     </div>
   );
@@ -394,7 +422,7 @@ export function Resources() {
                 marginBottom: "1.25rem",
               }}
             >
-              Resources
+              {tr("Resources")}
             </h1>
             <p
               className="type-body"
@@ -403,18 +431,15 @@ export function Resources() {
                 marginBottom: "0.75rem",
               }}
             >
-              A small selection of texts and links for those wishing to explore
-              further. The{" "}
-              <a
-                href="https://www.buddhisttexts.org/collections/free-english-ebooks"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-link"
-              >
-                Buddhist Text Translation Society
-              </a>{" "}
-              has many more titles available for free as print editions and
-              ebooks, as well as through their online bookstore.
+              {rich(
+                "A small selection of texts and links for those wishing to explore further. The <0>Buddhist Text Translation Society</0> has many more titles available for free as print editions and ebooks, as well as through their online bookstore.",
+                <a
+                  href="https://www.buddhisttexts.org/collections/free-english-ebooks"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="type-link"
+                />,
+              )}
             </p>
 
             {/* ── Banner image ── */}
@@ -427,7 +452,7 @@ export function Resources() {
             >
               <img
                 src={sutrasImage.src}
-                alt="Sutra canon volumes at Gold Coast Dharma Realm"
+                alt={tr("Sutra canon volumes at Gold Coast Dharma Realm")}
                 style={{
                   width: "100%",
                   height: "260px",
@@ -486,7 +511,7 @@ export function Resources() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionRule />
-          <SectionHeading>Sutras</SectionHeading>
+          <SectionHeading>{tr("Sutras")}</SectionHeading>
           <p
             className="type-body"
             style={{
@@ -496,8 +521,9 @@ export function Resources() {
               fontStyle: "italic",
             }}
           >
-            These sutras include commentary by the Venerable Master Hsuan Hua
-            unless noted otherwise.
+            {tr(
+              "These sutras include commentary by the Venerable Master Hsuan Hua unless noted otherwise.",
+            )}
           </p>
 
           {/* Shurangama — special treatment */}
@@ -514,7 +540,7 @@ export function Resources() {
               href="/resources/shurangama-sutra-2017.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Download The Shurangama Sutra 2017 edition PDF"
+              aria-label={tr("Download The Shurangama Sutra 2017 edition PDF")}
               className="block shrink-0 w-36 sm:w-[200px]"
             >
               <img
@@ -538,7 +564,7 @@ export function Resources() {
                   marginBottom: "0.4rem",
                 }}
               >
-                The Shurangama Sutra
+                {tr("The Shurangama Sutra")}
               </p>
               <p
                 className="type-body"
@@ -548,19 +574,18 @@ export function Resources() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Covering the nature of the mind, the origin of delusion, and the
-                path to liberation. The 2017 edition with selected commentary
-                excerpts is the best starting point; the complete commentary is
-                available in eight volumes for deeper study.
+                {tr(
+                  "Covering the nature of the mind, the origin of delusion, and the path to liberation. The 2017 edition with selected commentary excerpts is the best starting point; the complete commentary is available in eight volumes for deeper study.",
+                )}
               </p>
               <PDFLink
                 href="/resources/shurangama-sutra-2017.pdf"
-                label="Download 2017 edition (with commentary excerpts)"
+                label={tr("Download 2017 edition (with commentary excerpts)")}
               />
               <div style={{ marginTop: "0.6rem" }}>
                 <PDFLink
                   href="/resources/shurangama-sutra.pdf"
-                  label="Download sutra text only (no commentary)"
+                  label={tr("Download sutra text only (no commentary)")}
                 />
               </div>
               <div style={{ marginTop: "1.25rem" }}>
@@ -573,7 +598,7 @@ export function Resources() {
                     fontStyle: "italic",
                   }}
                 >
-                  Complete commentary in eight volumes:
+                  {tr("Complete commentary in eight volumes:")}
                 </p>
                 <div className="flex flex-wrap gap-2 sm:gap-x-4">
                   {shurangamaVolumes.map(({ vol, href }) => (
@@ -587,7 +612,7 @@ export function Resources() {
                         fontSize: "0.88rem",
                       }}
                     >
-                      Volume {vol}
+                      {tr("Volume {n}").replace("{n}", String(vol))}
                     </a>
                   ))}
                 </div>
@@ -612,7 +637,7 @@ export function Resources() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionRule />
-          <SectionHeading>Books</SectionHeading>
+          <SectionHeading>{tr("Books")}</SectionHeading>
           <p
             className="type-body"
             style={{
@@ -621,8 +646,9 @@ export function Resources() {
               marginBottom: "2.5rem",
             }}
           >
-            Dharma talks, practice guides, and introductory texts from the
-            Dharma Realm Buddhist Association tradition.
+            {tr(
+              "Dharma talks, practice guides, and introductory texts from the Dharma Realm Buddhist Association tradition.",
+            )}
           </p>
 
           <div style={{ borderTop: "0.5px solid var(--border)" }}>
@@ -633,12 +659,14 @@ export function Resources() {
 
           {showEmptyCloudBooks && (
             <>
-              <SubHeading>Venerable Master Hsu Yun (Empty Cloud)</SubHeading>
+              <SubHeading>
+                {tr("Venerable Master Hsu Yun (Empty Cloud)")}
+              </SubHeading>
               <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)]">
                 <figure className="mx-auto w-full max-w-72 md:max-w-none">
                   <img
                     src={masterHsuYunImage.src}
-                    alt="Venerable Master Hsu Yun (Empty Cloud)"
+                    alt={tr("Venerable Master Hsu Yun (Empty Cloud)")}
                     loading="lazy"
                     style={{
                       width: "auto",
@@ -660,12 +688,9 @@ export function Resources() {
                       marginBottom: "1.25rem",
                     }}
                   >
-                    Few figures in modern Buddhism lived as completely within
-                    the tradition as Master Hsu Yun: decades of solitary
-                    practice, pilgrimage on foot across China, and awakenings
-                    that drew students from across the country. Venerable Master
-                    Hsuan Hua received Dharma transmission from him at Nanhua
-                    Monastery in 1948.
+                    {tr(
+                      "Few figures in modern Buddhism lived as completely within the tradition as Master Hsu Yun: decades of solitary practice, pilgrimage on foot across China, and awakenings that drew students from across the country. Venerable Master Hsuan Hua received Dharma transmission from him at Nanhua Monastery in 1948.",
+                    )}
                   </p>
                   <div style={{ borderTop: "0.5px solid var(--border)" }}>
                     {emptyCloudBooks.map((entry) => (
@@ -687,7 +712,7 @@ export function Resources() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionRule />
-          <SectionHeading>Links</SectionHeading>
+          <SectionHeading>{tr("Links")}</SectionHeading>
           <p
             className="type-body"
             style={{
@@ -696,8 +721,9 @@ export function Resources() {
               marginBottom: "2.5rem",
             }}
           >
-            Monasteries, organisations, and online archives within the Dharma
-            Realm Buddhist Association network.
+            {tr(
+              "Monasteries, organisations, and online archives within the Dharma Realm Buddhist Association network.",
+            )}
           </p>
           <div style={{ borderTop: "0.5px solid var(--border)" }}>
             {links.map((item) => (

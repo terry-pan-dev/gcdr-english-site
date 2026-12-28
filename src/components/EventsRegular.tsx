@@ -1,6 +1,11 @@
 import { Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/EventsRegular";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
 
 function addToCalLink({
   title,
@@ -38,14 +43,16 @@ function addToCalLink({
 }
 
 function CalLink({ href }: { href: string }) {
+  // Google Calendar does not work in mainland China
+  if (isChinese) return null;
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="calendar-link"
-      aria-label="Add to Google Calendar"
-      title="Add to Google Calendar"
+      aria-label={tr("Add to Google Calendar")}
+      title={tr("Add to Google Calendar")}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -86,11 +93,11 @@ function EventTime({ children }: { children: ReactNode }) {
  * "week" is the nth Saturday of the calendar month (1st through 5th).
  */
 const SATURDAY_ROTATION = [
-  { week: 1, label: "1st Saturday", title: "Avatamsaka Repentance" },
-  { week: 2, label: "2nd Saturday", title: "Universal Door Chapter" },
-  { week: 3, label: "3rd Saturday", title: "Pure Land Repentance" },
-  { week: 4, label: "4th Saturday", title: "Earth Store Repentance" },
-  { week: 5, label: "5th Saturday", title: "Announced separately" },
+  { week: 1, label: tr("1st Saturday"), title: tr("Avatamsaka Repentance") },
+  { week: 2, label: tr("2nd Saturday"), title: tr("Universal Door Chapter") },
+  { week: 3, label: tr("3rd Saturday"), title: tr("Pure Land Repentance") },
+  { week: 4, label: tr("4th Saturday"), title: tr("Earth Store Repentance") },
+  { week: 5, label: tr("5th Saturday"), title: tr("Announced separately") },
 ] as const;
 
 type DateParts = { year: number; month: number; day: number };
@@ -226,8 +233,8 @@ function useNextWeekendDates(): {
 const DAY_MS = 864e5;
 const BRISBANE_OFFSET_MS = 10 * 36e5;
 
-const SUTRA_TIME_SUMMER = "12:30 \u2013 2:00 PM"; // California on daylight time
-const SUTRA_TIME_WINTER = "1:30 \u2013 3:00 PM"; // California on standard time
+const SUTRA_TIME_SUMMER = tr("12:30 – 2:00 PM"); // California on daylight time
+const SUTRA_TIME_WINTER = tr("1:30 – 3:00 PM"); // California on standard time
 
 /** nth Sunday of a month (month is 0-based), as a UTC timestamp. */
 function nthSunday(year: number, month: number, n: number): number {
@@ -245,12 +252,15 @@ function firstNewTimeSunday(year: number, month: number, n: number): number {
 }
 
 function formatBrisbaneDay(ms: number): string {
-  return new Date(ms + BRISBANE_OFFSET_MS).toLocaleDateString("en-AU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
+  return new Date(ms + BRISBANE_OFFSET_MS).toLocaleDateString(
+    isChinese ? "zh-TW" : "en-AU",
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    },
+  );
 }
 
 function getSutraTalkTime(now = new Date()): {
@@ -280,9 +290,13 @@ function getSutraTalkTime(now = new Date()): {
   return {
     time: shown.time,
     notice: showUpcoming
-      ? `Time change: from ${formatBrisbaneDay(upcoming.starts)}, this talk will run ${upcoming.time}.`
+      ? tr("Time change: from {day}, this talk will run {time}.")
+          .replace("{day}", formatBrisbaneDay(upcoming.starts))
+          .replace("{time}", tr(upcoming.time))
       : showRecent
-        ? `Time changed on ${formatBrisbaneDay(recent.starts)}. This talk now runs ${recent.time}.`
+        ? tr("Time changed on {day}. This talk now runs {time}.")
+            .replace("{day}", formatBrisbaneDay(recent.starts))
+            .replace("{time}", tr(recent.time))
         : null,
   };
 }
@@ -330,7 +344,7 @@ export function EventsRegular() {
             marginBottom: "1rem",
           }}
         >
-          Weekend Activities
+          {tr("Weekend Activities")}
         </h2>
 
         <p
@@ -342,11 +356,10 @@ export function EventsRegular() {
             marginBottom: "3rem",
           }}
         >
-          Our weekend activities are open to everyone, with no registration
-          needed. They run most weekends and are in{" "}
-          <strong>English unless otherwise noted</strong>. All are welcome at
-          both English and Chinese sessions, with romanized texts and
-          translations available to follow along.
+          {rich(
+            "Our weekend activities are open to everyone, with no registration needed. They run most weekends and are in <0>English unless otherwise noted</0>. All are welcome at both English and Chinese sessions, with romanized texts and translations available to follow along.",
+            <strong />,
+          )}
         </p>
 
         <div className="grid md:grid-cols-2 gap-12">
@@ -361,7 +374,7 @@ export function EventsRegular() {
                 fontSize: "1.4rem",
               }}
             >
-              Saturday
+              {tr("Saturday")}
             </h3>
 
             {/* Dharma Service */}
@@ -372,7 +385,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Dharma Service</h4>
+              <h4 className="type-item-title">{tr("Dharma Service")}</h4>
 
               <div
                 className="type-body"
@@ -381,7 +394,7 @@ export function EventsRegular() {
                   fontSize: "0.95rem",
                 }}
               >
-                <EventTime>8:00 {"\u2013"} 9:30 AM</EventTime>
+                <EventTime>{tr("8:00 – 9:30 AM")}</EventTime>
 
                 <div style={{ marginBottom: "0.6rem" }}>
                   {SATURDAY_ROTATION.map((item) => {
@@ -394,7 +407,9 @@ export function EventsRegular() {
                           fontWeight: isCurrent ? 600 : 400,
                         }}
                       >
-                        {item.label}: {item.title}
+                        {item.label}
+                        {isChinese ? "：" : ": "}
+                        {item.title}
                         {isCurrent && (
                           <span
                             style={{
@@ -403,8 +418,7 @@ export function EventsRegular() {
                               fontWeight: 400,
                             }}
                           >
-                            {" "}
-                            {"\u00b7"} this week
+                            {tr(" · this week")}
                           </span>
                         )}
                       </p>
@@ -421,7 +435,7 @@ export function EventsRegular() {
                     marginBottom: "0.35rem",
                   }}
                 >
-                  In Chinese
+                  {tr("In Chinese")}
                 </p>
                 <span
                   style={{
@@ -440,7 +454,7 @@ export function EventsRegular() {
                       fontSize: "0.9rem",
                     }}
                   >
-                    Join via Zoom {"\u2192"}
+                    {tr("Join via Zoom →")}
                   </a>
 
                   {saturday && (
@@ -468,7 +482,9 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Buddha Hall Dharma Talk</h4>
+              <h4 className="type-item-title">
+                {tr("Buddha Hall Dharma Talk")}
+              </h4>
 
               <div
                 className="type-body"
@@ -478,8 +494,8 @@ export function EventsRegular() {
                 }}
               >
                 <p>
-                  <EventTime>9:30 {"\u2013"} 10:30 AM</EventTime>
-                  Dharma Talk by Dharma Master Jin Fu
+                  <EventTime>{tr("9:30 – 10:30 AM")}</EventTime>
+                  {tr("Dharma Talk by Dharma Master Jin Fu")}
                 </p>
                 <p
                   className="type-body"
@@ -490,7 +506,7 @@ export function EventsRegular() {
                     marginBottom: "0.75rem",
                   }}
                 >
-                  Chinese with English translation
+                  {tr("Chinese with English translation")}
                 </p>
               </div>
             </div>
@@ -503,7 +519,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Library Dharma Talk</h4>
+              <h4 className="type-item-title">{tr("Library Dharma Talk")}</h4>
 
               <p
                 className="type-body"
@@ -514,8 +530,9 @@ export function EventsRegular() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Online year-round · In person when Rev. Heng Sure is at GCDR,
-                usually from mid-spring to mid-autumn
+                {tr(
+                  "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn",
+                )}
               </p>
 
               <div
@@ -526,11 +543,12 @@ export function EventsRegular() {
                 }}
               >
                 <p>
-                  <EventTime>12:30 {"\u2013"} 1:30 PM</EventTime>
-                  Dharma talk by Rev. Heng Sure on
+                  <EventTime>{tr("12:30 – 1:30 PM")}</EventTime>
+                  {tr("Dharma talk by Rev. Heng Sure on")}
                   <em style={{ display: "block" }}>
-                    A Pictorial Biography of the Venerable Master Hsu Yun
-                    (Master Empty Cloud)
+                    {tr(
+                      "A Pictorial Biography of the Venerable Master Hsu Yun (Master Empty Cloud)",
+                    )}
                   </em>
                 </p>
 
@@ -551,7 +569,7 @@ export function EventsRegular() {
                       fontSize: "0.9rem",
                     }}
                   >
-                    Join via Zoom {"\u2192"}
+                    {tr("Join via Zoom →")}
                   </a>
 
                   {saturday && (
@@ -579,7 +597,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Afternoon Recitation</h4>
+              <h4 className="type-item-title">{tr("Afternoon Recitation")}</h4>
 
               <div
                 className="type-body"
@@ -589,8 +607,8 @@ export function EventsRegular() {
                 }}
               >
                 <p>
-                  <EventTime>1:45 {"\u2013"} 3:00 PM</EventTime>
-                  Shurangama Mantra Recitation &amp; Dedication of Merits
+                  <EventTime>{tr("1:45 – 3:00 PM")}</EventTime>
+                  {tr("Shurangama Mantra Recitation & Dedication of Merits")}
                 </p>
                 <p
                   className="type-body"
@@ -601,7 +619,9 @@ export function EventsRegular() {
                     marginBottom: "0.35rem",
                   }}
                 >
-                  Mantra chanted phonetically. Dedication of Merits in Chinese.
+                  {tr(
+                    "Mantra chanted phonetically. Dedication of Merits in Chinese.",
+                  )}
                 </p>
 
                 <a
@@ -613,7 +633,7 @@ export function EventsRegular() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  More information {"\u2192"}
+                  {tr("More information →")}
                 </a>
 
                 <span
@@ -633,7 +653,7 @@ export function EventsRegular() {
                       fontSize: "0.9rem",
                     }}
                   >
-                    Join via Zoom {"\u2192"}
+                    {tr("Join via Zoom →")}
                   </a>
 
                   {saturday && (
@@ -665,7 +685,7 @@ export function EventsRegular() {
                 fontSize: "1.4rem",
               }}
             >
-              Sunday
+              {tr("Sunday")}
             </h3>
 
             {/* Yoga & Meditation */}
@@ -676,7 +696,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Yoga &amp; Meditation</h4>
+              <h4 className="type-item-title">{tr("Yoga & Meditation")}</h4>
 
               <div
                 className="type-body"
@@ -686,9 +706,10 @@ export function EventsRegular() {
                 }}
               >
                 <p>
-                  <EventTime>8:00 {"\u2013"} 10:00 AM</EventTime>A guided
-                  session open to all, including yoga, meditation, and a short
-                  dharma talk. Sitting cushions, chairs, and mats are available.
+                  <EventTime>{tr("8:00 – 10:00 AM")}</EventTime>
+                  {tr(
+                    "A guided session open to all, including yoga, meditation, and a short dharma talk. Sitting cushions, chairs, and mats are available.",
+                  )}
                 </p>
 
                 <a
@@ -700,7 +721,7 @@ export function EventsRegular() {
                     fontSize: "0.9rem",
                   }}
                 >
-                  More information {"\u2192"}
+                  {tr("More information →")}
                 </a>
               </div>
             </div>
@@ -713,7 +734,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Sunday Classes</h4>
+              <h4 className="type-item-title">{tr("Sunday Classes")}</h4>
 
               <p
                 className="type-body"
@@ -724,7 +745,7 @@ export function EventsRegular() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Term-based
+                {tr("Term-based")}
               </p>
 
               <div
@@ -735,8 +756,10 @@ export function EventsRegular() {
                 }}
               >
                 <p>
-                  <EventTime>9:00 {"\u2013"} 11:00 AM</EventTime>
-                  Includes calligraphy and kids&apos; Chinese culture classes.
+                  <EventTime>{tr("9:00 – 11:00 AM")}</EventTime>
+                  {tr(
+                    "Includes calligraphy and kids' Chinese culture classes.",
+                  )}
                 </p>
               </div>
             </div>
@@ -749,7 +772,7 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">Sutra Dharma Talk</h4>
+              <h4 className="type-item-title">{tr("Sutra Dharma Talk")}</h4>
 
               <p
                 className="type-body"
@@ -760,8 +783,9 @@ export function EventsRegular() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Online year-round · In person when Rev. Heng Sure is at GCDR,
-                usually from mid-spring to mid-autumn
+                {tr(
+                  "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn",
+                )}
               </p>
 
               <div
@@ -782,9 +806,9 @@ export function EventsRegular() {
                         fontWeight: 400,
                       }}
                     >
-                      {" "}
-                      {"\u00b7"} After hours: please ring the buzzer at the
-                      gate.
+                      {tr(
+                        " · After hours: please ring the buzzer at the gate.",
+                      )}
                     </span>
                   </EventTime>
                   {sutra?.notice && (
@@ -800,9 +824,9 @@ export function EventsRegular() {
                       {sutra.notice}
                     </span>
                   )}
-                  Dharma talk by Rev. Heng Sure on
+                  {tr("Dharma talk by Rev. Heng Sure on")}
                   <em style={{ display: "block" }}>
-                    Avatamsaka (Flower Adornment) Sūtra
+                    {tr("Avatamsaka (Flower Adornment) Sūtra")}
                   </em>
                 </p>
 
@@ -823,7 +847,7 @@ export function EventsRegular() {
                       fontSize: "0.9rem",
                     }}
                   >
-                    Join via Zoom {"\u2192"}
+                    {tr("Join via Zoom →")}
                   </a>
 
                   {sunday && (

@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { ChanMeditation } from "../components/ChanMeditation";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Chan Meditation - GCDR" theme="light">
+<BaseLayout title={tr("Chan Meditation - GCDR")} theme="light">
   <ChanMeditation />
 </BaseLayout>

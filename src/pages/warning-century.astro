@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { WarningCentury as WarningCenturyComponent } from "../components/WarningCentury";
+import { tr } from "../i18n/page-titles";
 ---
 
-<BaseLayout title="Warning of the Century - GCDR" theme="light">
+<BaseLayout title={tr("Warning of the Century - GCDR")} theme="light">
   <WarningCenturyComponent client:load />
 </BaseLayout>

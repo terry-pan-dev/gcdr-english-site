@@ -1,5 +1,10 @@
 import buddhaHall from "@/assets/BuddhaHallLights.webp";
 import lotusPond from "@/assets/LotusPond.webp";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/VisitWhatToExpect";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 export function VisitWhatToExpect() {
   return (
@@ -16,7 +21,7 @@ export function VisitWhatToExpect() {
           }}
         />
         <h2 className="type-section-title" style={{ marginBottom: "3.5rem" }}>
-          What to Expect
+          {tr("What to Expect")}
         </h2>
 
         {/* The Grounds - text left, image right */}
@@ -26,7 +31,7 @@ export function VisitWhatToExpect() {
         >
           <div style={{ flex: 1 }}>
             <h3 className="type-subtitle mb-4" style={{ marginTop: 0 }}>
-              The Grounds
+              {tr("The Grounds")}
             </h3>
             <p
               className="type-body"
@@ -35,10 +40,9 @@ export function VisitWhatToExpect() {
                 marginBottom: 0,
               }}
             >
-              The monastery includes gardens maintained by volunteers, a Buddha
-              Hall, a stupa, a lotus pond, and a wooded Arahan walking trail.
-              Visitors are welcome to walk or sit quietly throughout the
-              property during visiting hours.
+              {tr(
+                "The monastery includes gardens maintained by volunteers, a Buddha Hall, a stupa, a lotus pond, and a wooded Arahan walking trail. Visitors are welcome to walk or sit quietly throughout the property during visiting hours.",
+              )}
             </p>
           </div>
           <div
@@ -47,7 +51,9 @@ export function VisitWhatToExpect() {
           >
             <img
               src={lotusPond.src}
-              alt="A stream and waterfall among rocks and trees on the monastery grounds"
+              alt={tr(
+                "A stream and waterfall among rocks and trees on the monastery grounds",
+              )}
               style={{
                 width: "100%",
                 height: "auto",
@@ -66,12 +72,13 @@ export function VisitWhatToExpect() {
           className="pt-10"
           style={{ borderTop: "0.5px solid var(--border)" }}
         >
-          <h3 className="type-subtitle mb-4">Monastic Life and Practice</h3>
+          <h3 className="type-subtitle mb-4">
+            {tr("Monastic Life and Practice")}
+          </h3>
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            Gold Coast Dharma Realm is an active monastery where monastics
-            engage in daily practice and cultivation - meditation, ceremonies,
-            study, and caring for the community and monastery. You may see this
-            life going on around you as you spend time here.
+            {tr(
+              "Gold Coast Dharma Realm is an active monastery where monastics engage in daily practice and cultivation - meditation, ceremonies, study, and caring for the community and monastery. You may see this life going on around you as you spend time here.",
+            )}
           </p>
         </div>
 
@@ -80,12 +87,11 @@ export function VisitWhatToExpect() {
           className="pt-10 mt-10"
           style={{ borderTop: "0.5px solid var(--border)" }}
         >
-          <h3 className="type-subtitle mb-4">The Buddha Hall</h3>
+          <h3 className="type-subtitle mb-4">{tr("The Buddha Hall")}</h3>
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            Ceremonies, meditation, and chanting take place in the Buddha Hall
-            as part of the monastery's regular practice. At times there may be
-            periods of silence or bowing. Visitors are welcome to join these
-            activities or to observe quietly.
+            {tr(
+              "Ceremonies, meditation, and chanting take place in the Buddha Hall as part of the monastery's regular practice. At times there may be periods of silence or bowing. Visitors are welcome to join these activities or to observe quietly.",
+            )}
           </p>
         </div>
 
@@ -99,7 +105,9 @@ export function VisitWhatToExpect() {
         >
           <img
             src={buddhaHall.src}
-            alt="The exterior of the Main Buddha Hall with traditional curved roofline and manicured gardens"
+            alt={tr(
+              "The exterior of the Main Buddha Hall with traditional curved roofline and manicured gardens",
+            )}
             style={{
               width: "100%",
               display: "block",
@@ -112,12 +120,11 @@ export function VisitWhatToExpect() {
           className="pt-10 mt-10"
           style={{ borderTop: "0.5px solid var(--border)" }}
         >
-          <h3 className="type-subtitle mb-4">Learning and Community</h3>
+          <h3 className="type-subtitle mb-4">{tr("Learning and Community")}</h3>
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            The monastery hosts a regular program of teachings, recitations, and
-            community activities on weekends, many of which are also available
-            online via Zoom. A small library and bookshop are available for
-            those who would like to explore the Buddhist teachings further.
+            {tr(
+              "The monastery hosts a regular program of teachings, recitations, and community activities on weekends, many of which are also available online via Zoom. A small library and bookshop are available for those who would like to explore the Buddhist teachings further.",
+            )}
           </p>
         </div>
       </div>

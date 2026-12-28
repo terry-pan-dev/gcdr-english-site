@@ -1,4 +1,9 @@
 import masterHuaImage from "@/assets/MasterHuaBW.webp";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/HomeMasterHua";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 export function HomeMasterHua() {
   return (
@@ -15,18 +20,18 @@ export function HomeMasterHua() {
               paddingLeft: 0,
             }}
           >
-            The Venerable Master Hsuan Hua
+            {tr("The Venerable Master Hsuan Hua")}
           </h2>
 
           {/* Photo */}
           <a
             href="/master-hua"
             className="block mx-auto md:mx-0 md:col-start-1 md:row-start-1 md:row-span-2"
-            aria-label="Read more about Master Hua"
+            aria-label={tr("Read more about Master Hua")}
           >
             <img
               src={masterHuaImage.src}
-              alt="The Venerable Master Hsuan Hua"
+              alt={tr("The Venerable Master Hsuan Hua")}
               className="w-full"
               style={{
                 maxWidth: "420px",
@@ -47,11 +52,9 @@ export function HomeMasterHua() {
             }}
           >
             <p>
-              Gold Coast Dharma Realm is part of the Dharma Realm Buddhist
-              Association, founded by the Venerable Master Hsuan Hua
-              (1918-1995). A disciple of Master Empty Cloud (Xū Yún), Master Hua
-              dedicated his life to bringing the Buddhist teachings to the
-              Western world.
+              {tr(
+                "Gold Coast Dharma Realm is part of the Dharma Realm Buddhist Association, founded by the Venerable Master Hsuan Hua (1918-1995). A disciple of Master Empty Cloud (Xū Yún), Master Hua dedicated his life to bringing the Buddhist teachings to the Western world.",
+              )}
             </p>
 
             <a
@@ -59,7 +62,7 @@ export function HomeMasterHua() {
               className="type-link inline-block font-medium"
               style={{ marginTop: "1rem" }}
             >
-              Read more about Master Hua {"\u2192"}
+              {tr("Read more about Master Hua →")}
             </a>
           </div>
         </div>

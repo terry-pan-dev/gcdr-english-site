@@ -1,24 +1,35 @@
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/EventDayAttendeeGuide";
+
+const { tr, rich } = pageText(isChinese ? zh : {});
+
 // ─── Data ────────────────────────────────────────────────────────────────────
 
 type Item = { title: string; body: React.ReactNode };
 
 const PHONE = "+61 (07) 5522-8788";
 const EMAIL = "gcdr.australia@gmail.com";
-const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213";
 
 const dayItems: Item[] = [
   {
-    title: "What to wear",
-    body: "Please wear comfortable, modest clothing that covers your shoulders and knees.",
+    title: tr("What to wear"),
+    body: tr(
+      "Please wear comfortable, modest clothing that covers your shoulders and knees.",
+    ),
   },
   {
-    title: "Lunch",
-    body: "Some events include lunch. The ceremony begins at 10:30 am, followed by a vegetarian meal at 11 am, with vegan options available. Lunch and the cleanup afterwards finish at around 12:30 pm. To join, please register by the deadline on the event page so the kitchen knows how many people to prepare for. If your plans change, please let the monastery know as soon as possible.",
+    title: tr("Lunch"),
+    body: tr(
+      "Some events include lunch. The ceremony begins at 10:30 am, followed by a vegetarian meal at 11 am, with vegan options available. Lunch and the cleanup afterwards finish at around 12:30 pm. To join, please register by the deadline on the event page so the kitchen knows how many people to prepare for. If your plans change, please let the monastery know as soon as possible.",
+    ),
   },
   {
-    title: "Cost",
-    body: "Events and retreats are free for day visitors. Donations are welcome to support the monastery.",
+    title: tr("Cost"),
+    body: tr(
+      "Events and retreats are free for day visitors. Donations are welcome to support the monastery.",
+    ),
   },
 ];
 
@@ -127,14 +138,14 @@ export function DayAttendeeGuide() {
       <section style={{ backgroundColor: "var(--background)" }}>
         <div className="pt-nav pb-12">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="type-page-title mb-6">Day Attendee Guide</h1>
+            <h1 className="type-page-title mb-6">{tr("Day Attendee Guide")}</h1>
             <p
               className="type-body"
               style={{ color: "var(--foreground)", marginBottom: "0.75rem" }}
             >
-              This guide is for people attending a scheduled event or retreat at
-              Gold Coast Dharma Realm for the day. Regular weekend visits are
-              separate and do not include lunch.
+              {tr(
+                "This guide is for people attending a scheduled event or retreat at Gold Coast Dharma Realm for the day. Regular weekend visits are separate and do not include lunch.",
+              )}
             </p>
           </div>
         </div>
@@ -143,43 +154,46 @@ export function DayAttendeeGuide() {
       {/* ── Planning your day ── */}
       <Section
         id="Planning-your-day"
-        title="Planning your day"
-        intro="You are welcome to attend for some or all of the program."
+        title={tr("Planning your day")}
+        intro={tr("You are welcome to attend for some or all of the program.")}
       >
         <ItemList items={dayItems} />
       </Section>
 
       {/* ── Getting here ── */}
-      <Section id="getting-here" title="Getting here">
+      <Section id="getting-here" title={tr("Getting here")}>
         <p
           className="type-body"
           style={{ color: "var(--foreground)", margin: 0 }}
         >
-          Ample parking is available on site. If the monastery gates are closed
-          during an event, please ring the buzzer at the gate to be let in.
+          {tr(
+            "Ample parking is available on site. If the monastery gates are closed during an event, please ring the buzzer at the gate to be let in.",
+          )}
         </p>
         <a
-          href={MAPS_URL}
+          href={directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="type-link inline-block font-medium"
           style={{ marginTop: "0.75rem" }}
         >
-          Get Directions {"\u2192"}
+          {tr("Get Directions →")}
         </a>
       </Section>
 
       {/* ── Contact ── */}
       <Section
         id="contact"
-        title="Contact"
-        intro="If you have any questions about attending an event or retreat, please contact us."
+        title={tr("Contact")}
+        intro={tr(
+          "If you have any questions about attending an event or retreat, please contact us.",
+        )}
       >
         <ItemList
           narrow
           items={[
             {
-              title: "Phone",
+              title: tr("Phone"),
               body: (
                 <a href="tel:+61755228788" className="type-link">
                   {PHONE}
@@ -187,7 +201,7 @@ export function DayAttendeeGuide() {
               ),
             },
             {
-              title: "Email",
+              title: tr("Email"),
               body: (
                 <a href={`mailto:${EMAIL}`} className="type-link">
                   {EMAIL}
@@ -195,24 +209,22 @@ export function DayAttendeeGuide() {
               ),
             },
             {
-              title: "Address",
+              title: tr("Address"),
               body: (
                 <>
-                  Gold Coast Dharma Realm
-                  <br />
-                  106 Bonogin Road
-                  <br />
-                  Bonogin, Queensland, 4213
-                  <br />
-                  <a
-                    href={MAPS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-link inline-block font-medium"
-                    style={{ marginTop: "0.5rem" }}
-                  >
-                    Get Directions {"\u2192"}
-                  </a>
+                  {rich(
+                    "Gold Coast Dharma Realm<0/>106 Bonogin Road<1/>Bonogin, Queensland, 4213<2/><3>Get Directions →</3>",
+                    <br />,
+                    <br />,
+                    <br />,
+                    <a
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="type-link inline-block font-medium"
+                      style={{ marginTop: "0.5rem" }}
+                    />,
+                  )}
                 </>
               ),
             },

@@ -1,5 +1,11 @@
 import buddhaLotusPond from "@/assets/BuddhaLotusPond.webp";
 import blessingsHouse from "@/assets/BlessingsHouse.webp";
+import { directionsUrl } from "@/lib/site-links";
+import { isChinese } from "@/i18n";
+import { pageText } from "@/i18n/page-text";
+import zh from "@/i18n/pages/Yoga";
+
+const { tr } = pageText(isChinese ? zh : {});
 
 /* ─────────────────────────────────────────────────────────────
    Hero icons
@@ -169,7 +175,7 @@ export function Yoga() {
                   marginBottom: "1.6rem",
                 }}
               >
-                Sunday Yoga &amp; Meditation
+                {tr("Sunday Yoga & Meditation")}
               </h1>
 
               <div
@@ -191,10 +197,9 @@ export function Yoga() {
                   marginBottom: "2.2rem",
                 }}
               >
-                Every Sunday morning the monastery offers a two-hour session of
-                yoga, Dharma talk, and meditation, freely offered by the
-                monastery and open to everyone. No experience with yoga or
-                meditation is needed.
+                {tr(
+                  "Every Sunday morning the monastery offers a two-hour session of yoga, Dharma talk, and meditation, freely offered by the monastery and open to everyone. No experience with yoga or meditation is needed.",
+                )}
               </p>
 
               <div
@@ -215,7 +220,7 @@ export function Yoga() {
                       color: "var(--foreground)",
                     }}
                   >
-                    Every Sunday · 8:00 – 10:00 AM
+                    {tr("Every Sunday · 8:00 – 10:00 AM")}
                   </p>
 
                   <div style={{ color: "var(--color-icon-accent)" }}>
@@ -231,7 +236,7 @@ export function Yoga() {
                         fontWeight: 600,
                       }}
                     >
-                      Blessings House, Gold Coast Dharma Realm
+                      {tr("Blessings House, Gold Coast Dharma Realm")}
                     </p>
 
                     <p
@@ -242,7 +247,7 @@ export function Yoga() {
                         fontSize: "0.94rem",
                       }}
                     >
-                      106 Bonogin Road, Bonogin QLD 4213
+                      {tr("106 Bonogin Road, Bonogin QLD 4213")}
                     </p>
                   </div>
 
@@ -251,7 +256,7 @@ export function Yoga() {
                   </div>
 
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=Gold+Coast+Dharma+Realm+Bonogin+Road+Bonogin+QLD+4213"
+                    href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
@@ -260,7 +265,7 @@ export function Yoga() {
                       width: "fit-content",
                     }}
                   >
-                    Get Directions {"\u2192"}
+                    {tr("Get Directions →")}
                   </a>
                 </div>
               </div>
@@ -269,7 +274,9 @@ export function Yoga() {
             <div className="min-h-0 overflow-hidden rounded-sm">
               <img
                 src={buddhaLotusPond.src}
-                alt="Buddha statue by the lotus pond at Gold Coast Dharma Realm"
+                alt={tr(
+                  "Buddha statue by the lotus pond at Gold Coast Dharma Realm",
+                )}
                 className="w-full h-auto md:h-full"
                 style={{
                   objectFit: "cover",
@@ -302,7 +309,7 @@ export function Yoga() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Yoga
+                {tr("Yoga")}
               </h2>
 
               <p
@@ -312,7 +319,9 @@ export function Yoga() {
                   margin: 0,
                 }}
               >
-                The session opens with yoga, led by a volunteer yoga instructor.
+                {tr(
+                  "The session opens with yoga, led by a volunteer yoga instructor.",
+                )}
               </p>
             </div>
 
@@ -335,7 +344,7 @@ export function Yoga() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Dharma Talk
+                {tr("Dharma Talk")}
               </h2>
 
               <p
@@ -345,8 +354,9 @@ export function Yoga() {
                   margin: 0,
                 }}
               >
-                One of the resident monastics gives a short, informal talk on
-                the Buddhist teachings, questions are welcome.
+                {tr(
+                  "One of the resident monastics gives a short, informal talk on the Buddhist teachings, questions are welcome.",
+                )}
               </p>
             </div>
 
@@ -366,7 +376,7 @@ export function Yoga() {
                   marginBottom: "0.75rem",
                 }}
               >
-                Meditation
+                {tr("Meditation")}
               </h2>
 
               <p
@@ -376,8 +386,9 @@ export function Yoga() {
                   margin: 0,
                 }}
               >
-                The session closes with seated meditation. Cushions, mats,
-                chairs, and blankets are available.
+                {tr(
+                  "The session closes with seated meditation. Cushions, mats, chairs, and blankets are available.",
+                )}
               </p>
             </div>
           </div>
@@ -434,7 +445,7 @@ export function Yoga() {
                     marginBottom: "0.3rem",
                   }}
                 >
-                  Additional Yoga Classes
+                  {tr("Additional Yoga Classes")}
                 </h2>
 
                 <p
@@ -444,9 +455,9 @@ export function Yoga() {
                     margin: 0,
                   }}
                 >
-                  Yoga classes are also offered on Saturdays and most weekday
-                  mornings, with times varying from week to week. Current class
-                  times are shared with participants through the yoga group.
+                  {tr(
+                    "Yoga classes are also offered on Saturdays and most weekday mornings, with times varying from week to week. Current class times are shared with participants through the yoga group.",
+                  )}
                 </p>
               </div>
             </div>
@@ -471,7 +482,7 @@ export function Yoga() {
               marginBottom: "0.9rem",
             }}
           >
-            Before You Arrive
+            {tr("Before You Arrive")}
           </h2>
 
           <div
@@ -495,7 +506,7 @@ export function Yoga() {
               </InfoIcon>
 
               <div>
-                <h3 className="type-item-title">What to wear</h3>
+                <h3 className="type-item-title">{tr("What to wear")}</h3>
 
                 <p
                   className="type-body"
@@ -504,9 +515,9 @@ export function Yoga() {
                     margin: 0,
                   }}
                 >
-                  As the session is held at the monastery, please wear modest
-                  clothing with shoulders and knees covered. Loose-fitting
-                  clothing works well for both yoga and seated meditation.
+                  {tr(
+                    "As the session is held at the monastery, please wear modest clothing with shoulders and knees covered. Loose-fitting clothing works well for both yoga and seated meditation.",
+                  )}
                 </p>
 
                 <p
@@ -516,8 +527,9 @@ export function Yoga() {
                     margin: "0.65rem 0 0",
                   }}
                 >
-                  If you arrive dressed differently, you are still welcome; we
-                  simply ask that you keep this in mind for future visits.
+                  {tr(
+                    "If you arrive dressed differently, you are still welcome; we simply ask that you keep this in mind for future visits.",
+                  )}
                 </p>
               </div>
             </div>
@@ -533,7 +545,7 @@ export function Yoga() {
                 </InfoIcon>
               </div>
 
-              <h3 className="type-item-title">Where to meet</h3>
+              <h3 className="type-item-title">{tr("Where to meet")}</h3>
 
               <p
                 className="type-body"
@@ -543,7 +555,7 @@ export function Yoga() {
                   margin: 0,
                 }}
               >
-                The session is held in the Blessings House.
+                {tr("The session is held in the Blessings House.")}
               </p>
 
               <div
@@ -556,7 +568,9 @@ export function Yoga() {
               >
                 <img
                   src={blessingsHouse.src}
-                  alt="Entrance to Blessings House at Gold Coast Dharma Realm"
+                  alt={tr(
+                    "Entrance to Blessings House at Gold Coast Dharma Realm",
+                  )}
                   className="w-full block md:h-auto md:rounded-sm"
                 />
               </div>
@@ -572,7 +586,7 @@ export function Yoga() {
               </InfoIcon>
 
               <div>
-                <h3 className="type-item-title">What to bring</h3>
+                <h3 className="type-item-title">{tr("What to bring")}</h3>
 
                 <p
                   className="type-body"
@@ -581,8 +595,9 @@ export function Yoga() {
                     margin: 0,
                   }}
                 >
-                  If you have a yoga mat, please bring it along, it helps us
-                  make sure there are enough for everyone who needs one.
+                  {tr(
+                    "If you have a yoga mat, please bring it along, it helps us make sure there are enough for everyone who needs one.",
+                  )}
                 </p>
               </div>
             </div>
@@ -597,7 +612,7 @@ export function Yoga() {
               </InfoIcon>
 
               <div>
-                <h3 className="type-item-title">When to arrive</h3>
+                <h3 className="type-item-title">{tr("When to arrive")}</h3>
 
                 <p
                   className="type-body"
@@ -606,8 +621,9 @@ export function Yoga() {
                     margin: 0,
                   }}
                 >
-                  Please arrive before 8:00 AM. If it is your first visit,
-                  please allow a few extra minutes to find the Blessings House.
+                  {tr(
+                    "Please arrive before 8:00 AM. If it is your first visit, please allow a few extra minutes to find the Blessings House.",
+                  )}
                 </p>
               </div>
             </div>
