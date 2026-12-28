@@ -122,9 +122,14 @@ production takes the media files from the staging bucket, not from the old serve
 code), or with a password. Members are in the `Members` table, never in Cognito,
 which holds dashboard users only. Pages: `/login`, `/signup`, `/account`; API:
 `/api/member/*`. A page for members calls `currentMember(Astro)` and checks that
-`status` is `active`. The login is closed until the SST secret `ResendApiKey` is set.
-Resend sends the emails. In production, Amazon SES takes over at its limit (`mailer.ts`).
+`status` is `active`. The login is closed until the SST secret `ResendApiKey` is set: the CI
+takes it from the GitHub secret `RESEND_API_KEY`. Resend sends the emails. In production,
+Amazon SES takes over at its limit (`mailer.ts`).
 `pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.
+
+`/guan-yin-mantra` (大悲咒共修) counts recitations. `mantra.ts` has the rules, and
+`mantra-service.ts` saves the numbers. An automatic daily number is calculated from the
+dates when someone reads it: there is no daily job.
 
 ### SST Infrastructure (sst.config.ts)
 
@@ -154,6 +159,9 @@ DELETE           /api/admin/media/:id
 GET/POST         /api/admin/members
 GET              /api/admin/members/activity
 PUT/DELETE       /api/admin/members/:id
+GET/POST         /api/admin/mantra
+GET              /api/admin/mantra/history
+PUT              /api/admin/mantra/:id
 ```
 
 ---
