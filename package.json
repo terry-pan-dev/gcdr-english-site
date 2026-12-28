@@ -82,6 +82,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "dev:zh": "cd sites/zh && astro dev --port 4322",
+    "build:zh": "cd sites/zh && astro build",
     "preview": "astro preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

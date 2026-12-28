@@ -1,0 +1,18 @@
+---
+// Google Fonts are often blocked in mainland China, so the Chinese site uses
+// the fonts of the device (see :lang(zh-Hant) in globals.css).
+import { getGoogleFontsUrl } from "../config/fonts";
+import { isChinese } from "../i18n";
+---
+
+{
+  !isChinese && (
+    <>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link href={getGoogleFontsUrl()} rel="stylesheet" />
+    </>
+  )
+}
+{/* Remove this line when the Chinese site opens */}
+{isChinese && <meta name="robots" content="noindex" />}

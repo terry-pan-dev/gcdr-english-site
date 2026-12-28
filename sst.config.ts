@@ -151,15 +151,9 @@ export default $config({
       },
     });
 
-    // Create Astro with API URL and Cognito config as environment variables
-    const astro = new sst.aws.Astro("GCDR", {
-      path: "",
-      dev: {
-        command: "pnpm run dev",
-        autostart: true,
-        url: "http://localhost:4321",
-      },
-      buildCommand: "pnpm run build",
+    // Settings that the English and Chinese sites share: API URL, Cognito
+    // config and permissions
+    const siteArgs = {
       // Security headers for all pages and files
       edge: {
         viewerResponse: {
@@ -202,10 +196,37 @@ export default $config({
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
       },
+    } satisfies sst.aws.AstroArgs;
+
+    const astro = new sst.aws.Astro("GCDR", {
+      ...siteArgs,
+      path: "",
+      dev: {
+        command: "pnpm run dev",
+        autostart: true,
+        url: "http://localhost:4321",
+      },
+      buildCommand: "pnpm run build",
     });
+
+    // The Chinese site: the same pages, built with PUBLIC_SITE_LOCALE=zh into
+    // sites/zh/dist. Not on the live stage until the site is ready.
+    const chineseSite = isProduction
+      ? undefined
+      : new sst.aws.Astro("GCDRChinese", {
+          ...siteArgs,
+          path: "sites/zh",
+          dev: {
+            command: "pnpm run dev:zh",
+            autostart: false,
+            url: "http://localhost:4322",
+          },
+          buildCommand: "cd ../.. && pnpm run build:zh",
+        });
 
     return {
       astro: astro.url,
+      chineseSite: chineseSite?.url,
       api: {
         baseUrl: apiFn.url,
       },

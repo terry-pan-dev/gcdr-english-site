@@ -21,6 +21,8 @@ pnpm add -D package   # Add dev dependency
 ```bash
 pnpm run dev          # Dev server (http://localhost:4321)
 pnpm run build        # Production build (output: dist/)
+pnpm run dev:zh       # Chinese dev server (http://localhost:4322)
+pnpm run build:zh     # Chinese build (output: sites/zh/dist/)
 pnpm run preview      # Preview production build
 pnpm run lint         # Run ESLint
 pnpm run lint:fix     # Fix ESLint issues
@@ -92,6 +94,14 @@ src/
 sst.config.ts        # AWS infrastructure definition
 astro.config.mjs     # Astro configuration
 ```
+
+### English and Chinese Sites
+
+The same pages make two sites. `src/i18n/en.ts` and `src/i18n/zh.ts` hold the text
+(use `t` from `src/i18n`). The Chinese build sets `PUBLIC_SITE_LOCALE=zh` in
+`sites/zh/astro.config.mjs`. Do not load Google, YouTube or other services that
+mainland China blocks on the Chinese site. The Chinese site is not on the live
+stage yet.
 
 ### SST Infrastructure (sst.config.ts)
 

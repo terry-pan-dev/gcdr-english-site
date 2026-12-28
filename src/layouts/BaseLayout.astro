@@ -3,7 +3,8 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/globals.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
-import { getGoogleFontsUrl } from "../config/fonts";
+import SiteFonts from "../components/SiteFonts.astro";
+import { htmlLang, isChinese, t } from "../i18n";
 
 interface Props {
   title?: string;
@@ -14,8 +15,8 @@ interface Props {
 }
 
 const {
-  title = "Gold Coast Dharma Realm",
-  description = "Gold Coast Dharma Realm (GCDR) is the Australian branch of the Dharma Realm Buddhist Association founded by Venerable Master Hsuan Hua, located on the Gold Coast, Queensland, Australia.",
+  title = t.site.name,
+  description = t.site.description,
   image = "/assets/BuddhaHallPreview.jpg",
   theme = "light",
   immersive = false,
@@ -23,7 +24,6 @@ const {
 
 const bgClass =
   theme === "dark" ? "min-h-screen bg-dark-bg" : "min-h-screen bg-[var(--background)]";
-const googleFontsUrl = getGoogleFontsUrl();
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const socialImageURL = new URL(image, Astro.site);
 ---
@@ -31,7 +31,7 @@ const socialImageURL = new URL(image, Astro.site);
 <!doctype html>
 <html
   transition:animate="none"
-  lang="en"
+  lang={htmlLang}
   style={{
     "background-color": theme === "dark" ? "var(--dark-bg, #29382f)" : "var(--background, #fbfbfa)",
   }}
@@ -55,7 +55,7 @@ const socialImageURL = new URL(image, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={socialImageURL} />
-    <meta property="og:site_name" content="Gold Coast Dharma Realm" />
+    <meta property="og:site_name" content={t.site.name} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -65,21 +65,25 @@ const socialImageURL = new URL(image, Astro.site);
     <meta name="twitter:image" content={socialImageURL} />
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={googleFontsUrl} rel="stylesheet" />
+    <SiteFonts />
 
-    <!-- Google Analytics -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-EKSJ63YJ8K");
-    </script>
+    <!-- Google Analytics, not on the Chinese site (blocked in mainland China) -->
+    {
+      !isChinese && (
+        <>
+          <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", "G-EKSJ63YJ8K");
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <div class={bgClass} style="overflow: visible;">

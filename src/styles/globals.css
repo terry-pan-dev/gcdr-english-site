@@ -491,6 +491,25 @@ h1.type-page-title:not(.text-center, .text-center *),
   }
 }
 
+/* The Chinese site uses fonts of the device. Letters come first, then Chinese. */
+:lang(zh-Hant) {
+  --font-chinese:
+    "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei",
+    "Microsoft YaHei", sans-serif;
+  --font-chinese-title:
+    "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC",
+    var(--font-chinese);
+  --font-sans: Roboto, "Helvetica Neue", Arial, var(--font-chinese);
+  --font-body: "Helvetica Neue", Arial, var(--font-chinese);
+  --font-serif: Georgia, var(--font-chinese-title);
+  --font-title: Georgia, var(--font-chinese-title);
+}
+
+/* Slanted Chinese characters are hard to read */
+:lang(zh-Hant) * {
+  font-style: normal !important;
+}
+
 /**
  * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
  */

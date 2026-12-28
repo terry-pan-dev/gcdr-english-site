@@ -4,7 +4,9 @@ import "../styles/globals.css";
 import "../styles/blog-content.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
-import { getGoogleFontsUrl, getPrimaryFontFamily } from "../config/fonts";
+import SiteFonts from "../components/SiteFonts.astro";
+import { getPrimaryFontFamily } from "../config/fonts";
+import { htmlLang, isChinese } from "../i18n";
 
 interface BlogPost {
   id: string;
@@ -37,7 +39,6 @@ const formattedDate = new Date(post.data.date).toLocaleDateString("en-US", {
   day: "numeric",
   year: "numeric",
 });
-const googleFontsUrl = getGoogleFontsUrl();
 const primaryFont = getPrimaryFontFamily();
 
 // SEO
@@ -50,7 +51,7 @@ const socialImageURL = post.data.image
 ---
 
 <!doctype html>
-<html transition:animate="none" lang="en" style="background-color: var(--background, #fbfbfa)">
+<html transition:animate="none" lang={htmlLang} style="background-color: var(--background, #fbfbfa)">
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="only light" />
@@ -79,24 +80,28 @@ const socialImageURL = post.data.image
     <meta name="twitter:image" content={socialImageURL} />
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={googleFontsUrl} rel="stylesheet" />
+    <SiteFonts />
 
-    <!-- Google Analytics (via Partytown) -->
-    <script
-      is:inline
-      type="text/partytown"
-      src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
-    <script is:inline type="text/partytown">
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-EKSJ63YJ8K");
-    </script>
+    <!-- Google Analytics (via Partytown), not on the Chinese site (blocked in mainland China) -->
+    {
+      !isChinese && (
+        <>
+          <script
+            is:inline
+            type="text/partytown"
+            src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
+          <script is:inline type="text/partytown">
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", "G-EKSJ63YJ8K");
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <div class="min-h-screen bg-dark-text">

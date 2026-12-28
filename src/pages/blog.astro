@@ -7,9 +7,10 @@ import "../styles/globals.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import { BlogList } from "../components/BlogList";
-import { getGoogleFontsUrl, getPrimaryFontFamily } from "../config/fonts";
+import SiteFonts from "../components/SiteFonts.astro";
+import { getPrimaryFontFamily } from "../config/fonts";
+import { htmlLang } from "../i18n";
 
-const googleFontsUrl = getGoogleFontsUrl();
 const primaryFont = getPrimaryFontFamily();
 
 // Get API base URL from environment
@@ -24,7 +25,7 @@ const socialImageURL = new URL("/assets/hero-bg.png", Astro.site);
 ---
 
 <!doctype html>
-<html transition:animate="none" lang="en" style="background-color: var(--background, #fbfbfa)">
+<html transition:animate="none" lang={htmlLang} style="background-color: var(--background, #fbfbfa)">
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="only light" />
@@ -51,9 +52,7 @@ const socialImageURL = new URL("/assets/hero-bg.png", Astro.site);
     <meta name="twitter:image" content={socialImageURL} />
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={googleFontsUrl} rel="stylesheet" />
+    <SiteFonts />
   </head>
   <body>
     <div class="min-h-screen bg-dark-text">
