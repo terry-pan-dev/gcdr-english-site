@@ -6,9 +6,9 @@
 // It is safe to run it again: members use the old site until the new one opens,
 // so it gets new posts each day. A run adds new posts and updates changed ones.
 // It does not see posts that were deleted on the old site.
-// The newest posts come first. Each run also reads IMPORT_PAGES (default 3) more
-// pages of 24 older posts, until it has all of them.
 // It never changes a post that was edited in the dashboard after its import.
+// Most posts come from saved/posts.json.gz, not from the old site (old-site.ts).
+// IMPORT_POSTS=300 takes the 300 newest posts. Without it: the newest 72.
 // Only public posts are read. No WordPress login is necessary.
 
 import { createHash } from "node:crypto";
@@ -30,33 +30,20 @@ import { cleanUrl, convertPost, decodeText, makeExcerpt } from "./convert";
 import { categoriesOf, type WpCategory } from "./categories";
 import { mediaKeyOf, mimeOf } from "./media";
 import {
+  downloadFile,
   MissingFile,
-  readByIds,
-  readFileOnce,
   readList,
-  readNewestFirst,
+  readPosts,
+  readSavedPosts,
+  type WpPost,
 } from "./old-site";
 
 const AUTHOR = "金岸法界";
 const write = process.argv.includes("--write");
-// Two pages of our list (/all-posts) are one page here
-const POSTS_PER_PAGE = 24;
-const morePages = Number(process.env.IMPORT_PAGES ?? 3);
-
-interface WpPost {
-  id: number;
-  date: string;
-  link: string;
-  title: { rendered: string };
-  content: { rendered: string };
-  categories: number[];
-  featured_media: number;
-}
-
-interface WpMedia {
-  id: number;
-  source_url: string;
-}
+const maxPosts = Number(process.env.IMPORT_POSTS) || 72;
+// The media files of the staging site. An import to another site takes a file
+// from there, so that the old site sends each file one time only.
+const copiedFiles = process.env.IMPORT_COPIED_FILES;
 
 async function inGroups<T>(
   items: T[],
@@ -117,18 +104,25 @@ async function existingFiles({ s3, media }: Aws) {
   return keys;
 }
 
-async function copyFile({ s3, media }: Aws, url: string, key: string) {
+// The file as our site shows it
+async function getFile(url: string, key: string): Promise<Buffer> {
+  if (copiedFiles) {
+    const response = await fetch(`${copiedFiles}/${encodeURI(key)}`);
+    if (response.ok) return Buffer.from(await response.arrayBuffer());
+  }
+  const original = await downloadFile(url);
+  if (!key.endsWith(".webp")) return original;
   // rotate() uses the direction from the photo data. That data, which can hold
   // the place of a photo, is not copied to the new file.
-  const Body = await readFileOnce(url, key, async (original) =>
-    key.endsWith(".webp")
-      ? sharp(original, { animated: true, failOn: "none" })
-          .rotate()
-          .resize({ width: 1400, withoutEnlargement: true })
-          .webp({ quality: 80 })
-          .toBuffer()
-      : original,
-  );
+  return sharp(original, { animated: true, failOn: "none" })
+    .rotate()
+    .resize({ width: 1400, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
+}
+
+async function copyFile({ s3, media }: Aws, url: string, key: string) {
+  const Body = await getFile(url, key);
   await s3.send(
     new PutObjectCommand({
       Bucket: media,
@@ -147,21 +141,9 @@ async function main() {
   const categories = await readList<WpCategory>(
     "categories?_fields=id,name,parent",
   );
-  const { items: posts, complete } = await readNewestFirst<WpPost>(
-    "posts",
-    ["date", "link", "title", "content", "categories", "featured_media"],
-    POSTS_PER_PAGE,
-    morePages,
-  );
-  posts.sort((a, b) => b.id - a.id);
-  const media = await readByIds<WpMedia>(
-    "media",
-    ["source_url"],
-    posts.map((post) => post.featured_media).filter(Boolean),
-  );
-  console.log(
-    `Posts: ${posts.length}${complete ? " (all)" : ", older ones come in the next runs"}`,
-  );
+  const { posts: allPosts, media } = await readPosts(await readSavedPosts());
+  const posts = allPosts.slice(0, maxPosts);
+  console.log(`Posts: ${posts.length} of ${allPosts.length}`);
 
   const images = new Map(media.map((m) => [m.id, cleanUrl(m.source_url)]));
   const postIds = new Map(posts.map((p) => [legacyPathOf(p.link), p.id]));

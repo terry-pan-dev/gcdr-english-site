@@ -17,11 +17,11 @@ on:
         required: true
         type: boolean
         default: false
-      pages:
-        description: "How many more pages of 24 older posts to read"
+      posts:
+        description: "How many of the newest posts (938 or more: all)"
         required: true
         type: number
-        default: 3
+        default: 72
 
 concurrency:
   # One run at a time: the old server is small
@@ -38,7 +38,9 @@ jobs:
     environment: ${{ inputs.stage == 'prod' && 'production' || 'sirius' }}
     env:
       STAGE: ${{ inputs.stage }}
-      IMPORT_PAGES: ${{ inputs.pages }}
+      IMPORT_POSTS: ${{ inputs.posts }}
+      # The media bucket of the staging site: production takes the files from there
+      IMPORT_COPIED_FILES: ${{ inputs.stage == 'prod' && 'https://gcdr-website-sirius-mediastoragebucket-chftabxd.s3.ap-southeast-2.amazonaws.com' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -55,14 +57,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # What earlier runs read from the old site (public posts and images)
-      - name: Get the saved pages
-        uses: actions/cache/restore@v6
-        with:
-          path: .import-cache
-          key: import-posts-${{ github.run_id }}
-          restore-keys: import-posts-
-
       - name: Read and convert only
         if: ${{ !inputs.write }}
         run: pnpm run import:posts
@@ -78,11 +72,3 @@ jobs:
       - name: Import the posts
         if: ${{ inputs.write }}
         run: pnpm exec sst shell --stage "$STAGE" -- pnpm run import:posts --write
-
-      # Also after a stop, so that the next run continues from there
-      - name: Save the pages
-        if: ${{ always() }}
-        uses: actions/cache/save@v6
-        with:
-          path: .import-cache
-          key: import-posts-${{ github.run_id }}
