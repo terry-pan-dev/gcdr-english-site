@@ -3,13 +3,7 @@ export const prerender = false;
 
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import { BlogNavigation } from "../../components/BlogNavigation";
-import { marked } from "marked";
-
-// Configure marked for GFM features (same as admin preview)
-marked.setOptions({
-  gfm: true,
-  breaks: false,
-});
+import { renderPostHtml } from "../../lib/post-html";
 
 const { slug } = Astro.params;
 
@@ -40,9 +34,9 @@ if (apiBaseUrl) {
         today.setHours(0, 0, 0, 0);
 
         if (postDate <= today) {
-          // Convert markdown to HTML (same as admin preview uses marked)
+          // Convert Markdown to safe HTML (the admin preview uses the same function)
           const rawContent = blogData.content || "";
-          blogContent = marked.parse(rawContent) as string;
+          blogContent = renderPostHtml(rawContent);
 
           // Convert to post format compatible with BlogLayout
           post = {

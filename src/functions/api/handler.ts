@@ -16,6 +16,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
+import { MAX_MEDIA_BYTES, mediaTypeOf } from "../../lib/media-types";
 
 const dynamoClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -47,6 +48,21 @@ const getJwtVerifier = () => {
   return jwtVerifier;
 };
 
+// Reads all items of a table. One scan returns 1 MB at most, so it must be
+// repeated until there is no next part.
+async function scanAll(tableName: string): Promise<Record<string, any>[]> {
+  const items: Record<string, any>[] = [];
+  let ExclusiveStartKey: Record<string, any> | undefined;
+  do {
+    const page = await docClient.send(
+      new ScanCommand({ TableName: tableName, ExclusiveStartKey }),
+    );
+    items.push(...(page.Items ?? []));
+    ExclusiveStartKey = page.LastEvaluatedKey;
+  } while (ExclusiveStartKey);
+  return items;
+}
+
 // Blog handlers
 async function handleBlogList() {
   const tableName = process.env.BLOG_POSTS_TABLE;
@@ -57,11 +73,10 @@ async function handleBlogList() {
     };
   }
 
-  const command = new ScanCommand({ TableName: tableName });
-  const result = await docClient.send(command);
+  const items = await scanAll(tableName);
   return {
     statusCode: 200,
-    body: JSON.stringify({ blogs: result.Items || [] }),
+    body: JSON.stringify({ blogs: items }),
   };
 }
 
@@ -75,12 +90,11 @@ async function handlePublicBlogList() {
     };
   }
 
-  const command = new ScanCommand({ TableName: tableName });
-  const result = await docClient.send(command);
+  const items = await scanAll(tableName);
 
   // Filter only published blogs with current or past dates
   const now = new Date();
-  const publishedBlogs = (result.Items || []).filter((blog: any) => {
+  const publishedBlogs = items.filter((blog: any) => {
     if (!blog.publish) return false;
     const postDate = new Date(blog.date);
     postDate.setHours(0, 0, 0, 0);
@@ -395,11 +409,10 @@ async function handleMediaList() {
     };
   }
 
-  const command = new ScanCommand({ TableName: tableName });
-  const result = await docClient.send(command);
+  const items = await scanAll(tableName);
   return {
     statusCode: 200,
-    body: JSON.stringify({ media: result.Items || [] }),
+    body: JSON.stringify({ media: items }),
   };
 }
 
@@ -414,17 +427,29 @@ async function handleMediaUpload(body: any) {
     };
   }
 
-  const { filename, type, size } = body;
-  if (!filename || !type) {
+  const { filename, size } = body;
+  if (typeof filename !== "string" || !filename) {
     return {
       statusCode: 400,
-      body: JSON.stringify({ error: "Filename and type are required" }),
+      body: JSON.stringify({ error: "Filename is required" }),
     };
   }
 
-  // Validate file size (max 1MB)
-  const MAX_FILE_SIZE = 1024 * 1024; // 1MB in bytes
-  if (size && size > MAX_FILE_SIZE) {
+  const media = mediaTypeOf(filename);
+  if (!media) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ error: `File type not permitted: ${filename}` }),
+    };
+  }
+
+  if (!Number.isInteger(size) || size <= 0) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({ error: "File size is required" }),
+    };
+  }
+  if (size > MAX_MEDIA_BYTES) {
     return {
       statusCode: 400,
       body: JSON.stringify({
@@ -433,22 +458,22 @@ async function handleMediaUpload(body: any) {
     };
   }
 
+  const { type, mime: contentType, extension } = media;
   const mediaId = uuidv4();
-  const fileExtension = filename.split(".").pop() || "";
-  const s3Key = `media/${type}/${mediaId}-${filename}`;
-  const contentType =
-    type === "image"
-      ? `image/${fileExtension === "jpg" ? "jpeg" : fileExtension}`
-      : `video/${fileExtension}`;
+  // The original name is kept in the table. The address uses only the id.
+  const s3Key = `media/${type}/${mediaId}.${extension}`;
 
   // Generate presigned URL
   const putCommand = new PutObjectCommand({
     Bucket: bucketName,
     Key: s3Key,
     ContentType: contentType,
+    ContentLength: size,
   });
+  // Sign the type and the size, so that S3 refuses a different file
   const uploadUrl = await getSignedUrl(s3Client, putCommand, {
-    expiresIn: 3600,
+    expiresIn: 300,
+    signableHeaders: new Set(["host", "content-type", "content-length"]),
   });
 
   const region = process.env.AWS_REGION || "ap-southeast-2";
@@ -461,7 +486,7 @@ async function handleMediaUpload(body: any) {
     s3Key,
     url: publicUrl,
     type,
-    size: size || 0,
+    size,
     uploadedAt: new Date().toISOString(),
   };
 
@@ -471,7 +496,7 @@ async function handleMediaUpload(body: any) {
 
   return {
     statusCode: 200,
-    body: JSON.stringify({ uploadUrl, media: mediaItem }),
+    body: JSON.stringify({ uploadUrl, contentType, media: mediaItem }),
   };
 }
 

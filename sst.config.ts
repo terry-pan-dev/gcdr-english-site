@@ -160,6 +160,19 @@ export default $config({
         url: "http://localhost:4321",
       },
       buildCommand: "pnpm run build",
+      // Security headers for all pages and files
+      edge: {
+        viewerResponse: {
+          injection: `
+            var h = event.response.headers;
+            h["strict-transport-security"] = { value: "max-age=31536000" };
+            h["x-content-type-options"] = { value: "nosniff" };
+            h["x-frame-options"] = { value: "SAMEORIGIN" };
+            h["referrer-policy"] = { value: "strict-origin-when-cross-origin" };
+            h["content-security-policy"] = { value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" };
+          `,
+        },
+      },
       link: [apiFn, blogPostsTable, blogStorage], // Link resources for blog access
       // Explicitly grant S3 permissions to the Astro server function
       // This ensures the SSR function can read blog content from S3
