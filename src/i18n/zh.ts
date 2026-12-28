@@ -78,7 +78,8 @@ export const zh: Messages = {
     register: "註冊會員",
     closed: "會員登入即將開放。",
     registerIntro: "註冊後，道場人員會審核您的申請。中英文網站使用同一個帳號。",
-    privacy: "為了防止濫用，我們會記錄會員的登入時間與網路位址，並保存 90 天。",
+    privacy:
+      "為了防止濫用，我們會記錄會員的登入時間、網路位址與所在國家或地區，並保存 90 天。",
     notMember: "還不是會員？",
     toRegister: "註冊",
     isMember: "已經是會員？",

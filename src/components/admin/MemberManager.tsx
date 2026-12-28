@@ -56,6 +56,8 @@ const ACTIONS: Record<string, string> = {
   deleted: "Account deleted",
 };
 
+const COUNTRIES = new Intl.DisplayNames("en", { type: "region" });
+
 const formatTime = (time?: string) =>
   time
     ? new Date(time).toLocaleString("en-AU", {
@@ -457,6 +459,7 @@ function Activity({
                 {member === "all" && <TableHead>Member</TableHead>}
                 <TableHead>Action</TableHead>
                 <TableHead>Detail</TableHead>
+                <TableHead>Country</TableHead>
                 <TableHead>Network address</TableHead>
               </TableRow>
             </TableHeader>
@@ -472,6 +475,9 @@ function Activity({
                     {[row.detail, row.admin && `Admin ${row.admin}`]
                       .filter(Boolean)
                       .join(" · ")}
+                  </TableCell>
+                  <TableCell>
+                    {row.country && (COUNTRIES.of(row.country) ?? row.country)}
                   </TableCell>
                   <TableCell>{row.ip}</TableCell>
                 </TableRow>

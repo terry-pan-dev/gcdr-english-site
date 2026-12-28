@@ -8,11 +8,12 @@ import {
   removeSessionCookie,
   sessionToken,
   setSessionCookie,
-  visitorIp,
+  visitorOf,
 } from "../../../lib/members/server";
 import {
   MemberProblem,
   type MemberService,
+  type Visitor,
 } from "../../../lib/members/service";
 
 export const prerender = false;
@@ -31,7 +32,7 @@ type Action = (
   members: MemberService,
   input: Input,
   context: APIContext,
-  ip: string,
+  visitor: Visitor,
 ) => Promise<object>;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -43,7 +44,7 @@ const approvedMember = async (context: APIContext) => {
 };
 
 const actions: Record<string, Action> = {
-  async "send-email"(members, { email, name, next, bot }, _context, ip) {
+  async "send-email"(members, { email, name, next, bot }, _context, { ip }) {
     // The time of the answer must not show if an email was sent
     const [result] = await Promise.allSettled([
       members.sendLogin({ email, name, next, bot, ip }),
@@ -52,23 +53,28 @@ const actions: Record<string, Action> = {
     if (result.status === "rejected") throw result.reason;
     return result.value;
   },
-  async link(members, { token }, context, ip) {
-    const login = await members.loginWithLink(token, ip);
+  async link(members, { token }, context, visitor) {
+    const login = await members.loginWithLink(token, visitor);
     setSessionCookie(context, login.token);
     return { next: login.next };
   },
-  async code(members, { request, code }, context, ip) {
-    const login = await members.loginWithCode(request, code, ip);
+  async code(members, { request, code }, context, visitor) {
+    const login = await members.loginWithCode(request, code, visitor);
     setSessionCookie(context, login.token);
     return { next: login.next };
   },
-  async password(members, { email, password, bot }, context, ip) {
-    const login = await members.loginWithPassword({ email, password, bot, ip });
+  async password(members, { email, password, bot }, context, visitor) {
+    const login = await members.loginWithPassword({
+      email,
+      password,
+      bot,
+      visitor,
+    });
     setSessionCookie(context, login.token);
     return {};
   },
-  async "set-password"(members, { password }, context, ip) {
-    await members.setPassword(sessionToken(context), password, ip);
+  async "set-password"(members, { password }, context, visitor) {
+    await members.setPassword(sessionToken(context), password, visitor);
     return {};
   },
   async "mantra-report"(_members, { count, zone }, context) {
@@ -110,7 +116,7 @@ export const POST: APIRoute = async (context) => {
   if (!input) return answer({ error: "input" }, 400);
 
   try {
-    return answer(await action(members, input, context, visitorIp(context)));
+    return answer(await action(members, input, context, visitorOf(context)));
   } catch (error) {
     if (error instanceof MemberProblem) {
       return answer({ error: error.code }, 400);

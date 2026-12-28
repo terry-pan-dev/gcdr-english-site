@@ -78,7 +78,7 @@ export const en = {
     registerIntro:
       "The temple reviews each new account. You can use the same account on the English and the Chinese website.",
     privacy:
-      "To prevent abuse, we record the login times and network addresses of members, and keep them for 90 days.",
+      "To prevent abuse, we record the login times, network addresses and countries of members, and keep them for 90 days.",
     notMember: "Not a member yet?",
     toRegister: "Register",
     isMember: "Already a member?",

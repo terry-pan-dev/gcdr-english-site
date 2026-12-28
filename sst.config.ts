@@ -228,9 +228,39 @@ export default $config({
       },
     });
 
+    // The country of the visitor, only for the member API. In the policy of all
+    // pages, CloudFront would save each page one time for each country.
+    const memberApiPolicy = new aws.cloudfront.CachePolicy("MemberApiPolicy", {
+      comment: "Member API: no cache, with the country of the visitor",
+      defaultTtl: 0,
+      minTtl: 0,
+      maxTtl: 1, // With 0, CloudFront does not accept headers here
+      parametersInCacheKeyAndForwardedToOrigin: {
+        cookiesConfig: { cookieBehavior: "none" },
+        headersConfig: {
+          headerBehavior: "whitelist",
+          headers: { items: ["CloudFront-Viewer-Country"] },
+        },
+        queryStringsConfig: { queryStringBehavior: "all" },
+      },
+    });
+
     // Settings that the English and Chinese sites share: API URL, Cognito
     // config and permissions
     const siteArgs = {
+      transform: {
+        cdn: (args) => {
+          args.orderedCacheBehaviors = $util
+            .output(args.defaultCacheBehavior)
+            .apply((behavior) => [
+              {
+                ...behavior,
+                pathPattern: "/api/member/*",
+                cachePolicyId: memberApiPolicy.id,
+              },
+            ]);
+        },
+      },
       // Security headers for all pages and files
       edge: {
         // The address of the visitor, for the limits of the member login

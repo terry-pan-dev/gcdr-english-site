@@ -34,6 +34,8 @@ export interface ActivityRow {
   memberId: string;
   action: string;
   ip?: string;
+  /** A code, for example "CN" */
+  country?: string;
   detail?: string;
   /** The admin who made the change */
   admin?: string;
@@ -98,6 +100,7 @@ export function memberAdmin(store: Store, admin: string) {
         memberId: String(item.memberId).slice(PREFIX.length),
         action: String(item.action),
         ip: text(item.ip),
+        country: text(item.country),
         detail: text(item.detail),
         admin: text(item.admin),
       }));
