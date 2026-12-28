@@ -97,8 +97,8 @@ export default $config({
       deletionProtection: isProduction,
     });
 
-    // Sends the login emails. The member login is closed until it has a value:
-    // sst secret set ResendApiKey <key> --stage <stage>
+    // Sends the login emails. The member login is closed until it has a value.
+    // The CI sets it from the GitHub secret RESEND_API_KEY.
     const resendApiKey = new sst.Secret("ResendApiKey", "not-set");
 
     // S3 Buckets
