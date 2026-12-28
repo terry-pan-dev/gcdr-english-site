@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { marked } from "marked";
+import { renderPostHtml } from "../../lib/post-html";
 import { MetadataPanel } from "./MetadataPanel";
 import { BlogPreview } from "./BlogPreview";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -50,22 +50,14 @@ export function BlogEditor({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Configure marked for GFM features
-  useEffect(() => {
-    marked.setOptions({
-      gfm: true, // GitHub Flavored Markdown
-      breaks: false, // Don't convert line breaks to <br>
-    });
-  }, []);
-
   // Convert markdown to HTML for preview
   const htmlContent = useMemo(() => {
     if (!markdownContent) return "";
     try {
-      return marked.parse(markdownContent) as string;
+      return renderPostHtml(markdownContent);
     } catch (error) {
       console.error("Error parsing markdown:", error);
-      return markdownContent;
+      return "";
     }
   }, [markdownContent]);
 

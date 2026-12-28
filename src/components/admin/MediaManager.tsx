@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import type { MediaAsset } from "../../lib/admin-api";
 import { mediaApi } from "../../lib/admin-api";
+import { MAX_MEDIA_BYTES, MEDIA_ACCEPT } from "../../lib/media-types";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import {
@@ -145,12 +146,11 @@ export function MediaManager() {
 
   const uploadFiles = async (files: File[]) => {
     // Validate file sizes (max 1MB)
-    const MAX_FILE_SIZE = 1024 * 1024; // 1MB in bytes
     const oversizedFiles: string[] = [];
     const validFiles: File[] = [];
 
     for (const file of files) {
-      if (file.size > MAX_FILE_SIZE) {
+      if (file.size > MAX_MEDIA_BYTES) {
         oversizedFiles.push(file.name);
       } else {
         validFiles.push(file);
@@ -173,8 +173,7 @@ export function MediaManager() {
     try {
       for (const file of validFiles) {
         try {
-          const type = file.type.startsWith("image/") ? "image" : "video";
-          const result = await mediaApi.upload(file.name, type, file.size);
+          const result = await mediaApi.upload(file.name, file.size);
 
           if (result.data) {
             // Upload file to S3 using presigned URL
@@ -182,7 +181,7 @@ export function MediaManager() {
               method: "PUT",
               body: file,
               headers: {
-                "Content-Type": file.type,
+                "Content-Type": result.data.contentType,
               },
             });
 
@@ -191,6 +190,7 @@ export function MediaManager() {
             }
             successCount++;
           } else {
+            toast.error(result.error ?? `Could not upload ${file.name}`);
             failCount++;
           }
         } catch (error) {
@@ -583,7 +583,7 @@ export function MediaManager() {
               ref={fileInputRef}
               type="file"
               multiple
-              accept="image/*,video/*"
+              accept={MEDIA_ACCEPT}
               onChange={handleFileSelect}
               className="hidden"
               id="media-upload"

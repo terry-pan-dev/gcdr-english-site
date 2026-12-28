@@ -469,16 +469,18 @@ export const mediaApi = {
 
   upload: async (
     filename: string,
-    type: "image" | "video",
-    size?: number,
-  ): Promise<ApiResponse<{ uploadUrl: string; media: MediaAsset }>> => {
-    return apiRequest<{ uploadUrl: string; media: MediaAsset }>(
-      "/api/admin/media",
-      {
-        method: "POST",
-        body: JSON.stringify({ filename, type, size }),
-      },
-    );
+    size: number,
+  ): Promise<
+    ApiResponse<{ uploadUrl: string; contentType: string; media: MediaAsset }>
+  > => {
+    return apiRequest<{
+      uploadUrl: string;
+      contentType: string;
+      media: MediaAsset;
+    }>("/api/admin/media", {
+      method: "POST",
+      body: JSON.stringify({ filename, size }),
+    });
   },
 
   delete: async (id: string): Promise<ApiResponse<{ message: string }>> => {

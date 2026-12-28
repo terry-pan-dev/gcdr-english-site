@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mediaTypeOf } from "../lib/media-types";
+
+const { verify, send } = vi.hoisted(() => {
+  Object.assign(process.env, {
+    COGNITO_USER_POOL_ID: "pool",
+    BLOG_POSTS_TABLE: "posts",
+    MEDIA_ASSETS_TABLE: "media",
+    MEDIA_STORAGE_BUCKET: "bucket",
+    AWS_REGION: "us-east-1",
+    AWS_ACCESS_KEY_ID: "test",
+    AWS_SECRET_ACCESS_KEY: "test",
+  });
+  return { verify: vi.fn(), send: vi.fn() };
+});
+
+vi.mock("aws-jwt-verify", () => ({
+  CognitoJwtVerifier: { create: () => ({ verify }) },
+}));
+vi.mock("@aws-sdk/lib-dynamodb", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@aws-sdk/lib-dynamodb")>()),
+  DynamoDBDocumentClient: { from: () => ({ send }) },
+}));
+
+import { handler } from "../functions/api/handler";
+
+const call = async (method: string, path: string, body?: unknown) => {
+  const result = await handler({
+    requestContext: { http: { method, path } },
+    headers: { authorization: "Bearer t" },
+    body: body && JSON.stringify(body),
+  });
+  return { status: result.statusCode, body: JSON.parse(result.body) };
+};
+
+beforeEach(() => {
+  verify.mockResolvedValue({ sub: "1", "cognito:groups": ["admin"] });
+  send.mockReset().mockResolvedValue({});
+});
+
+describe("post list", () => {
+  it("reads all parts of the table", async () => {
+    const post = (id: string) => ({ id, publish: true, date: "2024-01-01" });
+    send
+      .mockResolvedValueOnce({
+        Items: [post("a")],
+        LastEvaluatedKey: { id: "a" },
+      })
+      .mockResolvedValueOnce({ Items: [post("b")] });
+    const { body } = await call("GET", "/api/public/blogs");
+    expect(body.blogs.map((b: { id: string }) => b.id)).toEqual(["a", "b"]);
+    expect(send.mock.calls[1][0].input.ExclusiveStartKey).toEqual({ id: "a" });
+  });
+});
+
+describe("media upload", () => {
+  const upload = (filename: unknown, size: unknown) =>
+    call("POST", "/api/admin/media", { filename, size, type: "image" });
+
+  it.each([
+    ["page.html", 10],
+    ["image.svg", 10],
+    ["photo.jpg.html", 10],
+    ["noextension", 10],
+    ["constructor", 10],
+    ["a.jpg", undefined],
+    ["a.jpg", "10"],
+    ["a.jpg", 0],
+    ["a.jpg", 1024 * 1024 + 1],
+    [undefined, 10],
+  ])("refuses %j with size %j", async (filename, size) => {
+    expect((await upload(filename, size)).status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("locks the type and the size in the upload link", async () => {
+    const { status, body } = await upload("../大殿 1.JPG", 1234);
+    expect(status).toBe(200);
+    expect(body.contentType).toBe("image/jpeg");
+    expect(body.media.s3Key).toMatch(/^media\/image\/[0-9a-f-]{36}\.jpg$/);
+    const signed = new URL(body.uploadUrl).searchParams.get(
+      "X-Amz-SignedHeaders",
+    );
+    expect(signed).toBe("content-length;content-type;host");
+  });
+
+  it("knows the permitted types", () => {
+    expect(mediaTypeOf("a.mp4")?.mime).toBe("video/mp4");
+    expect(mediaTypeOf("a.heic")).toBeNull();
+  });
+});
