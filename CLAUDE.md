@@ -100,8 +100,8 @@ astro.config.mjs     # Astro configuration
 The same pages make two sites. `src/i18n/en.ts` and `src/i18n/zh.ts` hold the text
 (use `t` from `src/i18n`). The Chinese build sets `PUBLIC_SITE_LOCALE=zh` in
 `sites/zh/astro.config.mjs`. Do not load Google, YouTube or other services that
-mainland China blocks on the Chinese site. The Chinese site is not on the live
-stage yet.
+mainland China blocks on the Chinese site. The Chinese site has no domain and
+a `noindex` tag until it opens.
 
 ### SST Infrastructure (sst.config.ts)
 
