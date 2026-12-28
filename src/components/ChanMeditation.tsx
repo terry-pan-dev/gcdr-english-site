@@ -1,63 +1,79 @@
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/ChanMeditation";
+import type { ImageMetadata } from "astro";
+import { responsiveImage } from "@/lib/responsive-image";
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
 const galleryItems = [
   {
-    image: "/assets/chan-meditation/mmexport1697577219970.jpg",
+    image: "mmexport1697577219970.jpg",
     text: tr("Chan Meditation Practice"),
   },
   {
-    image: "/assets/chan-meditation/mmexport1697577214414.jpg",
+    image: "mmexport1697577214414.jpg",
     text: tr("Meditation Session"),
   },
   {
-    image: "/assets/chan-meditation/DSC2188-scaled.jpg",
+    image: "DSC2188-scaled.jpg",
     text: tr("Sacred Meditation Space"),
   },
   {
-    image: "/assets/chan-meditation/DSC_0152-1-scaled.jpg",
+    image: "DSC_0152-1-scaled.jpg",
     text: tr("Peaceful Contemplation"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1630-scaled.jpg",
+    image: "DSC_1630-scaled.jpg",
     text: tr("Chan Practice"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1495-scaled.jpg",
+    image: "DSC_1495-scaled.jpg",
     text: tr("Meditation Hall"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1480-scaled.jpg",
+    image: "DSC_1480-scaled.jpg",
     text: tr("Stillness and Wisdom"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1475-scaled.jpg",
+    image: "DSC_1475-scaled.jpg",
     text: tr("Dharma Practice"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1470-scaled.jpg",
+    image: "DSC_1470-scaled.jpg",
     text: tr("Inner Peace"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1466-scaled.jpg",
+    image: "DSC_1466-scaled.jpg",
     text: tr("Chan Investigation"),
   },
   {
-    image: "/assets/chan-meditation/DSC_1462-scaled.jpg",
+    image: "DSC_1462-scaled.jpg",
     text: tr("Meditation Path"),
   },
   {
-    image: "/assets/chan-meditation/DSC_0186-scaled.jpg",
+    image: "DSC_0186-scaled.jpg",
     text: tr("Sacred Space"),
   },
   {
-    image: "/assets/chan-meditation/DSC_0296-scaled.jpg",
+    image: "DSC_0296-scaled.jpg",
     text: tr("Spiritual Practice"),
   },
 ];
+
+const photoFiles = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/chan-meditation/*.jpg",
+  { eager: true },
+);
+
+const photos = await Promise.all(
+  galleryItems.map(async ({ image, text }) => ({
+    text,
+    photo: await responsiveImage(
+      photoFiles[`../assets/chan-meditation/${image}`].default,
+    ),
+  })),
+);
 
 const headingStyle = {
   color: "var(--heading-foreground)",
@@ -410,14 +426,16 @@ export function ChanMeditation() {
             )}
           </p>
           <div className="grid gap-8 sm:grid-cols-2">
-            {galleryItems.map((item) => (
-              <figure key={item.image}>
+            {photos.map((item) => (
+              <figure key={item.photo.src}>
                 <div
                   className="mb-4 overflow-hidden"
                   style={{ borderRadius: 2 }}
                 >
                   <img
-                    src={item.image}
+                    {...item.photo}
+                    sizes="(min-width: 640px) 400px, 100vw"
+                    loading="lazy"
                     alt={item.text}
                     className="h-64 w-full object-cover"
                   />

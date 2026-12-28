@@ -1,6 +1,10 @@
+import snowSceneFile from "@/assets/WhiteUniverseSnow.jpg";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/WhiteUniverse";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const snowScene = await responsiveImage(snowSceneFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -143,7 +147,9 @@ export function WhiteUniverse() {
               <div className="md:float-right md:w-96 md:ml-10 mb-8 md:mb-4">
                 <div className="overflow-hidden" style={{ borderRadius: 2 }}>
                   <img
-                    src="/assets/white-universe-snow.jpg"
+                    {...snowScene}
+                    sizes="(min-width: 768px) 384px, 100vw"
+                    loading="lazy"
                     alt={tr(
                       "White Universe Snow Scene - Ice in the sky, snow on the ground",
                     )}

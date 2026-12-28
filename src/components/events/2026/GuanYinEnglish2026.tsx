@@ -1,4 +1,4 @@
-import guanYinRetreat from "@/assets/GuanYinRetreat.webp";
+import guanYinRetreatFile from "@/assets/GuanYinRetreat.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 import { directionsUrl } from "@/lib/site-links";
 import { VideoFrame } from "@/components/VideoFrame";
@@ -6,6 +6,9 @@ import { RegisterByEmail } from "@/components/RegisterByEmail";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/GuanYinEnglish2026";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const guanYinRetreat = await responsiveImage(guanYinRetreatFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -218,7 +221,8 @@ export function GuanYinEnglish2026() {
 
             <div className="relative h-[320px] md:h-auto md:min-h-0 overflow-hidden rounded-sm">
               <img
-                src={guanYinRetreat.src}
+                {...guanYinRetreat}
+                sizes="(min-width: 768px) 480px, 100vw"
                 alt={tr(
                   "Bronze Guan Yin statue among green foliage at Gold Coast Dharma Realm",
                 )}

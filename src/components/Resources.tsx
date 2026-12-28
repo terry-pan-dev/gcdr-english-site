@@ -1,19 +1,34 @@
-import sutrasImage from "@/assets/Sutras.webp";
-import masterHsuYunImage from "@/assets/MasterHsuYun.webp";
-import EbookChan from "@/assets/EbookChan.webp";
-import EbookDeepKindness from "@/assets/EbookDeepKindness.webp";
-import EbookHeartSutra from "@/assets/EbookHeartSutra.webp";
-import EbookKindMonk from "@/assets/EbookKindMonk.webp";
-import EbookListenToYourself from "@/assets/EbookListenToYourself.webp";
-import EbookMeditationHandbook from "@/assets/EbookMeditationHandbook.webp";
-import EbookOneThought from "@/assets/EbookOneThought.webp";
-import EbookPathWithin from "@/assets/EbookPathWithin.webp";
-import EbookSixthPatriarch from "@/assets/EbookSixthPatriarch.webp";
-import EbookShurangama from "@/assets/EbookShurangama.webp";
-import type { ImageMetadata } from "astro";
+import sutrasImageFile from "@/assets/Sutras.webp";
+import masterHsuYunImageFile from "@/assets/MasterHsuYun.webp";
+import EbookChanFile from "@/assets/EbookChan.webp";
+import EbookDeepKindnessFile from "@/assets/EbookDeepKindness.webp";
+import EbookHeartSutraFile from "@/assets/EbookHeartSutra.webp";
+import EbookKindMonkFile from "@/assets/EbookKindMonk.webp";
+import EbookListenToYourselfFile from "@/assets/EbookListenToYourself.webp";
+import EbookMeditationHandbookFile from "@/assets/EbookMeditationHandbook.webp";
+import EbookOneThoughtFile from "@/assets/EbookOneThought.webp";
+import EbookPathWithinFile from "@/assets/EbookPathWithin.webp";
+import EbookSixthPatriarchFile from "@/assets/EbookSixthPatriarch.webp";
+import EbookShurangamaFile from "@/assets/EbookShurangama.webp";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/Resources";
+import { responsiveImage, type ResponsiveImage } from "@/lib/responsive-image";
+
+const sutrasImage = await responsiveImage(sutrasImageFile);
+const masterHsuYunImage = await responsiveImage(masterHsuYunImageFile);
+const EbookChan = await responsiveImage(EbookChanFile);
+const EbookDeepKindness = await responsiveImage(EbookDeepKindnessFile);
+const EbookHeartSutra = await responsiveImage(EbookHeartSutraFile);
+const EbookKindMonk = await responsiveImage(EbookKindMonkFile);
+const EbookListenToYourself = await responsiveImage(EbookListenToYourselfFile);
+const EbookMeditationHandbook = await responsiveImage(
+  EbookMeditationHandbookFile,
+);
+const EbookOneThought = await responsiveImage(EbookOneThoughtFile);
+const EbookPathWithin = await responsiveImage(EbookPathWithinFile);
+const EbookSixthPatriarch = await responsiveImage(EbookSixthPatriarchFile);
+const EbookShurangama = await responsiveImage(EbookShurangamaFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -24,7 +39,7 @@ type TextEntry = {
   description: string;
   href: string;
   linkLabel?: string;
-  image?: ImageMetadata;
+  image?: ResponsiveImage;
   imageFit?: "cover" | "contain";
   imageAspectRatio?: string;
 };
@@ -319,7 +334,9 @@ function TextRow({ entry }: { entry: TextEntry }) {
           className="block shrink-0 w-36 sm:w-[200px]"
         >
           <img
-            src={entry.image.src}
+            {...entry.image}
+            sizes="200px"
+            loading="lazy"
             alt=""
             style={{
               width: "100%",
@@ -451,7 +468,8 @@ export function Resources() {
               }}
             >
               <img
-                src={sutrasImage.src}
+                {...sutrasImage}
+                sizes="(min-width: 896px) 832px, (min-width: 480px) 100vw, 480px"
                 alt={tr("Sutra canon volumes at Gold Coast Dharma Realm")}
                 style={{
                   width: "100%",
@@ -544,7 +562,9 @@ export function Resources() {
               className="block shrink-0 w-36 sm:w-[200px]"
             >
               <img
-                src={EbookShurangama.src}
+                {...EbookShurangama}
+                sizes="200px"
+                loading="lazy"
                 alt=""
                 style={{
                   width: "100%",
@@ -665,7 +685,8 @@ export function Resources() {
               <div className="grid items-start gap-8 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)]">
                 <figure className="mx-auto w-full max-w-72 md:max-w-none">
                   <img
-                    src={masterHsuYunImage.src}
+                    {...masterHsuYunImage}
+                    sizes="288px"
                     alt={tr("Venerable Master Hsu Yun (Empty Cloud)")}
                     loading="lazy"
                     style={{

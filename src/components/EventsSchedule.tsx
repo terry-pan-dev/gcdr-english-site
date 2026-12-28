@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import eventImage from "@/assets/BuddhaHallEvent.webp";
+import type { ResponsiveImage } from "@/lib/responsive-image";
 import {
   events,
   formatDateRange,
@@ -37,7 +37,7 @@ const rowGrid: React.CSSProperties = {
 // events.ts). Registration details belong on the event page itself.
 const LINK_LABEL = tr("More information →");
 
-export function EventsSchedule() {
+export function EventsSchedule({ image }: { image: ResponsiveImage }) {
   const [showPast, setShowPast] = useState(false);
 
   // `null` until the component has mounted in the browser. The server render and the
@@ -102,7 +102,9 @@ export function EventsSchedule() {
           }}
         >
           <img
-            src={eventImage.src}
+            {...image}
+            sizes="(min-width: 1152px) 1088px, (min-width: 750px) 100vw, 750px"
+            loading="lazy"
             alt={tr("Community gathered at Gold Coast Dharma Realm")}
             style={{
               width: "100%",

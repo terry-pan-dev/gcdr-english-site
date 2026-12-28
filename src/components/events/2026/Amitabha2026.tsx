@@ -1,4 +1,4 @@
-import amitabhaBuddha from "@/assets/Amituofo.webp";
+import amitabhaBuddhaFile from "@/assets/Amituofo.webp";
 import { getEvent, formatDateRange, formatLongDateRange } from "@/data/events";
 import { directionsUrl } from "@/lib/site-links";
 import { VideoFrame } from "@/components/VideoFrame";
@@ -6,6 +6,9 @@ import { RegisterByEmail } from "@/components/RegisterByEmail";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/Amitabha2026";
+import { responsiveImage } from "@/lib/responsive-image";
+
+const amitabhaBuddha = await responsiveImage(amitabhaBuddhaFile);
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
@@ -343,7 +346,8 @@ export function AmitabhaBuddhaRecitation2026({
 
             <div className="md:relative md:self-stretch overflow-hidden rounded-sm">
               <img
-                src={amitabhaBuddha.src}
+                {...amitabhaBuddha}
+                sizes="(min-width: 768px) 640px, 100vw"
                 alt={tr("Amitabha Buddha statue at Gold Coast Dharma Realm")}
                 className="w-full h-auto block md:absolute md:inset-0 md:h-full md:object-cover"
                 style={{ objectPosition: "center" }}
