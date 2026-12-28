@@ -1,0 +1,35 @@
+---
+// 大悲咒共修: only for approved members of the Chinese site
+import MemberLayout from "../layouts/MemberLayout.astro";
+import { MantraCounter } from "../components/member/MantraCounter";
+import { isChinese } from "../i18n";
+import { currentMember, getMantra } from "../lib/members/server";
+
+export const prerender = false;
+
+if (!isChinese) return new Response("Not found", { status: 404 });
+
+const member = await currentMember(Astro);
+if (!member) return Astro.redirect("/login?next=/guan-yin-mantra");
+
+const overview =
+  member.status === "active" ? await getMantra()!.overview(member) : null;
+---
+
+<MemberLayout title="大悲咒共修" wide>
+  <p class="type-body -mt-4 mb-10" lang="en">
+    Great Compassion Mantra Group Recitation
+  </p>
+  {
+    overview ? (
+      <MantraCounter client:load initial={overview} />
+    ) : (
+      <p class="pl-4 border-l-2 border-[var(--accent)]">
+        您的電子郵件已確認。道場人員審核後，您就可以使用這個頁面。
+      </p>
+    )
+  }
+  <p class="mt-12 pt-6 border-t border-[var(--border)]">
+    <a href="/account" class="underline underline-offset-4">會員帳號</a>
+  </p>
+</MemberLayout>

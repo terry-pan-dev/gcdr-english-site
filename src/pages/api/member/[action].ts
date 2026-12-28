@@ -2,6 +2,8 @@
 import type { APIContext, APIRoute } from "astro";
 import { readInput } from "../../../lib/members/input";
 import {
+  currentMember,
+  getMantra,
   getMembers,
   removeSessionCookie,
   sessionToken,
@@ -34,6 +36,12 @@ type Action = (
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const approvedMember = async (context: APIContext) => {
+  const member = await currentMember(context);
+  if (member?.status !== "active") throw new MemberProblem("approval");
+  return member;
+};
+
 const actions: Record<string, Action> = {
   async "send-email"(members, { email, name, next, bot }, _context, ip) {
     // The time of the answer must not show if an email was sent
@@ -62,6 +70,14 @@ const actions: Record<string, Action> = {
   async "set-password"(members, { password }, context, ip) {
     await members.setPassword(sessionToken(context), password, ip);
     return {};
+  },
+  async "mantra-report"(_members, { count, zone }, context) {
+    const member = await approvedMember(context);
+    return getMantra()!.report(member, { count, zone });
+  },
+  async "mantra-auto"(_members, { daily, until, zone }, context) {
+    const member = await approvedMember(context);
+    return getMantra()!.setAuto(member, { daily, until, zone });
   },
   async logout(members, _input, context) {
     await members.logout(sessionToken(context));

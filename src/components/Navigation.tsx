@@ -249,7 +249,12 @@ export function Navigation() {
         { name: t.nav.masterHuaTalks, href: "/master-hua-talks" },
       ],
     },
-    ...(isChinese ? [{ name: t.nav.allPosts, href: "/all-posts" }] : []),
+    ...(isChinese
+      ? [
+          { name: t.nav.allPosts, href: "/all-posts" },
+          { name: t.nav.mantraGroup, href: "/guan-yin-mantra" },
+        ]
+      : []),
   ];
 
   const forceSolidNav = true;

@@ -12,8 +12,14 @@ import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
 import type { ActivityRow, MemberRow } from "./members/admin";
+import type {
+  AdminPersonRow,
+  HistoryRow,
+  Overview,
+} from "./members/mantra-service";
 
-export type { ActivityRow, MemberRow };
+export type { ActivityRow, AdminPersonRow, HistoryRow, MemberRow };
+export type MantraOverview = Overview<AdminPersonRow>;
 
 // Cache for API base URL
 let apiBaseUrlCache: string | null = null;
@@ -489,6 +495,34 @@ export const memberApi = {
   delete: (id: string) =>
     apiRequest<{ message: string }>(`/api/admin/members/${id}`, {
       method: "DELETE",
+    }),
+};
+
+// The people of 大悲咒共修 and their numbers
+export const mantraApi = {
+  list: () => apiRequest<MantraOverview>("/api/admin/mantra"),
+
+  history: (id?: string) =>
+    apiRequest<{ history: HistoryRow[] }>(
+      `/api/admin/mantra/history${id ? `?person=${encodeURIComponent(id)}` : ""}`,
+    ),
+
+  add: (name: string) =>
+    apiRequest<AdminPersonRow>("/api/admin/mantra", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+
+  change: (
+    id: string,
+    changes:
+      | { total: number; oldTotal: number; reason: string }
+      | { auto: { daily: number; until?: string } | null; reason: string }
+      | { hidden: boolean },
+  ) =>
+    apiRequest<AdminPersonRow>(`/api/admin/mantra/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(changes),
     }),
 };
 

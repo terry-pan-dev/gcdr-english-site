@@ -2,6 +2,8 @@
 // it through /api/admin/members (src/functions/api/handler.ts).
 import { randomUUID } from "node:crypto";
 import { cleanEmail, type Language } from "./mail";
+import { forgetCounter, renameCounter } from "./mantra-service";
+import { AdminProblem } from "./problem";
 import {
   ACTIVITY_TIME,
   cleanName,
@@ -36,9 +38,6 @@ export interface ActivityRow {
   /** The admin who made the change */
   admin?: string;
 }
-
-/** A request that is not correct. The admin sees the text. */
-export class AdminProblem extends Error {}
 
 const PREFIX = "member#";
 const text = (value: unknown) => (value ? String(value) : undefined);
@@ -152,6 +151,7 @@ export function memberAdmin(store: Store, admin: string) {
         await store.change(member.id, changes);
         if (changes.status === "disabled") await endSessions(member.id);
         if (changes.name) {
+          await renameCounter(store, id, changes.name);
           await log(member.id, "renamed", `${member.name} → ${changes.name}`);
         }
         if (changes.status) {
@@ -167,6 +167,7 @@ export function memberAdmin(store: Store, admin: string) {
       await endSessions(member.id);
       await store.take(`email#${member.email}`);
       await store.take(member.id);
+      await forgetCounter(store, id);
       await log(member.id, "deleted");
     },
   };

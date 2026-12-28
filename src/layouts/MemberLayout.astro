@@ -1,13 +1,14 @@
 ---
-// A narrow page for the forms of members.
+// A page for members, narrow for the forms.
 import BaseLayout from "./BaseLayout.astro";
 import { t } from "../i18n";
 
 interface Props {
   title: string;
+  wide?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, wide = false } = Astro.props;
 
 // These pages depend on the visitor, and some have a key in the address
 Astro.response.headers.set("Cache-Control", "private, no-store");
@@ -15,7 +16,12 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
 ---
 
 <BaseLayout title={`${title} - ${t.site.name}`}>
-  <main class="max-w-md mx-auto px-4 pt-12 pb-20 min-h-[60vh]">
+  <main
+    class:list={[
+      "mx-auto px-4 pt-12 pb-20 min-h-[60vh]",
+      wide ? "max-w-5xl" : "max-w-md",
+    ]}
+  >
     <h1 class="type-page-title mb-8">{title}</h1>
     <slot />
   </main>

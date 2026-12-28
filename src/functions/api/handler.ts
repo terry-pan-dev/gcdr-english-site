@@ -16,7 +16,9 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
-import { AdminProblem, memberAdmin } from "../../lib/members/admin";
+import { memberAdmin } from "../../lib/members/admin";
+import { mantraService } from "../../lib/members/mantra-service";
+import { AdminProblem } from "../../lib/members/problem";
 import { dynamoStore } from "../../lib/members/store";
 import { MAX_MEDIA_BYTES, mediaTypeOf } from "../../lib/media-types";
 import {
@@ -614,6 +616,43 @@ async function handleMembers(
   }
 }
 
+// The people of 大悲咒共修 and their numbers
+// GET  /api/admin/mantra             the totals and all people
+// GET  /api/admin/mantra/history     the changes, ?person=<id> for one person
+// POST /api/admin/mantra             add a person without an account
+// PUT  /api/admin/mantra/:id         correct the total, change the automatic
+//                                    number, or hide the person
+async function handleMantra(
+  method: string,
+  id: string | undefined,
+  query: Record<string, string>,
+  body: any,
+  admin: string,
+) {
+  const mantra = mantraService(dynamoStore(process.env.MEMBERS_TABLE!)).admin(
+    admin,
+  );
+  const answer = (data: object, statusCode = 200) => ({
+    statusCode,
+    body: JSON.stringify(data),
+  });
+
+  try {
+    if (method === "GET" && id === "history") {
+      return answer({ history: await mantra.history(query.person) });
+    }
+    if (method === "GET" && !id) return answer(await mantra.list());
+    if (method === "POST" && !id) return answer(await mantra.add(body), 201);
+    if (method === "PUT" && id) return answer(await mantra.change(id, body));
+    return answer({ error: "Method not allowed" }, 405);
+  } catch (error) {
+    if (error instanceof AdminProblem) {
+      return answer({ error: error.message }, 400);
+    }
+    throw error;
+  }
+}
+
 // Helper function to verify Cognito access token using JWT verification
 // This is faster and more efficient than GetUserCommand (no API call needed)
 async function verifyCognitoToken(
@@ -776,6 +815,14 @@ export async function handler(event: any) {
       }
     } else if (/^\/api\/admin\/members(\/|$)/.test(rawPath)) {
       result = await handleMembers(
+        method,
+        pathParts[3],
+        event.queryStringParameters ?? {},
+        body,
+        admin,
+      );
+    } else if (/^\/api\/admin\/mantra(\/|$)/.test(rawPath)) {
+      result = await handleMantra(
         method,
         pathParts[3],
         event.queryStringParameters ?? {},

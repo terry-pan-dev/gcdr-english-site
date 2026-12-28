@@ -69,6 +69,9 @@ export type MemberError =
   | "wrong" // wrong email or password
   | "disabled"
   | "password" // too short or too long
+  | "count" // not a permitted number
+  | "date" // not a date, or a date in the past
+  | "approval" // the member is not logged in, or waits for an admin
   | "again"; // a new login by email is necessary first
 
 /** An error that the page explains to the visitor. */

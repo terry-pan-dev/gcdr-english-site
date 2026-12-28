@@ -15,6 +15,7 @@ export const en = {
     gcdr: "GCDR",
     buildings: "The Buildings of GCDR",
     allPosts: "All Posts",
+    mantraGroup: "Great Compassion Mantra",
     member: "Members",
     teachers: "Our Teachers",
     volunteering: "Volunteering",
@@ -131,6 +132,10 @@ export const en = {
       disabled:
         "This account is closed. Please contact the temple if you have a question.",
       password: "The password needs 10 to 200 characters.",
+      count: "Please type a whole number from 1 to 10,000.",
+      date: "The end date is not correct. Choose today or a later date.",
+      approval:
+        "Please log in again. New members must wait for the approval of the temple.",
       again:
         "For your security, log out, log in by email, and then set the password.",
     },
