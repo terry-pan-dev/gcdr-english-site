@@ -57,7 +57,7 @@ jobs:
 
       # What earlier runs read from the old site (public posts and images)
       - name: Get the saved pages
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .import-cache
           key: import-posts-${{ github.run_id }}
@@ -82,7 +82,7 @@ jobs:
       # Also after a stop, so that the next run continues from there
       - name: Save the pages
         if: ${{ always() }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .import-cache
           key: import-posts-${{ github.run_id }}
