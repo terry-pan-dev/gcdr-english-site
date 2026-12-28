@@ -110,11 +110,16 @@ export const en = {
     backToLogin: "Back to the login page",
     pending:
       "Your email is confirmed. You can use the pages for members after the temple approves your account.",
-    passwordOptional: "A password is optional. You can always log in by email.",
+    passwordTitle: "Password (optional)",
+    passwordOptional:
+      "You do not need a password. You can always log in by email.",
     newPassword: "New password",
     newPasswordHelp:
       "At least 10 characters. Your other devices must log in again after the change.",
+    setPassword: "Set a password",
+    changePassword: "Change the password",
     savePassword: "Save password",
+    cancel: "Cancel",
     saving: "Saving…",
     passwordSaved: "The password is saved.",
     logout: "Log out",
