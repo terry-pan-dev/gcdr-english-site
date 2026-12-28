@@ -93,11 +93,11 @@ function EventTime({ children }: { children: ReactNode }) {
  * "week" is the nth Saturday of the calendar month (1st through 5th).
  */
 const SATURDAY_ROTATION = [
-  { week: 1, label: "1st Saturday", title: tr("Avatamsaka Repentance") },
-  { week: 2, label: "2nd Saturday", title: tr("Universal Door Chapter") },
-  { week: 3, label: "3rd Saturday", title: tr("Pure Land Repentance") },
-  { week: 4, label: "4th Saturday", title: tr("Earth Store Repentance") },
-  { week: 5, label: "5th Saturday", title: tr("Announced separately") },
+  { week: 1, label: tr("1st Saturday"), title: tr("Avatamsaka Repentance") },
+  { week: 2, label: tr("2nd Saturday"), title: tr("Universal Door Chapter") },
+  { week: 3, label: tr("3rd Saturday"), title: tr("Pure Land Repentance") },
+  { week: 4, label: tr("4th Saturday"), title: tr("Earth Store Repentance") },
+  { week: 5, label: tr("5th Saturday"), title: tr("Announced separately") },
 ] as const;
 
 type DateParts = { year: number; month: number; day: number };
@@ -233,8 +233,8 @@ function useNextWeekendDates(): {
 const DAY_MS = 864e5;
 const BRISBANE_OFFSET_MS = 10 * 36e5;
 
-const SUTRA_TIME_SUMMER = "12:30 \u2013 2:00 PM"; // California on daylight time
-const SUTRA_TIME_WINTER = "1:30 \u2013 3:00 PM"; // California on standard time
+const SUTRA_TIME_SUMMER = tr("12:30 – 2:00 PM"); // California on daylight time
+const SUTRA_TIME_WINTER = tr("1:30 – 3:00 PM"); // California on standard time
 
 /** nth Sunday of a month (month is 0-based), as a UTC timestamp. */
 function nthSunday(year: number, month: number, n: number): number {
@@ -407,7 +407,9 @@ export function EventsRegular() {
                           fontWeight: isCurrent ? 600 : 400,
                         }}
                       >
-                        {item.label}: {item.title}
+                        {item.label}
+                        {isChinese ? "：" : ": "}
+                        {item.title}
                         {isCurrent && (
                           <span
                             style={{

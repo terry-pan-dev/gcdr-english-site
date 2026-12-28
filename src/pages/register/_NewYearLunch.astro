@@ -28,6 +28,12 @@ const script = contents("script")
   )
   // The form has both languages. It starts in the language of the site.
   .replace("let zh = false", `let zh = ${isChinese}`);
+// The Chinese site has the guide in Chinese.
+const main = isChinese
+  ? contents("main")
+      .replace("https://gcdr.org.au/day-attendee-guide", "/day-attendee-guide")
+      .replace("日間訪客指南（英文）", "日間訪客指南")
+  : contents("main");
 ---
 
 <!-- BaseLayout already loads Cormorant Garamond for the headings. -->
@@ -56,7 +62,16 @@ const script = contents("script")
   ></style>
   <main>
     <button class="float-right ml-3 mb-2" id="lang">繁體中文</button>
-    <Fragment set:html={contents("main")} />
+    <Fragment set:html={main} />
+    {
+      isChinese && (
+        <p>
+          登記系統使用 Google 服務，在中國大陸可能無法提交。如果無法提交，請發電郵至{" "}
+          <a href="mailto:gcdr.australia@gmail.com">gcdr.australia@gmail.com</a>
+          ，與道場聯繫。
+        </p>
+      )
+    }
   </main>
   <script is:inline data-astro-rerun set:html={`(() => { ${script} })();`} />
 </div>

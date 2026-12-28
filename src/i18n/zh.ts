@@ -30,7 +30,7 @@ export const zh: Messages = {
     masterHua: "上人簡介",
     vows: "上人十八大願",
     sixPrinciples: "六大宗旨",
-    whiteUniverse: "白雪偈頌",
+    whiteUniverse: "宇宙白",
     masterHuaTalks: "上人開示",
   },
   posts: {

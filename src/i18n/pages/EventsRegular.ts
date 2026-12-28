@@ -52,4 +52,9 @@ export default {
     "講座時間已於{day}調整，現為{time}。",
   "12:30 – 2:00 PM": "下午 12:30 – 2:00",
   "1:30 – 3:00 PM": "下午 1:30 – 3:00",
+  "1st Saturday": "每月第一個星期六",
+  "2nd Saturday": "每月第二個星期六",
+  "3rd Saturday": "每月第三個星期六",
+  "4th Saturday": "每月第四個星期六",
+  "5th Saturday": "每月第五個星期六",
 };
