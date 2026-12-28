@@ -20,7 +20,7 @@ if (await currentMember(Astro)) return Astro.redirect(next);
         <LoginForm client:load next={next} />
         <p class="mt-10 pt-6 border-t border-[var(--border)]">
           還不是會員？
-          <a href="/register" class="underline underline-offset-4">
+          <a href="/signup" class="underline underline-offset-4">
             註冊
           </a>
         </p>

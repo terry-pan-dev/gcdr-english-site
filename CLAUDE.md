@@ -119,7 +119,7 @@ production takes the media files from the staging bucket, not from the old serve
 
 `src/lib/members/` holds the registration and login of members: by email (link and
 code), or with a password. Members are in the `Members` table, never in Cognito,
-which holds dashboard users only. Pages: `/login`, `/register`, `/account`; API:
+which holds dashboard users only. Pages: `/login`, `/signup`, `/account`; API:
 `/api/member/*`. A page for members calls `currentMember(Astro)` and checks that
 `status` is `active`. The login is closed until the SST secret `ResendApiKey` is set.
 `pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.

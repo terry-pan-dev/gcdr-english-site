@@ -1,9 +1,11 @@
 ---
-import MemberLayout from "../../layouts/MemberLayout.astro";
-import { LoginForm } from "../../components/member/LoginForm";
-import { isChinese } from "../../i18n";
-import { currentMember, getMembers } from "../../lib/members/server";
+import MemberLayout from "../layouts/MemberLayout.astro";
+import { LoginForm } from "../components/member/LoginForm";
+import { isChinese } from "../i18n";
+import { currentMember, getMembers } from "../lib/members/server";
 
+// Not /register: that folder has a static page (new-year-lunch), so AWS looks for
+// each /register address in the file storage and never asks the server.
 export const prerender = false;
 
 if (!isChinese) return new Response("Not found", { status: 404 });
