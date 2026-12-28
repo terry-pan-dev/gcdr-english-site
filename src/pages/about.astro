@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { GCDRPage } from "../components/GCDRPage";
-import { tr } from "../i18n/page-titles";
+import { isChinese, t } from "../i18n";
 ---
 
-<BaseLayout title={tr("Gold Coast Dharma Realm")} theme="light">
+<BaseLayout title={isChinese ? `關於金岸法界 - ${t.site.name}` : "Gold Coast Dharma Realm"} theme="light">
   <GCDRPage client:load />
 </BaseLayout>

@@ -1,5 +1,8 @@
 // Chinese text of the page. See src/i18n/page-text.tsx.
 export default {
+  "2027 Events": "2027 年法會活動",
+  "2026 Events": "2026 年法會活動",
+  "53 Visits": "善財童子五十三參",
   "Guanyin Dharma Assembly 2026": "2026 年觀音法會",
   "Chan Session 2026": "2026 年禪七",
   "Celebration of Ullambana": "盂蘭盆法會",

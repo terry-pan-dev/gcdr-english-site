@@ -13,12 +13,14 @@ const { tr } = pageText(isChinese ? zh : {});
 
 type Mod = { default: ImageMetadata };
 
+// These paths are relative: the Chinese site has a different root folder, so
+// "/src/..." finds no files there.
 const photoMods = import.meta.glob<Mod>(
-  "/src/assets/gallery/photos/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
+  "../assets/gallery/photos/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
   { eager: true },
 );
 const albumMods = import.meta.glob<Mod>(
-  "/src/assets/gallery/albums/*/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
+  "../assets/gallery/albums/*/*.{webp,WEBP,jpg,JPG,jpeg,JPEG,png,PNG}",
   { eager: true },
 );
 
@@ -83,7 +85,7 @@ const albums: Album[] = await Promise.all(
       .replace(/\b\w/g, (c) => c.toUpperCase());
     return {
       slug,
-      title,
+      title: tr(title),
       photos: await Promise.all(
         entries.map(([path, mod]) =>
           toPhoto(path, mod, `Photograph from ${title}`),
