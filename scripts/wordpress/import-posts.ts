@@ -5,6 +5,9 @@
 //
 // It is safe to run it again: members use the old site until the new one opens,
 // so it gets new posts each day. A run adds new posts and updates changed ones.
+// It does not see posts that were deleted on the old site.
+// The newest posts come first. Each run also reads IMPORT_PAGES (default 3) more
+// pages of 24 older posts, until it has all of them.
 // It never changes a post that was edited in the dashboard after its import.
 // Only public posts are read. No WordPress login is necessary.
 
@@ -26,11 +29,19 @@ import { legacyPathOf } from "../../src/lib/post-list";
 import { cleanUrl, convertPost, decodeText, makeExcerpt } from "./convert";
 import { categoriesOf, type WpCategory } from "./categories";
 import { mediaKeyOf, mimeOf } from "./media";
+import {
+  MissingFile,
+  readByIds,
+  readFileOnce,
+  readList,
+  readNewestFirst,
+} from "./old-site";
 
-const API = "https://gcdrchinese.com/wp-json/wp/v2";
 const AUTHOR = "金岸法界";
-const PAUSE_MS = 30_000;
 const write = process.argv.includes("--write");
+// Two pages of our list (/all-posts) are one page here
+const POSTS_PER_PAGE = 24;
+const morePages = Number(process.env.IMPORT_PAGES ?? 3);
 
 interface WpPost {
   id: number;
@@ -45,45 +56,6 @@ interface WpPost {
 interface WpMedia {
   id: number;
   source_url: string;
-}
-
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-async function retry<T>(what: string, action: () => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await action();
-    } catch (error) {
-      // A missing file stays missing
-      if (attempt === 4 || String(error).includes("HTTP 404"))
-        throw new Error(`${what}: ${error}`);
-      await wait(attempt * 60_000);
-    }
-  }
-}
-
-// The old server sometimes stops in the middle of an answer. The JSON is then
-// not valid, and the page is read again.
-async function readAll<T>(path: string): Promise<T[]> {
-  const items: T[] = [];
-  for (let page = 1, pages = 1; page <= pages; page++) {
-    const url = `${API}/${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`;
-    const result = await retry(url, async () => {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return {
-        pages: Number(response.headers.get("x-wp-totalpages")) || 1,
-        items: (await response.json()) as T[],
-      };
-    });
-    pages = result.pages;
-    items.push(...result.items);
-    // The old server is small, and members use it during the import
-    await wait(PAUSE_MS);
-  }
-  return items;
 }
 
 async function inGroups<T>(
@@ -146,20 +118,17 @@ async function existingFiles({ s3, media }: Aws) {
 }
 
 async function copyFile({ s3, media }: Aws, url: string, key: string) {
-  const original = await retry(url, async () => {
-    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  });
   // rotate() uses the direction from the photo data. That data, which can hold
   // the place of a photo, is not copied to the new file.
-  const Body = key.endsWith(".webp")
-    ? await sharp(original, { animated: true, failOn: "none" })
-        .rotate()
-        .resize({ width: 1400, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer()
-    : original;
+  const Body = await readFileOnce(url, key, async (original) =>
+    key.endsWith(".webp")
+      ? sharp(original, { animated: true, failOn: "none" })
+          .rotate()
+          .resize({ width: 1400, withoutEnlargement: true })
+          .webp({ quality: 80 })
+          .toBuffer()
+      : original,
+  );
   await s3.send(
     new PutObjectCommand({
       Bucket: media,
@@ -175,14 +144,24 @@ async function main() {
   console.log(write ? "Write mode" : "Dry run: nothing is changed");
   const aws = write ? connect() : undefined;
 
-  const categories = await readAll<WpCategory>(
+  const categories = await readList<WpCategory>(
     "categories?_fields=id,name,parent",
   );
-  const media = await readAll<WpMedia>("media?_fields=id,source_url");
-  const posts = await readAll<WpPost>(
-    "posts?_fields=id,date,link,title,content,categories,featured_media",
+  const { items: posts, complete } = await readNewestFirst<WpPost>(
+    "posts",
+    ["date", "link", "title", "content", "categories", "featured_media"],
+    POSTS_PER_PAGE,
+    morePages,
   );
-  console.log(`Old site: ${posts.length} posts, ${media.length} files`);
+  posts.sort((a, b) => b.id - a.id);
+  const media = await readByIds<WpMedia>(
+    "media",
+    ["source_url"],
+    posts.map((post) => post.featured_media).filter(Boolean),
+  );
+  console.log(
+    `Posts: ${posts.length}${complete ? " (all)" : ", older ones come in the next runs"}`,
+  );
 
   const images = new Map(media.map((m) => [m.id, cleanUrl(m.source_url)]));
   const postIds = new Map(posts.map((p) => [legacyPathOf(p.link), p.id]));
@@ -239,11 +218,12 @@ async function main() {
     await inGroups(missing, 1, async (url) => {
       try {
         await copyFile(aws, url, mediaKeyOf(url));
-        await wait(500);
       } catch (error) {
+        // Not a fault of this file: stop, and continue in the next run
+        if (!(error instanceof MissingFile)) throw error;
         // The post keeps the old address of this file
         failed.add(url);
-        console.warn(`File not copied: ${error}`);
+        console.warn(`Not on the old site: ${url}`);
       }
     });
   }
@@ -295,14 +275,6 @@ async function main() {
       }),
     );
   });
-
-  const current = new Set(posts.map((post) => `wp-${post.id}`));
-  const gone = [...existing.keys()].filter(
-    (id) => id.startsWith("wp-") && !current.has(id),
-  );
-  if (gone.length) {
-    console.log(`Not on the old site now, kept here: ${gone.join(", ")}`);
-  }
 
   console.log(
     `${write ? "Done" : "Would do"}: ${counts.added} added, ${counts.updated} updated, ${counts.same} without change, ${counts.edited} edited in the dashboard, ${failed.size} files not copied`,

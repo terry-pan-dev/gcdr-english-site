@@ -12,6 +12,9 @@ dist/
 .sst/
 .sst-env
 
+# Saved pages of the old Chinese site
+.import-cache/
+
 # Environment variables
 .env
 .env.local

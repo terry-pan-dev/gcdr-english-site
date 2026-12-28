@@ -17,9 +17,15 @@ on:
         required: true
         type: boolean
         default: false
+      pages:
+        description: "How many more pages of 24 older posts to read"
+        required: true
+        type: number
+        default: 3
 
 concurrency:
-  group: import-posts-${{ inputs.stage }}
+  # One run at a time: the old server is small
+  group: import-posts
 
 permissions:
   contents: read
@@ -28,10 +34,11 @@ jobs:
   import:
     name: Import
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     environment: ${{ inputs.stage == 'prod' && 'production' || 'sirius' }}
     env:
       STAGE: ${{ inputs.stage }}
+      IMPORT_PAGES: ${{ inputs.pages }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -48,6 +55,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # What earlier runs read from the old site (public posts and images)
+      - name: Get the saved pages
+        uses: actions/cache/restore@v4
+        with:
+          path: .import-cache
+          key: import-posts-${{ github.run_id }}
+          restore-keys: import-posts-
+
       - name: Read and convert only
         if: ${{ !inputs.write }}
         run: pnpm run import:posts
@@ -63,3 +78,11 @@ jobs:
       - name: Import the posts
         if: ${{ inputs.write }}
         run: pnpm exec sst shell --stage "$STAGE" -- pnpm run import:posts --write
+
+      # Also after a stop, so that the next run continues from there
+      - name: Save the pages
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .import-cache
+          key: import-posts-${{ github.run_id }}
