@@ -9,7 +9,8 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
+// The Chinese site uses the same config (sites/zh/astro.config.mjs)
+export const siteConfig = {
   site: "https://gcdr.org.au",
   output: "static",
   adapter: aws(),
@@ -34,6 +35,7 @@ export default defineConfig({
     react(),
     tailwind({
       applyBaseStyles: false,
+      configFile: path.resolve(__dirname, "./tailwind.config.ts"),
     }),
     mdx(),
     sitemap({
@@ -68,4 +70,6 @@ export default defineConfig({
       },
     },
   },
-});
+};
+
+export default defineConfig(siteConfig);

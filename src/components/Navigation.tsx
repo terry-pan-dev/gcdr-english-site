@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, ChevronRight, Globe } from "lucide-react";
+import { isChinese, t } from "../i18n";
 
 const logo = "/assets/logo.png";
+
+const language = isChinese ? "中文" : "English";
+const otherSite = isChinese
+  ? { name: "English", href: "https://gcdr.org.au" }
+  : { name: "中文", href: "https://gcdrchinese.com" };
 
 type NavLeaf = {
   name: string;
@@ -195,50 +201,50 @@ export function Navigation() {
   }, [isLangOpen]);
 
   const navLinks: NavLink[] = [
-    { name: "Visit", href: "/visit" },
+    { name: t.nav.visit, href: "/visit" },
     {
-      name: "Events",
+      name: t.nav.events,
       submenu: [
-        { name: "Events & Activities", href: "/events" },
-        { name: "Yoga & Meditation", href: "/yoga" },
-        { name: "Noticeboard", href: "/noticeboard" },
+        { name: t.nav.eventsAndActivities, href: "/events" },
+        { name: t.nav.yoga, href: "/yoga" },
+        { name: t.nav.noticeboard, href: "/noticeboard" },
       ],
     },
     {
-      name: "About",
+      name: t.nav.about,
       submenu: [
-        { name: "GCDR", href: "/about" },
-        { name: "Our Teachers", href: "/dharma-masters" },
+        { name: t.nav.gcdr, href: "/about" },
+        { name: t.nav.teachers, href: "/dharma-masters" },
         //{ name: "Gallery", href: "/gallery" },
-        { name: "Volunteering", href: "/volunteering" },
+        { name: t.nav.volunteering, href: "/volunteering" },
       ],
     },
     {
-      name: "Teachings",
+      name: t.nav.teachings,
       submenu: [
         //{ name: "Introduction to Buddhism", submenu: [] },
         //{ name: "Meditation", submenu: [] },
         {
-          name: "Shurangama",
+          name: t.nav.shurangama,
           submenu: [
-            { name: "Shurangama Sutra", href: "/shurangama-sutra" },
-            { name: "Shurangama Mantra", href: "/shurangama-mantra" },
-            { name: "Talks on the Shurangama", href: "/shurangama-talks" },
+            { name: t.nav.shurangamaSutra, href: "/shurangama-sutra" },
+            { name: t.nav.shurangamaMantra, href: "/shurangama-mantra" },
+            { name: t.nav.shurangamaTalks, href: "/shurangama-talks" },
           ],
         },
-        { name: "Mantra Practice", href: "/mantra-practice" },
-        { name: "Resources", href: "/resources" },
+        { name: t.nav.mantraPractice, href: "/mantra-practice" },
+        { name: t.nav.resources, href: "/resources" },
       ],
     },
     {
-      name: "Founder & Lineage",
+      name: t.nav.founder,
       submenu: [
-        { name: "About Master Hsuan Hua", href: "/master-hua" },
-        { name: "Master Hua's Vows", href: "/18-vows" },
-        { name: "Master Hua's Core Teachings", href: "/six-principles" },
-        { name: "The White Universe Poem", href: "/white-universe-poem" },
+        { name: t.nav.masterHua, href: "/master-hua" },
+        { name: t.nav.vows, href: "/18-vows" },
+        { name: t.nav.sixPrinciples, href: "/six-principles" },
+        { name: t.nav.whiteUniverse, href: "/white-universe-poem" },
         //{ name: "Warning of the Century", href: "/warning-century" },
-        { name: "Master Hua's Talks", href: "/master-hua-talks" },
+        { name: t.nav.masterHuaTalks, href: "/master-hua-talks" },
       ],
     },
   ];
@@ -262,7 +268,7 @@ export function Navigation() {
           <a href="/" className="flex items-center h-full px-2 shrink-0">
             <img
               src={logo}
-              alt="Gold Coast Dharma Realm"
+              alt={t.site.name}
               width={247}
               height={70}
               className="h-12 w-auto object-contain transition-all duration-300"
@@ -506,15 +512,15 @@ export function Navigation() {
                     cursor: "default",
                   }}
                 >
-                  English
+                  {language}
                 </button>
                 <a
-                  href="https://gcdrchinese.com"
+                  href={otherSite.href}
                   className="dropdown-link flex items-center gap-2 py-3 px-4"
                   onClick={() => setIsLangOpen(false)}
                   style={{ color: "var(--color-dark-text)" }}
                 >
-                  中文
+                  {otherSite.name}
                 </a>
               </div>
             )}
@@ -726,13 +732,13 @@ export function Navigation() {
                   fontSize: "0.875rem",
                 }}
               >
-                English
+                {language}
               </span>
               <span style={{ color: "var(--color-dark-text)", opacity: 0.3 }}>
                 |
               </span>
               <a
-                href="https://gcdrchinese.com"
+                href={otherSite.href}
                 style={{
                   color: "var(--color-dark-text)",
                   opacity: 0.7,
@@ -740,7 +746,7 @@ export function Navigation() {
                 }}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                中文
+                {otherSite.name}
               </a>
             </div>
           </div>

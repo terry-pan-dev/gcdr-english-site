@@ -124,7 +124,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm run build
+        run: pnpm run build && pnpm run build:zh
         env:
           PUBLIC_API_BASE_URL: "https://placeholder.example.com"
           PUBLIC_COGNITO_USER_POOL_ID: "placeholder"
@@ -265,3 +265,7 @@ jobs:
           echo "url=$URL" >> $GITHUB_OUTPUT
         env:
           ENV: prod
+
+      # A deployment can succeed and still break the domain or certificate
+      - name: Check the live site
+        run: curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors --output /dev/null https://gcdr.org.au/

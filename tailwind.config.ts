@@ -5,7 +5,10 @@ import {
 } from "./src/config/fonts";
 
 export default {
-  content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
+  content: {
+    relative: true, // To this file, because sites/zh also uses it
+    files: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
+  },
   theme: {
     extend: {
       fontFamily: {

@@ -32,6 +32,34 @@ export default $config({
     // 3. Makes development easier without needing to update CORS on each deploy
     // Security: The endpoint is protected by requiring valid Cognito access tokens in the Authorization header
     const allowedOrigins = ["*"];
+
+    // The domain and certificate of the live site. They must be set here:
+    // a deployment removes settings that were made only in the CloudFront
+    // console. The certificate exists already (CloudFront reads us-east-1),
+    // and DNS is managed outside this app. The lookup comes before all
+    // resources, so a deployment without a certificate changes nothing.
+    const liveDomain = isProduction
+      ? {
+          name: "gcdr.org.au",
+          dns: false as const,
+          cert: (
+            await aws.acm.getCertificate(
+              {
+                domain: "gcdr.org.au",
+                statuses: ["ISSUED"],
+                keyTypes: ["RSA_2048", "EC_prime256v1"],
+                mostRecent: true,
+              },
+              {
+                provider: new aws.Provider("CertificateRegion", {
+                  region: "us-east-1",
+                }),
+              },
+            )
+          ).arn,
+        }
+      : undefined;
+
     // DynamoDB Tables
     const blogPostsTable = new sst.aws.Dynamo("BlogPosts", {
       fields: {
@@ -151,15 +179,9 @@ export default $config({
       },
     });
 
-    // Create Astro with API URL and Cognito config as environment variables
-    const astro = new sst.aws.Astro("GCDR", {
-      path: "",
-      dev: {
-        command: "pnpm run dev",
-        autostart: true,
-        url: "http://localhost:4321",
-      },
-      buildCommand: "pnpm run build",
+    // Settings that the English and Chinese sites share: API URL, Cognito
+    // config and permissions
+    const siteArgs = {
       // Security headers for all pages and files
       edge: {
         viewerResponse: {
@@ -202,10 +224,38 @@ export default $config({
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
       },
+    } satisfies sst.aws.AstroArgs;
+
+    const astro = new sst.aws.Astro("GCDR", {
+      ...siteArgs,
+      path: "",
+      domain: liveDomain,
+      dev: {
+        command: "pnpm run dev",
+        autostart: true,
+        url: "http://localhost:4321",
+      },
+      buildCommand: "pnpm run build",
     });
+
+    // The Chinese site: the same pages, built with PUBLIC_SITE_LOCALE=zh into
+    // sites/zh/dist. Not on the live stage until the site is ready.
+    const chineseSite = isProduction
+      ? undefined
+      : new sst.aws.Astro("GCDRChinese", {
+          ...siteArgs,
+          path: "sites/zh",
+          dev: {
+            command: "pnpm run dev:zh",
+            autostart: false,
+            url: "http://localhost:4322",
+          },
+          buildCommand: "cd ../.. && pnpm run build:zh",
+        });
 
     return {
       astro: astro.url,
+      chineseSite: chineseSite?.url,
       api: {
         baseUrl: apiFn.url,
       },

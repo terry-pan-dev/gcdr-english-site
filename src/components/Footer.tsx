@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isChinese, t } from "../i18n";
 
 const logo = "/assets/logo.png";
 
@@ -10,16 +11,22 @@ type FooterLink = {
 };
 
 const footerLinks: FooterLink[] = [
-  { href: "/", label: "Home" },
+  { href: "/", label: t.footer.home },
   //{ href: "/about", label: "About" },
   //{ href: "/teachings", label: "Chan Meditation" },
   //{ href: "/visit", label: "Visit" },
-  {
-    href: "https://gcdrchinese.com",
-    label: "Chinese Site",
-    labelZh: "中文網站",
-    external: true,
-  },
+  isChinese
+    ? {
+        href: "https://gcdr.org.au",
+        label: "English Site",
+        external: true,
+      }
+    : {
+        href: "https://gcdrchinese.com",
+        label: "Chinese Site",
+        labelZh: "中文網站",
+        external: true,
+      },
 ];
 
 type SocialLink = {
@@ -91,22 +98,20 @@ export function Footer() {
               <a href="/" className="cursor-pointer">
                 <img
                   src={logo}
-                  alt="Gold Coast Dharma Realm"
+                  alt={t.site.name}
                   className="h-12 w-auto object-contain"
                 />
               </a>
             </div>
             <p style={{ color: "var(--color-dark-text)", opacity: 0.85 }}>
-              A Mahayana Buddhist monastery in the Gold Coast hinterland,
-              affiliated with the Dharma Realm Buddhist Association (founded by
-              the Venerable Master Hsuan Hua).
+              {t.footer.about}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
             <h3 className="mb-4" style={{ color: "var(--color-dark-text)" }}>
-              Links
+              {t.footer.links}
             </h3>
             <ul
               className="space-y-2"
@@ -159,19 +164,19 @@ export function Footer() {
           {/* Connect */}
           <div>
             <h3 className="mb-4" style={{ color: "var(--color-dark-text)" }}>
-              Contact
+              {t.footer.contact}
             </h3>
             <p
               style={{ color: "var(--color-dark-text)", opacity: 0.85 }}
               className="mb-2"
             >
-              Phone: +61 (07) 5522-8788
+              {t.footer.phone} +61 (07) 5522-8788
             </p>
             <p
               style={{ color: "var(--color-dark-text)", opacity: 0.85 }}
               className="mb-4"
             >
-              Email: gcdr.australia@gmail.com
+              {t.footer.email} gcdr.australia@gmail.com
             </p>
             <p style={{ color: "var(--color-dark-text)", opacity: 0.85 }}>
               106 Bonogin Road
@@ -191,8 +196,8 @@ export function Footer() {
             opacity: 0.75,
           }}
         >
-          <p className="mt-2 text-sm">May all beings be free from suffering</p>
-          <p className="mt-2 text-sm">May all beings be happy</p>
+          <p className="mt-2 text-sm">{t.footer.freeFromSuffering}</p>
+          <p className="mt-2 text-sm">{t.footer.happy}</p>
         </div>
       </div>
     </footer>
