@@ -112,7 +112,7 @@ export const en = {
       "Your email is confirmed. You can use the pages for members after the temple approves your account.",
     passwordTitle: "Password (optional)",
     passwordOptional:
-      "You do not need a password. You can always log in by email.",
+      "A password is optional. If you have trouble with your email, or do not want to check your mailbox, you can set up a password here and log in with it.",
     newPassword: "New password",
     newPasswordHelp:
       "At least 10 characters. Your other devices must log in again after the change.",
