@@ -82,7 +82,7 @@ function createServices(): Services | null {
       send: resendMail(RESEND_API_KEY, FROM),
     },
   ];
-  // Only in production. Emails cost US$0.10 for each 1,000.
+  // Only in production. Emails cost US$0.16 for each 1,000.
   if (SES_CONFIGURATION_SET) {
     providers.push({
       name: "ses",
