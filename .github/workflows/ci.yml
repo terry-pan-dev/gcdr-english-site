@@ -268,4 +268,13 @@ jobs:
 
       # A deployment can succeed and still break the domain or certificate
       - name: Check the live site
-        run: curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors --output /dev/null https://gcdr.org.au/
+        env:
+          DEPLOYED_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          # The deployment must own the domain. If it does not, the domain is
+          # only a console setting, and a later deployment can remove it.
+          case "$DEPLOYED_URL" in
+            https://gcdr.org.au*) ;;
+            *) echo "The deployment did not set the domain gcdr.org.au"; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors --output /dev/null https://gcdr.org.au/

@@ -1,29 +1,26 @@
 /// <reference path="./.sst/platform/config.d.ts" />
 
-// Store stage globally so run() can access it
-let currentStage = "dev";
-
 // CI deploys the live site with the stage name "prod" (.github/workflows/ci.yml)
-const isProductionStage = (stage: string) =>
+const isProductionStage = (stage?: string) =>
   stage === "prod" || stage === "production";
 
 export default $config({
   app(input) {
-    // Store the stage for use in run()
-    currentStage = input?.stage || "dev";
+    const isProduction = isProductionStage(input?.stage);
     return {
       name: "gcdr-website",
       // Keep the tables, buckets and user pool of the live site
-      removal: isProductionStage(currentStage) ? "retain" : "remove",
-      protect: isProductionStage(currentStage),
+      removal: isProduction ? "retain" : "remove",
+      protect: isProduction,
       home: "aws",
       region: "ap-southeast-2",
     };
   },
   async run() {
-    // Use the stage stored from app() function
+    // SST runs app() and run() in different processes, so run() cannot read a
+    // variable that app() set. $app.stage is the correct source here.
     // Only live site deployments will have PUBLIC_IS_PRODUCTION = "true"
-    const isProduction = isProductionStage(currentStage);
+    const isProduction = isProductionStage($app.stage);
 
     // CORS configuration
     // Using wildcard ["*"] because:
@@ -239,23 +236,21 @@ export default $config({
     });
 
     // The Chinese site: the same pages, built with PUBLIC_SITE_LOCALE=zh into
-    // sites/zh/dist. Not on the live stage until the site is ready.
-    const chineseSite = isProduction
-      ? undefined
-      : new sst.aws.Astro("GCDRChinese", {
-          ...siteArgs,
-          path: "sites/zh",
-          dev: {
-            command: "pnpm run dev:zh",
-            autostart: false,
-            url: "http://localhost:4322",
-          },
-          buildCommand: "cd ../.. && pnpm run build:zh",
-        });
+    // sites/zh/dist. It has a "noindex" tag and no domain until it opens.
+    const chineseSite = new sst.aws.Astro("GCDRChinese", {
+      ...siteArgs,
+      path: "sites/zh",
+      dev: {
+        command: "pnpm run dev:zh",
+        autostart: false,
+        url: "http://localhost:4322",
+      },
+      buildCommand: "cd ../.. && pnpm run build:zh",
+    });
 
     return {
       astro: astro.url,
-      chineseSite: chineseSite?.url,
+      chineseSite: chineseSite.url,
       api: {
         baseUrl: apiFn.url,
       },
