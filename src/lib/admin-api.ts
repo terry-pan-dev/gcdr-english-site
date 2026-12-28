@@ -1,7 +1,13 @@
 // API client for admin dashboard
 // Note: API URLs will be injected from SST config at runtime
 
-import { signIn, signOut, fetchAuthSession } from "aws-amplify/auth";
+import {
+  confirmSignIn,
+  fetchAuthSession,
+  signIn,
+  signOut,
+  type SignInOutput,
+} from "aws-amplify/auth";
 import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
@@ -257,51 +263,97 @@ const apiRequest = async <T>(
   }
 };
 
+/**
+ * What the login page must do next.
+ * done:  the user is signed in
+ * code:  ask for the code of the authenticator app
+ * setup: show the key for the authenticator app, then ask for its code
+ */
+export type LoginStep =
+  | { step: "done" }
+  | { step: "code" }
+  | { step: "setup"; uri: string; secret: string };
+
+/** expired: the user must start again with the password. */
+export type LoginResult = LoginStep | { error: string; expired?: boolean };
+
+const nextLoginStep = ({
+  isSignedIn,
+  nextStep,
+}: SignInOutput): LoginStep | { error: string } => {
+  if (isSignedIn) return { step: "done" };
+
+  switch (nextStep.signInStep) {
+    case "CONFIRM_SIGN_IN_WITH_TOTP_CODE":
+      return { step: "code" };
+    case "CONTINUE_SIGN_IN_WITH_TOTP_SETUP": {
+      const { sharedSecret, getSetupUri } = nextStep.totpSetupDetails;
+      return {
+        step: "setup",
+        uri: getSetupUri("GCDR Dashboard").toString(),
+        secret: sharedSecret,
+      };
+    }
+    default:
+      return {
+        error:
+          "Sign-in requires additional steps. Please contact administrator.",
+      };
+  }
+};
+
 // Auth API
 export const authApi = {
-  login: async (email: string, password: string) => {
+  login: async (email: string, password: string): Promise<LoginResult> => {
     try {
       ensureAmplifyConfigured();
 
       // Use Amplify signIn - email is used as username
-      const result = await signIn({
-        username: email,
-        password: password,
-      });
-
-      // Check if sign-in requires additional steps (MFA, etc.)
-      if (result.isSignedIn) {
-        // Successfully signed in
-        return {
-          data: {
-            user: { email },
-          },
-        };
-      } else {
-        // Sign-in requires additional steps (not expected for basic email/password)
-        return {
-          error:
-            "Sign-in requires additional steps. Please contact administrator.",
-        };
-      }
+      return nextLoginStep(await signIn({ username: email, password }));
     } catch (error: any) {
       console.error("Amplify authentication error:", error);
 
-      // Handle specific Amplify error types
-      let errorMessage = "Authentication failed";
-      if (error.name === "NotAuthorizedException") {
-        errorMessage = "Incorrect email or password";
-      } else if (error.name === "UserNotFoundException") {
-        errorMessage = "User not found";
-      } else if (error.name === "UserNotConfirmedException") {
-        errorMessage = "User account is not confirmed";
-      } else if (error.message) {
-        errorMessage = error.message;
+      // The same text for a wrong email and a wrong password, so that a
+      // stranger cannot find out which emails have an account.
+      if (
+        error.name === "NotAuthorizedException" ||
+        error.name === "UserNotFoundException"
+      ) {
+        return { error: "Incorrect email or password" };
       }
+      if (error.name === "UserNotConfirmedException") {
+        return { error: "User account is not confirmed" };
+      }
+      return { error: error.message || "Authentication failed" };
+    }
+  },
 
-      return {
-        error: errorMessage,
-      };
+  /** Sends the 6-digit code of the authenticator app, also after a setup. */
+  confirmCode: async (code: string): Promise<LoginResult> => {
+    try {
+      return nextLoginStep(await confirmSignIn({ challengeResponse: code }));
+    } catch (error: any) {
+      console.error("Code error:", error);
+
+      if (
+        error.name === "CodeMismatchException" ||
+        error.name === "EnableSoftwareTokenMFAException" ||
+        error.name === "ExpiredCodeException"
+      ) {
+        return {
+          error: "This code is not correct. Wait for a new code and try again.",
+        };
+      }
+      if (
+        error.name === "NotAuthorizedException" ||
+        error.name === "SignInException"
+      ) {
+        return {
+          error: "The login took too long. Please log in again.",
+          expired: true,
+        };
+      }
+      return { error: error.message || "Authentication failed" };
     }
   },
 

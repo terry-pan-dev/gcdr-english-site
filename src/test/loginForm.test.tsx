@@ -1,14 +1,15 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { login, logout, openAdminSession } = vi.hoisted(() => ({
+const { login, confirmCode, logout, openAdminSession } = vi.hoisted(() => ({
   login: vi.fn(),
+  confirmCode: vi.fn(),
   logout: vi.fn(),
   openAdminSession: vi.fn(),
 }));
 
 vi.mock("../lib/admin-api", () => ({
-  authApi: { login, logout, openAdminSession },
+  authApi: { login, confirmCode, logout, openAdminSession },
 }));
 vi.mock("../lib/amplify-config", () => ({
   configureAmplifyAsync: async () => true,
@@ -57,7 +58,7 @@ describe("LoginForm", () => {
     expect(login).toHaveBeenCalledWith("a@example.com", "secret");
 
     openAdminSession.mockResolvedValue("admin");
-    finish({ data: {} });
+    finish({ step: "done" });
     await waitFor(() =>
       expect(replace).toHaveBeenCalledWith("/admin/dashboard"),
     );
@@ -76,8 +77,59 @@ describe("LoginForm", () => {
     expect(document.activeElement).toBe(password());
   });
 
+  const submitCode = async (code: string) => {
+    fireEvent.change(await screen.findByLabelText(/6-digit code/), {
+      target: { value: code },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Login" }));
+  };
+
+  it("asks for the code after the password", async () => {
+    login.mockResolvedValue({ step: "code" });
+    confirmCode.mockResolvedValueOnce({ error: "This code is not correct." });
+    render(<LoginForm />);
+    await submit();
+    const code = await screen.findByLabelText<HTMLInputElement>(/6-digit code/);
+    expect(code.value).toBe("");
+    await submitCode("123 456");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "not correct",
+    );
+    expect(confirmCode).toHaveBeenCalledWith("123456");
+    expect(replace).not.toHaveBeenCalled();
+
+    openAdminSession.mockResolvedValue("admin");
+    confirmCode.mockResolvedValue({ step: "done" });
+    await submitCode("654321");
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/admin/dashboard"),
+    );
+  });
+
+  it("shows the key when the user has no authenticator app yet", async () => {
+    login.mockResolvedValue({
+      step: "setup",
+      uri: "otpauth://totp/GCDR:a@example.com?secret=ABCDEF",
+      secret: "ABCDEF",
+    });
+    render(<LoginForm />);
+    await submit();
+    expect(await screen.findByText("ABCDEF")).toBeTruthy();
+    expect(screen.getByRole("img").getAttribute("src")).toContain("svg");
+  });
+
+  it("goes back to the password when the login took too long", async () => {
+    login.mockResolvedValue({ step: "code" });
+    confirmCode.mockResolvedValue({ error: "Took too long", expired: true });
+    render(<LoginForm />);
+    await submit();
+    await submitCode("123456");
+    await screen.findByText("Took too long");
+    expect(password()).toBeTruthy();
+  });
+
   it("signs out a user without the admin role", async () => {
-    login.mockResolvedValue({ data: {} });
+    login.mockResolvedValue({ step: "done" });
     render(<LoginForm />);
     await waitFor(() => expect(button().disabled).toBe(false));
     openAdminSession.mockResolvedValue("not-admin");
