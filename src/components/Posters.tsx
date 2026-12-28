@@ -27,126 +27,144 @@ today.setHours(0, 0, 0, 0);
 // NOTE: This array is the single source of truth for display order.
 // Nothing in this file sorts, shuffles, or otherwise reorders it —
 // visiblePosters below is a straight filter(), which preserves order.
-const allPosters = [
+//
+// To add a poster, put its file in src/assets/posters/ and use the file name
+// as "image". The build makes the smaller WebP copies (src/pages/noticeboard.astro).
+export const allPosters = [
   {
     id: 23,
-    image: "/assets/2027events.jpeg",
+    image: "2027events.jpeg",
     title: tr("2027 Events"),
     endDate: "2028-01-01",
   },
   {
     id: 22,
-    image: "/assets/Guanyin Chinese 2026.jpeg",
+    image: "Guanyin Chinese 2026.jpeg",
     title: tr("Guanyin Dharma Assembly 2026"),
     endDate: "2026-08-01",
   },
   {
     id: 21,
-    image: "/assets/Chan 2026.jpeg",
+    image: "Chan 2026.jpeg",
     title: tr("Chan Session 2026"),
     endDate: "2026-08-16",
   },
   {
     id: 20,
-    image: "/assets/Celebration of Ullambana.png",
+    image: "Celebration of Ullambana.png",
     title: tr("Celebration of Ullambana"),
     endDate: "2026-08-23",
   },
   {
     id: 19,
-    image: "/assets/49_earth_store_1.jpg",
+    image: "49_earth_store_1.jpg",
     title: tr("Earth Store Dharma Assembly"),
     endDate: "2026-09-08",
   },
   {
     id: 18,
-    image: "/assets/49_earth_store_2.jpg",
+    image: "49_earth_store_2.jpg",
     title: tr("Earth Store Dharma Assembly"),
     endDate: "2026-09-08",
   },
   {
     id: 17,
-    image: "/assets/SundayKidClass.webp",
+    image: "SundayKidClass.webp",
     title: tr("Sunday Kids Class"),
     endDate: "2026-12-06",
   },
   {
     id: 16,
-    image: "/assets/AmitabhaRetreat26.jpeg",
+    image: "AmitabhaRetreat26.jpeg",
     title: tr("Amitabha Recitation Retreat"),
     endDate: "2026-12-11",
   },
-  { id: 15, image: "/assets/53Visits.webp", title: tr("53 Visits") },
+  { id: 15, image: "53Visits.webp", title: tr("53 Visits") },
   {
     id: 14,
-    image: "/assets/SaturdayAssembly.jpg",
+    image: "SaturdayAssembly.jpg",
     title: tr("Saturday Assembly"),
   },
   {
     id: 13,
-    image: "/assets/0_KIDS_CAMP_04182026.jpg",
+    image: "0_KIDS_CAMP_04182026.jpg",
     title: tr("Kids Camp"),
     endDate: "2026-04-19",
   },
   {
     id: 12,
-    image: "/assets/LHBC 2026.jpeg",
+    image: "LHBC 2026.jpeg",
     title: tr("Emperor Liang Jeweled Repentance"),
     endDate: "2026-05-09",
   },
   {
     id: 11,
-    image: "/assets/05052026ThreeRefugesFivePrecepts.jpeg",
+    image: "05052026ThreeRefugesFivePrecepts.jpeg",
     title: tr("Transmission of the Three Refuges & Five Precepts"),
     endDate: "2026-05-05",
   },
   {
     id: 10,
-    image: "/assets/ShurangamaMantraDharmaAssembly.png",
+    image: "ShurangamaMantraDharmaAssembly.png",
     title: tr("Shurangama Mantra Dharma Assembly"),
     endDate: "2026-05-17",
   },
   {
     id: 9,
-    image: "/assets/3_CaptureLunarNewYearBlessingCeremony.webp",
+    image: "3_CaptureLunarNewYearBlessingCeremony.webp",
     title: tr("Lunar New Year Blessing Ceremony"),
   },
   {
     id: 8,
-    image: "/assets/2_new_2026Events.jpg",
+    image: "2_new_2026Events.jpg",
     title: tr("2026 Events"),
     endDate: "2027-01-01",
   },
   {
     id: 7,
-    image: "/assets/5_PlaqueRegistration.jpg",
+    image: "5_PlaqueRegistration.jpg",
     title: tr("Plaque Registration"),
   },
-  { id: 6, image: "/assets/saturday_events.jpg", title: tr("Saturday Events") },
-  { id: 5, image: "/assets/yoga.jpg", title: tr("Yoga & Meditation") },
-  { id: 4, image: "/assets/Volunteer-Team.jpg", title: tr("Volunteer Team") },
+  { id: 6, image: "saturday_events.jpg", title: tr("Saturday Events") },
+  { id: 5, image: "yoga.jpg", title: tr("Yoga & Meditation") },
+  { id: 4, image: "Volunteer-Team.jpg", title: tr("Volunteer Team") },
   {
     id: 3,
-    image: "/assets/Saturday-Lecture.jpg",
+    image: "Saturday-Lecture.jpg",
     title: tr("Saturday Lecture"),
   },
   {
     id: 2,
-    image: "/assets/GuanYin-Hall-Sponsorship.jpg",
+    image: "GuanYin-Hall-Sponsorship.jpg",
     title: tr("Sponsorship for Guan Yin Hall"),
   },
   {
     id: 1,
-    image: "/assets/GCM.jpg",
+    image: "GCM.jpg",
     title: tr("Great Compassion Mantra Recitation Program"),
   },
 ];
+
+export type PosterImage = {
+  /** Small copies for the notice board */
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+  /** Large copy for the lightbox */
+  full: string;
+};
 
 const breakpointColumns = {
   default: 3,
   1024: 2,
   768: 1,
 };
+
+// The width of a column at each breakpoint above, so that the browser gets the
+// smallest copy that is sharp
+const POSTER_SIZES =
+  "(min-width: 1280px) 392px, (min-width: 1025px) calc(33vw - 34px), (min-width: 769px) calc(50vw - 34px), calc(100vw - 32px)";
 
 function isVisible(poster: (typeof allPosters)[0]): boolean {
   if (!poster.endDate) return true;
@@ -158,7 +176,7 @@ function isVisible(poster: (typeof allPosters)[0]): boolean {
 // ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
-export function Posters() {
+export function Posters({ images }: { images: Record<string, PosterImage> }) {
   const [selectedPoster, setSelectedPoster] = useState<
     (typeof allPosters)[0] | null
   >(null);
@@ -505,7 +523,7 @@ export function Posters() {
                 }}
               >
                 <ImageWithFallback
-                  src={selectedPoster.image}
+                  src={images[selectedPoster.image].full}
                   alt={selectedPoster.title}
                   onLoad={handleLightboxImageLoad}
                   draggable={false}
@@ -564,6 +582,7 @@ export function Posters() {
             <PosterCard
               key={poster.id}
               poster={poster}
+              image={images[poster.image]}
               onClick={setSelectedPoster}
               loading={index < 3 ? "eager" : "lazy"}
             />
@@ -579,10 +598,12 @@ export function Posters() {
 // ---------------------------------------------------------------------------
 function PosterCard({
   poster,
+  image,
   onClick,
   loading,
 }: {
   poster: (typeof allPosters)[0];
+  image: PosterImage;
   onClick: (poster: (typeof allPosters)[0]) => void;
   loading?: "eager" | "lazy";
 }) {
@@ -592,7 +613,11 @@ function PosterCard({
       onClick={() => onClick(poster)}
     >
       <ImageWithFallback
-        src={poster.image}
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes={POSTER_SIZES}
+        width={image.width}
+        height={image.height}
         alt={poster.title}
         className="w-full h-auto block"
         loading={loading ?? "lazy"}
