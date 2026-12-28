@@ -5,7 +5,7 @@ export default {
   "Shurangama Mantra": "楞嚴咒",
   "Great Compassion Mantra": "大悲咒",
   "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.":
-    "拼音讀本和錄音由佛經翻譯委員會及法界佛教總會提供。",
+    "咒文、拼音和錄音由佛經翻譯委員會及法界佛教總會提供。",
   "Playback speed ": "播放速度 ",
   "Close practice": "關閉練習",
   Settings: "設定",
@@ -38,6 +38,7 @@ export default {
   Faster: "較快",
   "Close settings": "關閉設定",
   "Highlight current line": "標示目前這一句",
+  "Show Chinese characters": "顯示漢字",
   "Follow recitation": "跟隨持誦",
   Recording: "錄音",
   CTTB: "萬佛聖城",

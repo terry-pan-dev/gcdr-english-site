@@ -30,9 +30,14 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import { mantraLines as shurangamaLines } from "../data/MantraTextShurangama";
-
-import { mantraLines as greatCompassionLines } from "../data/MantraTextGreatCompassion";
+import {
+  mantraLines as shurangamaLines,
+  shurangamaChinese,
+} from "../data/MantraTextShurangama";
+import {
+  mantraLines as greatCompassionLines,
+  greatCompassionChinese,
+} from "../data/MantraTextGreatCompassion";
 import { isChinese } from "@/i18n";
 import { pageText } from "@/i18n/page-text";
 import zh from "@/i18n/pages/MantraPractice";
@@ -62,12 +67,14 @@ const MANTRAS = {
   shurangama: {
     title: tr("Shurangama Mantra"),
     lines: shurangamaLines,
+    chinese: shurangamaChinese,
     sectionBreaks: SECTION_BREAKS,
     tracks: SHURANGAMA_TRACKS,
   },
   greatCompassion: {
     title: tr("Great Compassion Mantra"),
     lines: greatCompassionLines,
+    chinese: greatCompassionChinese,
     sectionBreaks: [],
     tracks: [
       {
@@ -355,6 +362,21 @@ function usePreference(key: string, initial: string) {
   ] as const;
 }
 
+// Each character stands above its own syllable, also when a line wraps.
+function ChineseLine({ chinese, reading }: Record<string, string>) {
+  const syllables = reading.trim().split(" ");
+  return (
+    <span className="mp-chinese" lang="zh-Hant">
+      {[...chinese].map((character, i) => (
+        <ruby key={i}>
+          {character}
+          <rt lang="zh-Latn">{syllables[i]}</rt>
+        </ruby>
+      ))}
+    </span>
+  );
+}
+
 function closePractice() {
   // Astro swaps pages in the same document, so document.referrer can be stale.
   // Astro starts at index zero and increments on each in-site navigation.
@@ -501,6 +523,9 @@ export function MantraPractice() {
     "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.",
   );
   const [script, setScript] = usePreference("mantra-script", "pinyin");
+  const [characters, setCharacters] = usePreference("mantra-characters", "yes");
+  // Only the Chinese site has the characters.
+  const showCharacters = isChinese && characters === "yes";
   const [size, setSize] = usePreference("practice-size", "17");
   const [highlight, setHighlight] = usePreference("practice-highlight", "yes");
   const [follow, setFollow] = usePreference("practice-follow", "yes");
@@ -1119,7 +1144,11 @@ export function MantraPractice() {
                   }
                 >
                   <small>{i + 1}</small>
-                  <span>{line}</span>
+                  {showCharacters ? (
+                    <ChineseLine chinese={mantra.chinese[i]} reading={line} />
+                  ) : (
+                    <span>{line}</span>
+                  )}
                   {playable &&
                     (i === active ? (
                       <AudioLines size={17} />
@@ -1307,6 +1336,16 @@ export function MantraPractice() {
                 </label>
               ))}
             </fieldset>
+          )}
+          {isChinese && (
+            <label>
+              <input
+                type="checkbox"
+                checked={characters === "yes"}
+                onChange={(e) => setCharacters(e.target.checked ? "yes" : "no")}
+              />{" "}
+              {tr("Show Chinese characters")}
+            </label>
           )}
           <fieldset>
             <legend>{tr("Romanisation")}</legend>
