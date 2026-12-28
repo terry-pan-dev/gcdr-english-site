@@ -80,6 +80,29 @@ export default $config({
       deletionProtection: isProduction,
     });
 
+    // Members of both sites, their sessions and their activity
+    // (src/lib/members). Dashboard users are in Cognito.
+    const membersTable = new sst.aws.Dynamo("Members", {
+      fields: {
+        id: "string",
+        list: "string",
+        memberId: "string",
+        sort: "string",
+      },
+      primaryIndex: { hashKey: "id" },
+      // The names are the names of the first field (Index in store.ts)
+      globalIndexes: {
+        list: { hashKey: "list", rangeKey: "sort" },
+        memberId: { hashKey: "memberId", rangeKey: "sort" },
+      },
+      ttl: "expiresAt",
+      deletionProtection: isProduction,
+    });
+
+    // Sends the login emails. The member login is closed until it has a value.
+    // The CI sets it from the GitHub secret RESEND_API_KEY.
+    const resendApiKey = new sst.Secret("ResendApiKey", "not-set");
+
     // S3 Buckets
     const blogStorage = new sst.aws.Bucket("BlogStorage", {
       public: false,
@@ -196,6 +219,10 @@ export default $config({
     const siteArgs = {
       // Security headers for all pages and files
       edge: {
+        // The address of the visitor, for the limits of the member login
+        viewerRequest: {
+          injection: `event.request.headers["x-visitor-ip"] = { value: event.viewer.ip };`,
+        },
         viewerResponse: {
           injection: `
             var h = event.response.headers;
@@ -207,7 +234,7 @@ export default $config({
           `,
         },
       },
-      link: [apiFn, blogPostsTable, blogStorage], // Link resources for blog access
+      link: [apiFn, blogPostsTable, blogStorage, membersTable], // Link resources for blog access
       // Explicitly grant S3 permissions to the Astro server function
       // This ensures the SSR function can read blog content from S3
       permissions: [
@@ -232,6 +259,8 @@ export default $config({
         PUBLIC_AWS_REGION: "ap-southeast-2",
         BLOG_POSTS_TABLE: blogPostsTable.name,
         BLOG_STORAGE_BUCKET: blogStorage.name,
+        MEMBERS_TABLE: membersTable.name,
+        RESEND_API_KEY: resendApiKey.value,
         // Custom flag: Only production stage deployments should hide debug logs
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
@@ -248,7 +277,14 @@ export default $config({
 
     const astro = new sst.aws.Astro("GCDR", {
       ...siteArgs,
-      environment: languageLink("https://d12xfd2qll35l.cloudfront.net"),
+      environment: {
+        ...languageLink("https://d12xfd2qll35l.cloudfront.net"),
+        // The links in the login emails. Not from the request, because a
+        // visitor can change that.
+        MEMBER_SITE_URL: isProduction
+          ? "https://gcdr.org.au"
+          : "https://d17wii1rdlnqiw.cloudfront.net",
+      },
       path: "",
       domain: liveDomain("gcdr.org.au", ["www.gcdr.org.au"]),
       edge: {
@@ -290,7 +326,12 @@ export default $config({
     // (otherSiteUrl in src/i18n/index.ts).
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
-      environment: languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
+      environment: {
+        ...languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
+        MEMBER_SITE_URL: isProduction
+          ? "https://dk07lwc834cxa.cloudfront.net"
+          : "https://d12xfd2qll35l.cloudfront.net",
+      },
       path: "sites/zh",
       domain: liveDomain("cn.gcdr.org.au"),
       dev: {

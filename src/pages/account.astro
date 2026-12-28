@@ -1,0 +1,33 @@
+---
+import MemberLayout from "../layouts/MemberLayout.astro";
+import { LogoutButton, PasswordForm } from "../components/member/AccountForms";
+import { t } from "../i18n";
+import { currentMember } from "../lib/members/server";
+
+export const prerender = false;
+
+const member = await currentMember(Astro);
+if (!member) return Astro.redirect("/login?next=/account");
+---
+
+<MemberLayout title={t.member.title}>
+  <p class="type-body">
+    {member.name}<br />
+    <span class="text-[var(--muted-foreground)]">{member.email}</span>
+  </p>
+  {
+    member.status === "pending" && (
+      <p class="mt-6 pl-4 border-l-2 border-[var(--accent)]">
+        {t.member.pending}
+      </p>
+    )
+  }
+  <section class="mt-12">
+    <h2 class="type-section-title mb-2">{t.member.password}</h2>
+    <p class="mb-6">{t.member.passwordOptional}</p>
+    <PasswordForm client:load hasPassword={Boolean(member.passwordHash)} />
+  </section>
+  <div class="mt-10 pt-6 border-t border-[var(--border)]">
+    <LogoutButton client:load />
+  </div>
+</MemberLayout>
