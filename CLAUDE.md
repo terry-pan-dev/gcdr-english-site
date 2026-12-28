@@ -95,6 +95,11 @@ sst.config.ts        # AWS infrastructure definition
 astro.config.mjs     # Astro configuration
 ```
 
+### Notice Board Posters
+
+Put a poster file in `src/assets/posters/`, not in `public/assets/`, and add it to the
+list in `src/components/Posters.tsx`. The build makes the small WebP copies.
+
 ### English and Chinese Sites
 
 The same pages make two sites. `src/i18n/en.ts` and `src/i18n/zh.ts` hold the text
