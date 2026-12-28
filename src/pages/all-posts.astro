@@ -1,0 +1,211 @@
+---
+// All posts of the Chinese site. The server makes the full page, so it is fast
+// and visitors in mainland China do not need a connection to the API.
+export const prerender = false;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { fill, formatDate, isChinese, t } from "../i18n";
+import type { pageOfPosts, ListedPost } from "../lib/post-list";
+
+if (!isChinese) return Astro.redirect("/blog");
+
+type Result = ReturnType<typeof pageOfPosts<ListedPost & { image?: string }>>;
+
+const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API_BASE_URL || "";
+
+const input = Astro.url.searchParams;
+const current = {
+  category: input.get("category") ?? "",
+  tag: input.get("tag") ?? "",
+  search: (input.get("search") ?? "").trim(),
+};
+
+let result: Result | null = null;
+try {
+  const query = new URLSearchParams({
+    ...current,
+    locale: "zh",
+    page: String(Number.parseInt(input.get("page") ?? "", 10) || 1),
+  });
+  const response = await fetch(`${apiBaseUrl}/api/public/blogs?${query}`);
+  if (!response.ok) throw new Error(`API returned ${response.status}`);
+  result = await response.json();
+} catch (error) {
+  console.error("Error fetching posts:", error);
+}
+
+if (result) {
+  Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
+} else {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+}
+
+function link(change: Partial<typeof current> & { page?: number }) {
+  const values = { ...current, ...change };
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value && !(key === "page" && value === 1)) query.set(key, String(value));
+  }
+  return query.size ? `/all-posts?${query}` : "/all-posts";
+}
+
+const page = result?.page ?? 1;
+const pages = result?.pages ?? 1;
+// First, last and near pages. 0 is a gap.
+const pageNumbers = Array.from({ length: pages }, (_, index) => index + 1)
+  .filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
+  .flatMap((n, index, list) => (index && n - list[index - 1] > 1 ? [0, n] : [n]));
+
+const chip =
+  "inline-flex items-center min-h-10 px-4 rounded-full border text-sm whitespace-nowrap transition-colors";
+const chipOff = "border-[var(--border)] bg-white hover:border-[var(--accent)]";
+const chipOn = "border-dark-bg bg-dark-bg text-dark-text";
+const pageButton =
+  "inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-lg border border-[var(--border)] bg-white hover:border-[var(--accent)]";
+---
+
+<BaseLayout title={`${t.posts.title} - ${t.site.name}`} description={t.posts.intro}>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20">
+    <header class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h1 class="type-page-title">{t.posts.title}</h1>
+        <p class="type-body mt-3">{t.posts.intro}</p>
+      </div>
+      <form action="/all-posts" class="flex gap-2 w-full md:w-80" role="search">
+        {current.category && <input type="hidden" name="category" value={current.category} />}
+        <input
+          type="search"
+          name="search"
+          value={current.search}
+          maxlength="100"
+          placeholder={t.posts.search}
+          aria-label={t.posts.search}
+          class="flex-1 min-w-0 min-h-11 px-4 rounded-lg border border-[var(--border)] bg-white text-base"
+        />
+        <button class="min-h-11 px-5 rounded-lg bg-dark-bg text-dark-text whitespace-nowrap">
+          {t.posts.searchButton}
+        </button>
+      </form>
+    </header>
+
+    {!result && <p class="type-body mt-12">{t.posts.unavailable}</p>}
+
+    {
+      result && (
+        <>
+          <nav class="mt-8 flex flex-wrap gap-2" aria-label={t.posts.title}>
+            <a
+              href={link({ category: "", tag: "" })}
+              class:list={[chip, current.category ? chipOff : chipOn]}
+              aria-current={current.category ? undefined : "true"}
+            >
+              {t.posts.all}
+            </a>
+            {result.categories.map(({ name, count }) => (
+              <a
+                href={link({ category: name, tag: "" })}
+                class:list={[chip, current.category === name ? chipOn : chipOff]}
+                aria-current={current.category === name ? "true" : undefined}
+              >
+                {name}
+                <span class="ml-1.5 opacity-70">{count}</span>
+              </a>
+            ))}
+          </nav>
+
+          {result.tags.length > 0 && (
+            <div class="mt-4 pl-4 border-l-2 border-[var(--accent)] flex flex-wrap gap-x-5">
+              {result.tags.map(({ name, count }) => (
+                <a
+                  href={link({ tag: current.tag === name ? "" : name })}
+                  class:list={[
+                    "inline-flex items-center min-h-10 text-sm hover:underline underline-offset-4",
+                    current.tag === name && "font-semibold underline",
+                  ]}
+                  aria-current={current.tag === name ? "true" : undefined}
+                >
+                  {name}
+                  <span class="ml-1 opacity-70">{count}</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          <p class="mt-8 text-sm text-[var(--muted-foreground)]">
+            {fill(t.posts.count, { total: result.total })}
+          </p>
+
+          {result.blogs.length === 0 && <p class="type-body mt-8">{t.posts.none}</p>}
+
+          <ul class="mt-2 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            {result.blogs.map((post) => (
+              <li>
+                <a
+                  href={`/post/${post.id}`}
+                  class="group flex gap-4 sm:gap-8 py-6 items-start justify-between"
+                >
+                  <div class="min-w-0">
+                    <p class="text-sm text-[var(--muted-foreground)]">
+                      {formatDate(post.date)}
+                      <span class="mx-2">·</span>
+                      {post.category}
+                      {post.pinned && <span class="ml-2 text-[var(--accent-on-light)]">{t.posts.pinned}</span>}
+                    </p>
+                    <h2 class="type-subtitle mt-1 text-xl sm:text-2xl group-hover:underline underline-offset-4 decoration-[var(--accent)]">
+                      {post.title}
+                    </h2>
+                    {post.excerpt !== post.title && (
+                      <p class="type-body mt-2 line-clamp-2">{post.excerpt}</p>
+                    )}
+                  </div>
+                  {post.image && (
+                    <img
+                      src={post.image}
+                      alt=""
+                      loading="lazy"
+                      width="208"
+                      height="138"
+                      class="w-24 sm:w-52 aspect-[3/2] object-cover rounded-md shrink-0"
+                    />
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {pages > 1 && (
+            <nav
+              class="mt-10 flex flex-wrap items-center justify-center gap-2"
+              aria-label={fill(t.posts.page, { page, pages })}
+            >
+              {page > 1 && (
+                <a class={pageButton} rel="prev" href={link({ page: page - 1 })}>
+                  {t.posts.previousPage}
+                </a>
+              )}
+              {pageNumbers.map((n) =>
+                n === 0 ? (
+                  <span class="px-1">…</span>
+                ) : (
+                  <a
+                    href={link({ page: n })}
+                    class:list={[pageButton, n === page && "!bg-dark-bg !text-dark-text", n !== page && "hidden sm:inline-flex"]}
+                    aria-current={n === page ? "page" : undefined}
+                  >
+                    {n}
+                  </a>
+                ),
+              )}
+              {page < pages && (
+                <a class={pageButton} rel="next" href={link({ page: page + 1 })}>
+                  {t.posts.nextPage}
+                </a>
+              )}
+            </nav>
+          )}
+        </>
+      )
+    }
+  </main>
+</BaseLayout>

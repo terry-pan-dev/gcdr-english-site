@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { renderPostHtml } from "../../lib/post-html";
+import { localeOf } from "../../lib/post-list";
 import { MetadataPanel } from "./MetadataPanel";
 import { BlogPreview } from "./BlogPreview";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -33,6 +34,7 @@ export function BlogEditor({
   blogs = [],
 }: Props) {
   const [metadata, setMetadata] = useState<Partial<BlogPost>>({
+    locale: "zh",
     title: "",
     subtitle: "",
     author: "",
@@ -47,6 +49,10 @@ export function BlogEditor({
     seo: {},
   });
   const [markdownContent, setMarkdownContent] = useState("");
+  // Each site has its own categories and tags
+  const sameSite = blogs.filter(
+    (blog) => localeOf(blog) === localeOf(metadata),
+  );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -218,11 +224,15 @@ export function BlogEditor({
                   onChange={setMetadata}
                   existingCategories={Array.from(
                     new Set(
-                      blogs.map((b) => b.category).filter(Boolean) as string[],
+                      sameSite
+                        .map((b) => b.category)
+                        .filter(Boolean) as string[],
                     ),
                   )}
                   existingTags={Array.from(
-                    new Set(blogs.flatMap((b) => b.tags || []).filter(Boolean)),
+                    new Set(
+                      sameSite.flatMap((b) => b.tags || []).filter(Boolean),
+                    ),
                   )}
                 />
               </ScrollArea>

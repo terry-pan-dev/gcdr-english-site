@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { isChinese, t } from "../i18n";
+import { isChinese, otherSiteUrl, t } from "../i18n";
 
 const logo = "/assets/logo.png";
 
@@ -17,12 +17,12 @@ const footerLinks: FooterLink[] = [
   //{ href: "/visit", label: "Visit" },
   isChinese
     ? {
-        href: "https://gcdr.org.au",
+        href: otherSiteUrl,
         label: "English Site",
         external: true,
       }
     : {
-        href: "https://gcdrchinese.com",
+        href: otherSiteUrl,
         label: "Chinese Site",
         labelZh: "中文網站",
         external: true,

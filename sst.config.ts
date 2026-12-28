@@ -223,8 +223,17 @@ export default $config({
       },
     } satisfies sst.aws.AstroArgs;
 
+    // The language switch on staging connects the two staging sites. The
+    // addresses are fixed text, because each site needs the address of the
+    // other one before it exists. Other stages use the links in src/i18n.
+    const languageLink = (url: string) => ({
+      ...siteArgs.environment,
+      ...($app.stage === "sirius" && { PUBLIC_OTHER_SITE_URL: url }),
+    });
+
     const astro = new sst.aws.Astro("GCDR", {
       ...siteArgs,
+      environment: languageLink("https://d12xfd2qll35l.cloudfront.net"),
       path: "",
       domain: liveDomain,
       dev: {
@@ -239,6 +248,7 @@ export default $config({
     // sites/zh/dist. It has a "noindex" tag and no domain until it opens.
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
+      environment: languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
       path: "sites/zh",
       dev: {
         command: "pnpm run dev:zh",

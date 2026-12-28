@@ -1,5 +1,8 @@
+import { useState } from "react";
 import type { BlogPost } from "../../lib/admin-api";
 import { blogApi } from "../../lib/admin-api";
+import { localeOf, type PostLocale } from "../../lib/post-list";
+import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import {
   Table,
@@ -12,6 +15,13 @@ import {
 import { Badge } from "../ui/badge";
 import { Card, CardContent } from "../ui/card";
 import { Edit, Trash2, FileText, Pin } from "lucide-react";
+
+const PAGE_SIZE = 25;
+
+const SITES: { value: PostLocale; label: string }[] = [
+  { value: "zh", label: "Chinese site (中文)" },
+  { value: "en", label: "English site" },
+];
 
 interface Props {
   blogs: BlogPost[];
@@ -41,8 +51,24 @@ function getPublishStatus(blog: BlogPost): {
 }
 
 export function BlogList({ blogs, onEdit, onDelete }: Props) {
+  const count = (site: PostLocale) =>
+    blogs.filter((blog) => localeOf(blog) === site).length;
+  const [chosen, setLocale] = useState<PostLocale | null>(null);
+  const locale = chosen ?? (count("zh") ? "zh" : "en");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const foundBlogs = blogs.filter((blog) => {
+    if (localeOf(blog) !== locale) return false;
+    const text = [blog.title, blog.author, blog.category, ...(blog.tags ?? [])]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+
   // Sort blogs: pinned first, then by date (latest first)
-  const sortedBlogs = [...blogs].sort((a, b) => {
+  const sortedBlogs = foundBlogs.sort((a, b) => {
     // First sort by pinned status (pinned posts first)
     if (a.pinned !== b.pinned) {
       return a.pinned ? -1 : 1;
@@ -50,6 +76,13 @@ export function BlogList({ blogs, onEdit, onDelete }: Props) {
     // Then sort by date (latest first)
     return new Date(b.date).getTime() - new Date(a.date).getTime();
   });
+  const pages = Math.max(1, Math.ceil(sortedBlogs.length / PAGE_SIZE));
+  // The list can become shorter, for example after a delete
+  const currentPage = Math.min(page, pages);
+  const visibleBlogs = sortedBlogs.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this blog post?")) {
@@ -86,6 +119,39 @@ export function BlogList({ blogs, onEdit, onDelete }: Props) {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {SITES.map(({ value, label }) => (
+          <Button
+            key={value}
+            variant={value === locale ? "default" : "outline"}
+            aria-pressed={value === locale}
+            onClick={() => {
+              setLocale(value);
+              setPage(1);
+            }}
+          >
+            {label} ({count(value)})
+          </Button>
+        ))}
+        <Input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+          placeholder="Search title, author, category or tag"
+          aria-label="Search posts"
+          className="ml-auto w-full sm:w-80 border-slate-300 bg-white"
+        />
+      </div>
+
+      {visibleBlogs.length === 0 && (
+        <p className="py-8 text-center text-muted-foreground">
+          No posts found.
+        </p>
+      )}
+
       <Card>
         <Table>
           <TableHeader>
@@ -99,7 +165,7 @@ export function BlogList({ blogs, onEdit, onDelete }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedBlogs.map((blog, index) => (
+            {visibleBlogs.map((blog, index) => (
               <TableRow
                 key={blog.id}
                 className={`hover:bg-blue-50/30 transition-colors cursor-pointer ${
@@ -178,6 +244,30 @@ export function BlogList({ blogs, onEdit, onDelete }: Props) {
           </TableBody>
         </Table>
       </Card>
+
+      {pages > 1 && (
+        <div className="flex items-center justify-end gap-3">
+          <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {pages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage === pages}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -417,6 +417,12 @@
   --heading-hang: 0px;
 }
 
+/* Chinese characters are square, so a heading that hangs to the left looks
+   out of line with the text */
+html:lang(zh-Hant) {
+  --heading-hang: 0px;
+}
+
 h1.type-page-title:not(.text-center, .text-center *),
 .type-section-title {
   margin-left: calc(-1 * var(--heading-hang));
@@ -439,6 +445,8 @@ h1.type-page-title:not(.text-center, .text-center *),
     color: var(--color-foreground);
     font-family: var(--font-sans);
     overflow-x: hidden;
+    /* "hidden" on body stops position: sticky on all pages */
+    overflow-x: clip;
     width: 100%;
     max-width: 100%;
   }

@@ -1,0 +1,257 @@
+---
+// Photos in one row that the visitor can swipe, with buttons to go to the next
+// one. It works without JavaScript: then the row scrolls, without the buttons.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { t } from "../i18n";
+
+interface Slide {
+  photo: ImageMetadata;
+  alt: string;
+  title?: string;
+  verse?: [string, string];
+  href?: string;
+}
+
+interface Props {
+  label: string;
+  slides: Slide[];
+  sizes: string;
+  // Show small photos below, to go to a photo directly
+  thumbnails?: boolean;
+}
+
+const { label, slides, sizes, thumbnails = false } = Astro.props;
+---
+
+<photo-slides class="block">
+  <section class="relative" aria-roledescription="carousel" aria-label={label}>
+    <ul class="slides rounded-lg" data-track tabindex="0">
+      {
+        slides.map(({ photo, alt, title, verse, href }, index) => (
+          <li class:list={["slide", verse && "slide-tall"]}>
+            <Image
+              src={photo}
+              alt={alt}
+              widths={[640, 1024, 1600]}
+              sizes={sizes}
+              loading={index ? "lazy" : "eager"}
+              class:list={["w-full h-full", verse ? "object-cover" : "object-contain"]}
+            />
+            {verse && (
+              <div class="slide-text">
+                <p class="slide-verse">
+                  {verse.map((line) => (
+                    <span class="block">{line}</span>
+                  ))}
+                </p>
+                <a {href} class="slide-link">
+                  {title} · {t.buildings.readMore}
+                </a>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    {
+      slides.length > 1 && (
+        <div class="slide-controls" data-controls hidden>
+          <button type="button" data-step="-1" aria-label={t.buildings.previousPhoto}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <span aria-live="polite">
+            <span data-current>1</span> / {slides.length}
+          </span>
+          <button type="button" data-step="1" aria-label={t.buildings.nextPhoto}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
+  </section>
+  {
+    thumbnails && slides.length > 1 && (
+      <div class="thumbnails" data-thumbnails hidden>
+        {slides.map(({ photo }, index) => (
+          <button
+            type="button"
+            data-index={index}
+            aria-label={`${t.buildings.photos} ${index + 1}`}
+            aria-current={index === 0 ? "true" : undefined}
+          >
+            <Image src={photo} alt="" width={160} height={120} fit="cover" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    )
+  }
+</photo-slides>
+
+<style>
+  .slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    background: var(--dark-bg);
+  }
+  .slides::-webkit-scrollbar {
+    display: none;
+  }
+  .slides:focus-visible,
+  .thumbnails button:focus-visible,
+  .slide-controls button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 3 / 2;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .slide-tall {
+    aspect-ratio: auto;
+    height: clamp(24rem, 60vh, 36rem);
+  }
+  .slide-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 2rem 1.5rem 5rem;
+    color: #fbfbfa;
+    background: linear-gradient(to top, rgb(20 25 20 / 0.8), rgb(20 25 20 / 0) 70%);
+  }
+  .slide-verse {
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 3.4vw, 2.25rem);
+    line-height: 1.5;
+  }
+  .slide-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1px solid rgb(251 251 250 / 0.7);
+    border-radius: 4px;
+  }
+  .slide-link:hover {
+    background: rgb(251 251 250 / 0.15);
+  }
+  .slide-controls {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    color: #fbfbfa;
+    background: rgb(20 25 20 / 0.65);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-controls button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+  .slide-controls button:hover {
+    background: rgb(251 251 250 / 0.2);
+  }
+  .slide-controls svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .thumbnails {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+  }
+  .thumbnails button {
+    flex: 0 0 5rem;
+    border-radius: 4px;
+    overflow: hidden;
+    opacity: 0.6;
+  }
+  .thumbnails button:hover,
+  .thumbnails button[aria-current] {
+    opacity: 1;
+  }
+  .thumbnails button[aria-current] {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  [hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  // A custom element also starts after a page change without a full reload
+  class PhotoSlides extends HTMLElement {
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>("[data-track]");
+      const controls = this.querySelector<HTMLElement>("[data-controls]");
+      const current = this.querySelector<HTMLElement>("[data-current]");
+      const strip = this.querySelector<HTMLElement>("[data-thumbnails]");
+      if (!track || !controls || !current) return;
+      controls.hidden = false;
+      if (strip) strip.hidden = false;
+
+      const count = track.children.length;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let shown = 0;
+      const go = (index: number) =>
+        track.scrollTo({
+          left: ((index + count) % count) * track.clientWidth,
+          behavior: calm ? "instant" : "smooth",
+        });
+
+      controls.querySelectorAll<HTMLElement>("[data-step]").forEach((button) => {
+        button.addEventListener("click", () => go(shown + Number(button.dataset.step)));
+      });
+      const thumbnails = [...(strip?.querySelectorAll<HTMLElement>("[data-index]") ?? [])];
+      thumbnails.forEach((button, index) => button.addEventListener("click", () => go(index)));
+
+      track.addEventListener(
+        "scroll",
+        () => {
+          const index = Math.round(track.scrollLeft / track.clientWidth);
+          if (index === shown) return;
+          shown = index;
+          current.textContent = String(index + 1);
+          thumbnails.forEach((button, i) => {
+            if (i === index) button.setAttribute("aria-current", "true");
+            else button.removeAttribute("aria-current");
+          });
+          const thumbnail = thumbnails[index];
+          if (strip && thumbnail) {
+            strip.scrollTo({
+              left: thumbnail.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + 40,
+              behavior: calm ? "instant" : "smooth",
+            });
+          }
+        },
+        { passive: true },
+      );
+    }
+  }
+  if (!customElements.get("photo-slides")) customElements.define("photo-slides", PhotoSlides);
+</script>

@@ -1,12 +1,13 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import ReloadMedia from "../components/ReloadMedia.astro";
 import "../styles/globals.css";
 import "../styles/blog-content.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import SiteFonts from "../components/SiteFonts.astro";
 import { getPrimaryFontFamily } from "../config/fonts";
-import { htmlLang, isChinese } from "../i18n";
+import { formatDate, htmlLang, isChinese, postsHref, t } from "../i18n";
 
 interface BlogPost {
   id: string;
@@ -34,15 +35,11 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const formattedDate = new Date(post.data.date).toLocaleDateString("en-US", {
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
+const formattedDate = formatDate(post.data.date);
 const primaryFont = getPrimaryFontFamily();
 
 // SEO
-const title = `${post.data.title} - Gold Coast Dharma Realm`;
+const title = `${post.data.title} - ${t.site.name}`;
 const description = post.data.excerpt;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const socialImageURL = post.data.image
@@ -57,6 +54,7 @@ const socialImageURL = post.data.image
     <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter fallback="swap" />
+    <ReloadMedia />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
@@ -187,7 +185,7 @@ const socialImageURL = post.data.image
           </h1>
 
           <!-- Meta -->
-          <div class="flex items-center gap-4 text-sm text-dark-text/70">
+          <div class="flex items-center gap-4 text-sm text-dark-text opacity-80">
             <span>{formattedDate}</span>
             <span>&bull;</span>
             <span>{post.data.author}</span>
@@ -208,11 +206,11 @@ const socialImageURL = post.data.image
           <!-- Back to Content Link -->
           <div class="mt-8 pt-8 border-t border-accent-gold">
             <a
-              href="/blog"
+              href={postsHref}
               class="inline-flex items-center gap-2 transition-colors hover:gap-3 text-accent-gold"
             >
               <span>&larr;</span>
-              Back to Dharma Insights
+              {t.posts.back}
             </a>
           </div>
         </div>

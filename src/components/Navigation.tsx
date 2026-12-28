@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, ChevronRight, Globe } from "lucide-react";
-import { isChinese, t } from "../i18n";
+import { isChinese, otherSiteUrl, t } from "../i18n";
 
 const logo = "/assets/logo.png";
 
 const language = isChinese ? "中文" : "English";
-const otherSite = isChinese
-  ? { name: "English", href: "https://gcdr.org.au" }
-  : { name: "中文", href: "https://gcdrchinese.com" };
+const otherSite = {
+  name: isChinese ? "English" : "中文",
+  href: otherSiteUrl,
+};
 
 type NavLeaf = {
   name: string;
@@ -214,6 +215,7 @@ export function Navigation() {
       name: t.nav.about,
       submenu: [
         { name: t.nav.gcdr, href: "/about" },
+        ...(isChinese ? [{ name: t.nav.buildings, href: "/about-gcdr" }] : []),
         { name: t.nav.teachers, href: "/dharma-masters" },
         //{ name: "Gallery", href: "/gallery" },
         { name: t.nav.volunteering, href: "/volunteering" },
@@ -247,6 +249,7 @@ export function Navigation() {
         { name: t.nav.masterHuaTalks, href: "/master-hua-talks" },
       ],
     },
+    ...(isChinese ? [{ name: t.nav.allPosts, href: "/all-posts" }] : []),
   ];
 
   const forceSolidNav = true;
@@ -290,7 +293,9 @@ export function Navigation() {
           <div className="hidden min-[800px]:block flex-[1]" />
 
           {/* ── Nav links ── */}
-          <div className="hidden min-[800px]:flex items-center gap-6 shrink-0">
+          <div
+            className={`hidden min-[800px]:flex items-center shrink-0 ${isChinese ? "gap-3 lg:gap-6" : "gap-6"}`}
+          >
             {navLinks.map((link) => {
               const isActive =
                 link.href === activeHash ||
@@ -488,7 +493,7 @@ export function Navigation() {
 
           {/* ── Globe ── */}
           <div
-            className="hidden min-[800px]:block relative shrink-0"
+            className={`hidden min-[800px]:block relative shrink-0 ${isChinese ? "ml-3" : ""}`}
             ref={langRef}
           >
             <button

@@ -145,7 +145,7 @@ export function BlogPreview({ content, frontmatter }: Props) {
           )}
 
           {/* Meta */}
-          <div className="flex items-center gap-3 text-sm text-dark-text/70">
+          <div className="flex items-center gap-3 text-sm text-dark-text opacity-80">
             {formattedDate && <span>{formattedDate}</span>}
             {formattedDate && frontmatter.author && <span>&bull;</span>}
             {frontmatter.author && <span>{frontmatter.author}</span>}

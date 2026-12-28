@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import ReloadMedia from "../components/ReloadMedia.astro";
 import "../styles/globals.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
@@ -41,6 +42,7 @@ const socialImageURL = new URL(image, Astro.site);
     <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter fallback="swap" />
+    <ReloadMedia />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
     <meta name="description" content={description} />

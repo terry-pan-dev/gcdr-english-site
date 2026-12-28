@@ -103,6 +103,16 @@ The same pages make two sites. `src/i18n/en.ts` and `src/i18n/zh.ts` hold the te
 mainland China blocks on the Chinese site. The Chinese site has no domain and
 a `noindex` tag until it opens.
 
+Posts of both sites are in the BlogPosts table. The field `locale` is `zh` or `en`;
+a post without it is English. `/all-posts` (文章匯總) and `/about-gcdr` (關於金岸) are
+only on the Chinese site. `src/pages/[...old].astro` sends old WordPress addresses to
+the new pages.
+
+`pnpm run import:posts` reads the posts of gcdrchinese.com and shows what it would do.
+To write, use the GitHub workflow "Import Chinese posts". It can run many times. It
+does not change a post that was edited in the dashboard. The old server is weak: do
+not send it parallel requests.
+
 ### SST Infrastructure (sst.config.ts)
 
 Resources created:

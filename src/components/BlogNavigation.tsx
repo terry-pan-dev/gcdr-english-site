@@ -1,29 +1,15 @@
 import { motion } from "motion/react";
+import { t } from "../i18n";
 
-interface BlogPost {
+interface NearbyPost {
   id: string;
-  data: {
-    title: string;
-    date: Date;
-    author: string;
-    category: string;
-    excerpt: string;
-    image?: string;
-    featured?: boolean;
-    pinned?: boolean;
-    tags?: string[];
-    publish?: boolean;
-    seo?: {
-      title?: string;
-      description?: string;
-      keywords?: string[];
-    };
-  };
+  title: string;
+  excerpt: string;
 }
 
 interface Props {
-  previousPost: BlogPost | null;
-  nextPost: BlogPost | null;
+  previousPost: NearbyPost | null;
+  nextPost: NearbyPost | null;
 }
 
 export function BlogNavigation({ previousPost, nextPost }: Props) {
@@ -67,7 +53,7 @@ export function BlogNavigation({ previousPost, nextPost }: Props) {
                 className="text-[10px] sm:text-xs uppercase tracking-wider mb-0 sm:mb-0.5"
                 style={{ color: "#c9a050" }}
               >
-                Previous
+                {t.posts.previousPost}
               </div>
               <h3
                 className="type-subtitle text-sm sm:text-base mb-0.5 sm:mb-1 line-clamp-1"
@@ -77,10 +63,10 @@ export function BlogNavigation({ previousPost, nextPost }: Props) {
                   lineHeight: "1.8rem",
                 }}
               >
-                {previousPost.data.title}
+                {previousPost.title}
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 line-clamp-1 sm:line-clamp-2">
-                {previousPost.data.excerpt}
+                {previousPost.excerpt}
               </p>
             </div>
           </motion.a>
@@ -108,7 +94,7 @@ export function BlogNavigation({ previousPost, nextPost }: Props) {
                 className="text-[10px] sm:text-xs uppercase tracking-wider mb-0 sm:mb-0.5 md:text-right"
                 style={{ color: "#c9a050" }}
               >
-                Next
+                {t.posts.nextPost}
               </div>
               <h3
                 className="type-subtitle text-sm sm:text-base mb-0.5 sm:mb-1 line-clamp-1"
@@ -118,10 +104,10 @@ export function BlogNavigation({ previousPost, nextPost }: Props) {
                   lineHeight: "1.8rem",
                 }}
               >
-                {nextPost.data.title}
+                {nextPost.title}
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 line-clamp-1 sm:line-clamp-2">
-                {nextPost.data.excerpt}
+                {nextPost.excerpt}
               </p>
             </div>
             <svg
