@@ -12,8 +12,14 @@ const text = t.member;
 
 it("explains email login until the member requests a code", async () => {
   render(<LoginForm next="/account" />);
-  expect(screen.getByText(text.emailLogin.intro)).toBeVisible();
-  expect(screen.getByRole("list")).toHaveTextContent(text.sendEmail);
+  expect(
+    screen.getByRole("heading", { name: text.emailLogin.intro }),
+  ).toBeVisible();
+  expect(screen.queryByText(text.useEmail)).toBeNull();
+  const steps = screen.getAllByRole("listitem");
+  expect(steps).toHaveLength(3);
+  expect(steps[1]).toHaveTextContent(text.sendEmail);
+  expect(steps[2]).toHaveTextContent(text.code);
   expect(screen.getByText(text.emailLogin.noPassword)).toBeVisible();
 
   fireEvent.change(screen.getByLabelText(text.email), {

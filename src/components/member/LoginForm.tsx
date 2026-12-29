@@ -117,14 +117,14 @@ export function LoginForm({ register = false, next }: Props) {
             />
           ) : (
             <section className="space-y-3">
-              <h2 className="text-xl font-semibold">{text.useEmail}</h2>
-              <p>{text.emailLogin.intro}</p>
+              <h2 className="text-xl font-semibold text-balance">
+                {text.emailLogin.intro}
+              </h2>
               <ol className="list-decimal pl-6 space-y-1 marker:font-semibold">
                 {text.emailLogin.steps.map((step) => (
                   <li key={step}>{fill(step, { button: text.sendEmail })}</li>
                 ))}
               </ol>
-              <p>{text.emailLogin.code}</p>
             </section>
           )}
           {emailField}

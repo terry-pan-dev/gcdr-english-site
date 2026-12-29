@@ -89,11 +89,10 @@ export const en = {
     emailLogin: {
       intro: "No username or password is required.",
       steps: [
-        "Enter the email address you used to register.",
+        "If you’re already a member, enter your registered email address.",
         "Select “{button}”.",
-        "Open the email and select “Log in”. Then confirm your login on the website.",
+        "Select “Log in” in the email and confirm on the website, or enter the 6-digit code here.",
       ],
-      code: "You can also enter the 6-digit code from the email on this page.",
       previousMembers: "For members of our previous website",
       previousLogin:
         "Please use your registered email address to log in. Your old password will no longer work.",
