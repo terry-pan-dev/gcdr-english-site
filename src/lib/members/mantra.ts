@@ -4,7 +4,7 @@
 // day cannot be missed or counted two times.
 
 export const GOAL = 10_000_000;
-export const MAX_COUNT = 10_000; // for one day
+export const MAX_COUNT = 1_000; // for one day
 export const HOME_ZONE = "Australia/Brisbane";
 
 export interface AutoCount {

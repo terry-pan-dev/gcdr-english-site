@@ -8,6 +8,7 @@ import {
   type MantraOverview,
   type MemberRow,
 } from "../../lib/admin-api";
+import { MAX_COUNT } from "../../lib/members/mantra";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -510,7 +511,7 @@ function EditPerson({
             name="daily"
             type="number"
             min={0}
-            max={10_000}
+            max={MAX_COUNT}
             step={1}
             defaultValue={auto?.daily ?? 0}
             required
