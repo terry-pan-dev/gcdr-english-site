@@ -25,9 +25,46 @@ it("explains email login until the member requests a code", async () => {
   expect(screen.queryByText(text.emailLogin.previousMembers)).toBeNull();
 });
 
-it("keeps login instructions off the registration form", () => {
+it("shows the address to check and lets a member correct a typo", async () => {
+  render(<LoginForm next="/account" />);
+  const email = "membber@example.com";
+  fireEvent.change(screen.getByLabelText(text.email), {
+    target: { value: email },
+  });
+  fireEvent.click(screen.getByRole("button", { name: text.sendEmail }));
+
+  expect(
+    await screen.findByRole("heading", { name: text.emailLogin.missingEmail }),
+  ).toBeVisible();
+  const checks = screen.getAllByRole("listitem");
+  expect(checks).toHaveLength(2);
+  expect(checks[0]).toHaveTextContent(text.emailLogin.checkRegistration);
+  expect(screen.getByRole("link", { name: text.toRegister })).toHaveAttribute(
+    "href",
+    "/signup",
+  );
+  expect(checks[1]).toHaveTextContent(text.emailLogin.checkAddress);
+  expect(checks[1]).toHaveTextContent(email);
+  expect(screen.getByText(text.emailLogin.checkSpam)).toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: text.changeEmail }));
+  expect(screen.getByLabelText(text.email)).toHaveValue(email);
+  expect(screen.queryByText(text.emailLogin.missingEmail)).toBeNull();
+});
+
+it("keeps login instructions off the registration form", async () => {
   render(<LoginForm register next="/account" />);
   expect(screen.getByLabelText(text.name)).toBeVisible();
   expect(screen.queryByText(text.emailLogin.intro)).toBeNull();
   expect(screen.queryByText(text.emailLogin.previousMembers)).toBeNull();
+
+  fireEvent.change(screen.getByLabelText(text.name), {
+    target: { value: "Ann" },
+  });
+  fireEvent.change(screen.getByLabelText(text.email), {
+    target: { value: "ann@example.com" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: text.toRegister }));
+  expect(await screen.findByText(text.codeHelp)).toBeVisible();
+  expect(screen.queryByText(text.emailLogin.missingEmail)).toBeNull();
 });

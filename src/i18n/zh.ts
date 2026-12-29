@@ -101,6 +101,10 @@ export const zh: Messages = {
       noPassword: "您無需設定密碼。",
       optional:
         "日後每次登入，都可以直接使用電子郵件。是否設定密碼，完全由您自行決定。",
+      missingEmail: "沒有收到登入郵件嗎？",
+      checkRegistration: "請確認您已在本網站註冊會員。",
+      checkAddress: "請確認您輸入的電子郵件地址是否正確。",
+      checkSpam: "請等候幾分鐘，並檢查垃圾郵件匣。",
     },
     sendEmail: "寄送登入郵件",
     sending: "正在寄送…",
@@ -111,7 +115,6 @@ export const zh: Messages = {
       "如果 {email} 是會員，很快就會收到郵件。請開啟郵件中的連結，或輸入郵件中的驗證碼。",
     code: "六位數驗證碼",
     codeHelp: "沒有收到？請檢查垃圾郵件，並等候幾分鐘。",
-    noAccount: "未註冊的電子郵件不會收到郵件。如果您是第一次使用，請先註冊。",
     codeTitle: "六位數字",
     submitLogin: "登入",
     loggingIn: "正在登入…",
