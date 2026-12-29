@@ -100,10 +100,24 @@ describe("mantra service", () => {
 
   it("shows the counts of all people, without an email", async () => {
     await mantra.report(member("a"), { count: 10, zone });
+    vi.advanceTimersByTime(1000);
     const page = await mantra.report(member("b"), { count: 20, zone });
     expect(page).toMatchObject({ total: 30, today: 30, id: "b" });
     expect(page.people.map(({ name }) => name)).toEqual(["Name b", "Name a"]);
     expect(Object.keys(page.people[0])).not.toContain("email");
+  });
+
+  it("shows the most recently updated count first, even after a reload", async () => {
+    await mantra.report(member("a"), { count: 10, zone });
+    vi.advanceTimersByTime(1000);
+    await mantra.report(member("b"), { count: 100, zone });
+    vi.advanceTimersByTime(1000);
+    const page = await mantra.report(member("a"), { count: 5, zone });
+
+    expect(page.people.map(({ id }) => id)).toEqual(["a", "b"]);
+    expect((await mantra.overview(member("b"))).people).toEqual(page.people);
+    const admin = await mantra.admin("admin-1").list();
+    expect(admin.people.map(({ id }) => id)).toEqual(["b", "a"]);
   });
 
   it("refuses numbers and dates that are not correct", async () => {
