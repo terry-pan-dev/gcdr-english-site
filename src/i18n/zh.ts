@@ -149,6 +149,10 @@ export const zh: Messages = {
     greeting: "{name}，您好",
     ownNumbers: "您的遍數：今天 {today}，累計 {total}",
     findName: "在名單中找到我的名字",
+    notInList:
+      "您還不在名單中，第一次回報後就會出現您的名字。如果您在舊網站已有遍數，請用當時的電子郵件登入。",
+    isAuto: "自動",
+    isManual: "手動",
     choose: "選擇一種方式",
     report: "手動回報",
     auto: "每日自動計數",

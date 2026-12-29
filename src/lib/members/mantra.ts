@@ -67,6 +67,10 @@ const isAutoDay = (auto: AutoCount | undefined, date: string) =>
   date >= auto.from &&
   (!auto.until || date <= auto.until);
 
+/** False after the last day of the automatic number. */
+export const isAutoOn = ({ auto, date }: Count) =>
+  auto !== undefined && (!auto.until || date <= auto.until);
+
 export const countOfDay = (count: Count) =>
   count.reported ?? (isAutoDay(count.auto, count.date) ? count.auto!.daily : 0);
 

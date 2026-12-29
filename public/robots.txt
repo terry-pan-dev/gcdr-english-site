@@ -8,3 +8,4 @@ Disallow: /admin
 
 # Sitemap
 Sitemap: https://gcdr.org.au/sitemap-index.xml
+Sitemap: https://cn.gcdr.org.au/sitemap-index.xml

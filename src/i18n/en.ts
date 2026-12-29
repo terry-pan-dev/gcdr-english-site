@@ -155,6 +155,10 @@ export const en = {
     greeting: "Welcome, {name}",
     ownNumbers: "Your recitations: today {today}, total {total}",
     findName: "Find my name in the list",
+    notInList:
+      "You are not in the list yet. Your first report puts your name there. If you have numbers from the old website, log in with the email that you used there.",
+    isAuto: "Auto",
+    isManual: "Manual",
     choose: "Choose one way",
     report: "Report by hand",
     auto: "Automatic daily count",
