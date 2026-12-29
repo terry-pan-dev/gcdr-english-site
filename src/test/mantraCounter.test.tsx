@@ -37,7 +37,8 @@ describe("the form of 大悲咒共修", () => {
   });
 
   it("marks the row of the member, and has a link to it", () => {
-    const row = { today: 1, total: 2, since: "2026-12-01" };
+    const day = "2026-12-01";
+    const row = { today: 1, total: 2, since: day, last: day };
     const people = [
       { ...row, id: "b", name: "Ben" },
       { ...row, id: "a", name: "Ann" },
