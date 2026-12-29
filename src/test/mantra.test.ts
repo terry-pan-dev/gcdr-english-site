@@ -120,6 +120,48 @@ describe("mantra service", () => {
     expect(admin.people.map(({ id }) => id)).toEqual(["b", "a"]);
   });
 
+  it("orders imported counts by their latest day, even when imported later", async () => {
+    const admin = mantra.admin("admin-1");
+    await mantra.report(member("manual"), { count: 21, zone });
+    for (const last of ["2026-12-30", "2026-12-29", "2025-11-11"]) {
+      vi.advanceTimersByTime(1000);
+      await admin.importOld(last, {
+        key: last,
+        name: last,
+        isMember: false,
+        total: 84,
+        first: "2025-11-01",
+        last,
+        write: true,
+      });
+    }
+    vi.advanceTimersByTime(1000);
+    const guest = await admin.add({ name: "No counts yet" });
+
+    const { people } = await mantra.overview(member("viewer"));
+    expect(people.map(({ id }) => id)).toEqual([
+      "manual",
+      "2026-12-30",
+      "2026-12-29",
+      "2025-11-11",
+      guest.id,
+    ]);
+  });
+
+  it("moves an automatic count above older reports when the day changes", async () => {
+    await mantra.setAuto(member("auto"), { daily: 5, zone });
+    vi.advanceTimersByTime(1000);
+    await mantra.report(member("manual"), { count: 100, zone });
+    const list = async () => (await mantra.overview(member("viewer"))).people;
+    expect((await list())[0].id).toBe("manual");
+
+    vi.setSystemTime(new Date("2026-12-31T04:00:00Z"));
+    expect(await list()).toMatchObject([
+      { id: "auto", today: 5, last: "2026-12-31" },
+      { id: "manual", today: 0, last: "2026-12-30" },
+    ]);
+  });
+
   it("refuses numbers and dates that are not correct", async () => {
     for (const count of [-1, 1.5, 1_001, "5", null, undefined, NaN]) {
       await expect(mantra.report(member("a"), { count })).rejects.toThrow(
