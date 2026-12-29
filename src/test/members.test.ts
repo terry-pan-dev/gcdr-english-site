@@ -24,6 +24,7 @@ import { memberService } from "../lib/members/service";
 import { memoryStore, type Store } from "../lib/members/store";
 
 const ip = "192.0.2.1";
+const visitor = { ip, country: "CN" };
 let store: Store;
 let mails: LoginMail[];
 let members: ReturnType<typeof memberService>;
@@ -42,7 +43,10 @@ const tokenOf = (mail: LoginMail) =>
 
 const register = async (email = "a@example.com") => {
   await send(email, "Test");
-  const { token } = await members.loginWithLink(tokenOf(mails.at(-1)!), ip);
+  const { token } = await members.loginWithLink(
+    tokenOf(mails.at(-1)!),
+    visitor,
+  );
   return token;
 };
 
@@ -70,11 +74,11 @@ describe("members", () => {
     expect(await store.find("list", "members")).toHaveLength(0);
 
     const token = tokenOf(mails[0]);
-    const login = await members.loginWithLink(token, ip);
+    const login = await members.loginWithLink(token, visitor);
     expect(login.next).toBe("/guan-yin-mantra");
     expect(await statusOf(login.token)).toBe("pending");
     // One time only
-    await expect(members.loginWithLink(token, ip)).rejects.toThrow("code");
+    await expect(members.loginWithLink(token, visitor)).rejects.toThrow("code");
   });
 
   it("does not say or act on whether an address has an account", async () => {
@@ -82,17 +86,17 @@ describe("members", () => {
     expect(answer.request).toBeTruthy();
     expect(mails).toHaveLength(0);
     await expect(
-      members.loginWithCode(answer.request, "123456", ip),
+      members.loginWithCode(answer.request, "123456", visitor),
     ).rejects.toThrow("code");
   });
 
   it("accepts the code only with the request of the same browser", async () => {
     const { request } = await send("a@example.com", "Test");
     const { code } = mails[0];
-    await expect(members.loginWithCode("other", code, ip)).rejects.toThrow(
+    await expect(members.loginWithCode("other", code, visitor)).rejects.toThrow(
       "code",
     );
-    const login = await members.loginWithCode(request, ` ${code}`, ip);
+    const login = await members.loginWithCode(request, ` ${code}`, visitor);
     expect(await statusOf(login.token)).toBe("pending");
   });
 
@@ -101,11 +105,11 @@ describe("members", () => {
     const { code } = mails[0];
     const wrong = code === "000000" ? "000001" : "000000";
     for (let i = 0; i < 5; i++) {
-      await expect(members.loginWithCode(request, wrong, ip)).rejects.toThrow(
-        "code",
-      );
+      await expect(
+        members.loginWithCode(request, wrong, visitor),
+      ).rejects.toThrow("code");
     }
-    await expect(members.loginWithCode(request, code, ip)).rejects.toThrow(
+    await expect(members.loginWithCode(request, code, visitor)).rejects.toThrow(
       "limit",
     );
   });
@@ -113,9 +117,9 @@ describe("members", () => {
   it("refuses a link after 15 minutes", async () => {
     await send("a@example.com", "Test");
     vi.setSystemTime(Date.now() + 16 * 60_000);
-    await expect(members.loginWithLink(tokenOf(mails[0]), ip)).rejects.toThrow(
-      "code",
-    );
+    await expect(
+      members.loginWithLink(tokenOf(mails[0]), visitor),
+    ).rejects.toThrow("code");
   });
 
   it("uses each bot check one time, and only its own", async () => {
@@ -161,20 +165,22 @@ describe("members", () => {
 
     await send("a@example.com");
     await expect(
-      members.loginWithLink(tokenOf(mails.at(-1)!), ip),
+      members.loginWithLink(tokenOf(mails.at(-1)!), visitor),
     ).rejects.toThrow("disabled");
     const log = await store.find("list", "activity");
-    expect(log.map((item) => item.action)).toContain("login-refused");
+    expect(log).toContainEqual(
+      expect.objectContaining({ action: "login-refused", ...visitor }),
+    );
   });
 
   it("sets a password soon after a login by email", async () => {
     const token = await register();
     await send("a@example.com");
-    const other = await members.loginWithLink(tokenOf(mails.at(-1)!), ip);
-    await expect(members.setPassword(token, "short", ip)).rejects.toThrow(
+    const other = await members.loginWithLink(tokenOf(mails.at(-1)!), visitor);
+    await expect(members.setPassword(token, "short", visitor)).rejects.toThrow(
       "password",
     );
-    await members.setPassword(token, "correct horse", ip);
+    await members.setPassword(token, "correct horse", visitor);
     expect(await members.getSession(token)).not.toBeNull();
     expect(await members.getSession(other.token)).toBeNull();
 
@@ -183,13 +189,13 @@ describe("members", () => {
         email: "a@example.com",
         password,
         bot: await solve(),
-        ip,
+        visitor,
       });
     await expect(login("wrong horse")).rejects.toThrow("wrong");
     const session = await login("correct horse");
     // A login with the old password is not enough to change it
     await expect(
-      members.setPassword(session.token, "another horse", ip),
+      members.setPassword(session.token, "another horse", visitor),
     ).rejects.toThrow("again");
   });
 
@@ -201,7 +207,7 @@ describe("members", () => {
           email: "a@example.com",
           password,
           bot: await solve(),
-          ip,
+          visitor,
         }),
       ).rejects.toThrow("wrong");
     }

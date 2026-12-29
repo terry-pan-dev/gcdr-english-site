@@ -7,6 +7,7 @@ import {
   canReceiveEmail,
   cleanEmail,
   type Language,
+  type LoginMail,
   type SendMail,
 } from "./mail";
 import { safeNext } from "./next";
@@ -30,6 +31,12 @@ const PASSWORD_TRIES_PER_MEMBER = 50; // each day, from all visitors
 
 export const MIN_PASSWORD = 10;
 const MAX_PASSWORD = 200;
+
+/** Where a request comes from. The country is a code, for example "CN". */
+export interface Visitor {
+  ip: string;
+  country?: string;
+}
 
 /** pending: waits for an admin. disabled: an admin closed the account. */
 export type MemberStatus = "pending" | "active" | "disabled";
@@ -99,7 +106,7 @@ const BOT_WORK = 2_000;
 
 export function memberService(
   store: Store,
-  sendMail: SendMail,
+  sendMail: SendMail<LoginMail>,
   site: Site,
   botWork = BOT_WORK,
 ) {
@@ -123,7 +130,12 @@ export function memberService(
     if (used > max) throw new MemberProblem("limit");
   };
 
-  const log = (memberId: string, action: string, ip: string, detail?: string) =>
+  const log = (
+    memberId: string,
+    action: string,
+    { ip, country }: Visitor,
+    detail?: string,
+  ) =>
     store.create({
       id: `activity#${randomUUID()}`,
       list: "activity",
@@ -131,6 +143,7 @@ export function memberService(
       memberId,
       action,
       ip,
+      ...(country && { country }),
       ...(detail && { detail }),
       expiresAt: seconds() + ACTIVITY_TIME,
     });
@@ -173,10 +186,10 @@ export function memberService(
   const startSession = async (
     member: Member,
     method: Session["method"],
-    ip: string,
+    visitor: Visitor,
   ) => {
     if (member.status === "disabled") {
-      await log(member.id, "login-refused", ip);
+      await log(member.id, "login-refused", visitor);
       throw new MemberProblem("disabled");
     }
     const token = secret();
@@ -189,11 +202,15 @@ export function memberService(
       expiresAt: seconds() + SESSION_TIME,
     });
     await store.change(member.id, { lastLoginAt: new Date().toISOString() });
-    await log(member.id, "login", ip, method);
+    await log(member.id, "login", visitor, method);
     return token;
   };
 
-  const createMember = async (email: string, name: string, ip: string) => {
+  const createMember = async (
+    email: string,
+    name: string,
+    visitor: Visitor,
+  ) => {
     const now = new Date().toISOString();
     const member: Member = {
       id: `member#${randomUUID()}`,
@@ -212,11 +229,11 @@ export function memberService(
       await store.take(member.id);
       return (await findMember(email))!;
     }
-    await log(member.id, "register", ip);
+    await log(member.id, "register", visitor);
     return member;
   };
 
-  const finishLogin = async (loginId: string, ip: string) => {
+  const finishLogin = async (loginId: string, visitor: Visitor) => {
     const login = await store.take(loginId);
     if (!login) throw new MemberProblem("code");
 
@@ -224,12 +241,12 @@ export function memberService(
     const member =
       (await findMember(email)) ??
       (login.name
-        ? await createMember(email, String(login.name), ip)
+        ? await createMember(email, String(login.name), visitor)
         : undefined);
     if (!member) throw new MemberProblem("code");
 
     return {
-      token: await startSession(member, "email", ip),
+      token: await startSession(member, "email", visitor),
       next: safeNext(login.next),
     };
   };
@@ -303,10 +320,10 @@ export function memberService(
       return { request };
     },
 
-    loginWithLink: (token: unknown, ip: string) =>
-      finishLogin(`login#${sha(String(token))}`, ip),
+    loginWithLink: (token: unknown, visitor: Visitor) =>
+      finishLogin(`login#${sha(String(token))}`, visitor),
 
-    async loginWithCode(request: unknown, code: unknown, ip: string) {
+    async loginWithCode(request: unknown, code: unknown, visitor: Visitor) {
       const id = `request#${sha(String(request))}`;
       const saved = await store.get(id);
       if (!saved) throw new MemberProblem("code");
@@ -316,19 +333,20 @@ export function memberService(
       if (sha(`${String(request)} ${digits}`) !== saved.codeHash) {
         throw new MemberProblem("code");
       }
-      return finishLogin(String(saved.loginId), ip);
+      return finishLogin(String(saved.loginId), visitor);
     },
 
     async loginWithPassword(input: {
       email: unknown;
       password: unknown;
       bot: unknown;
-      ip: string;
+      visitor: Visitor;
     }) {
       const email = cleanEmail(input.email);
       if (!email) throw new MemberProblem("email");
       await checkBot(input.bot);
-      const { ip } = input;
+      const { visitor } = input;
+      const { ip } = visitor;
       await limit(`passwords from ${ip}`, PASSWORD_TRIES_PER_VISITOR, HOUR);
       await limit(`password ${ip} ${email}`, PASSWORD_TRIES, HOUR);
       await limit(`password ${email}`, PASSWORD_TRIES_PER_MEMBER, DAY);
@@ -336,10 +354,10 @@ export function memberService(
       const password = String(input.password).slice(0, MAX_PASSWORD);
       const member = await findMember(email);
       if (!(await isPassword(password, member?.passwordHash)) || !member) {
-        if (member) await log(member.id, "password-wrong", ip);
+        if (member) await log(member.id, "password-wrong", visitor);
         throw new MemberProblem("wrong");
       }
-      return { token: await startSession(member, "password", ip) };
+      return { token: await startSession(member, "password", visitor) };
     },
 
     /** The member of a session. Reads the status each time. */
@@ -359,7 +377,11 @@ export function memberService(
     },
 
     /** Only soon after a login by email, which proves who the member is. */
-    async setPassword(token: string | undefined, input: unknown, ip: string) {
+    async setPassword(
+      token: string | undefined,
+      input: unknown,
+      visitor: Visitor,
+    ) {
       const current = await this.getSession(token);
       if (
         !current ||
@@ -383,7 +405,7 @@ export function memberService(
           await store.take(item.id);
         }
       }
-      await log(member.id, "password-set", ip);
+      await log(member.id, "password-set", visitor);
     },
   };
 }

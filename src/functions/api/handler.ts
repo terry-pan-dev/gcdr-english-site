@@ -16,7 +16,11 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
+import { cognitoDirectory } from "../../lib/admins/directory";
+import { acceptAdmin, adminService } from "../../lib/admins/service";
 import { memberAdmin } from "../../lib/members/admin";
+import { importOldSite } from "../../lib/members/import";
+import { siteMailer } from "../../lib/members/mailer";
 import { mantraService } from "../../lib/members/mantra-service";
 import { AdminProblem } from "../../lib/members/problem";
 import { dynamoStore } from "../../lib/members/store";
@@ -579,6 +583,7 @@ async function handleMediaDelete(id: string) {
 // GET    /api/admin/members/activity        what members and admins did
 //        ?member=<id>                       the activity of one member
 // POST   /api/admin/members                 add a member
+// POST   /api/admin/members/import          the members of the old site
 // PUT    /api/admin/members/:id             change the status or the name
 // DELETE /api/admin/members/:id             delete the account
 async function handleMembers(
@@ -600,6 +605,10 @@ async function handleMembers(
     }
     if (method === "GET" && !id) {
       return answer({ members: await members.list() });
+    }
+    if (method === "POST" && id === "import") {
+      const store = dynamoStore(process.env.MEMBERS_TABLE!);
+      return answer(await importOldSite(store, body, admin));
     }
     if (method === "POST" && !id) return answer(await members.add(body), 201);
     if (method === "PUT" && id) return answer(await members.change(id, body));
@@ -644,6 +653,49 @@ async function handleMantra(
     if (method === "GET" && !id) return answer(await mantra.list());
     if (method === "POST" && !id) return answer(await mantra.add(body), 201);
     if (method === "PUT" && id) return answer(await mantra.change(id, body));
+    return answer({ error: "Method not allowed" }, 405);
+  } catch (error) {
+    if (error instanceof AdminProblem) {
+      return answer({ error: error.message }, 400);
+    }
+    throw error;
+  }
+}
+
+// The admins of the dashboard
+// GET    /api/admin/admins        all admins and open invitations
+// POST   /api/admin/admins        invite a person: { email }
+// PUT    /api/admin/admins/:id    send the invitation again
+// DELETE /api/admin/admins/:id    remove the admin or the invitation
+async function handleAdmins(
+  method: string,
+  id: string | undefined,
+  body: any,
+  adminId: string,
+) {
+  const store = dynamoStore(process.env.MEMBERS_TABLE!);
+  const admins = adminService({
+    directory: cognitoDirectory(COGNITO_USER_POOL_ID!),
+    store,
+    sendMail: siteMailer(store),
+    loginUrl: process.env.ADMIN_LOGIN_URL!,
+    adminId,
+  });
+  const answer = (data: object, statusCode = 200) => ({
+    statusCode,
+    body: JSON.stringify(data),
+  });
+
+  try {
+    if (method === "GET" && !id) {
+      return answer({ admins: await admins.list() });
+    }
+    if (method === "POST" && !id) return answer(await admins.invite(body), 201);
+    if (method === "PUT" && id) return answer(await admins.resend(id));
+    if (method === "DELETE" && id) {
+      await admins.remove(id);
+      return answer({ message: "Admin removed" });
+    }
     return answer({ error: "Method not allowed" }, 405);
   } catch (error) {
     if (error instanceof AdminProblem) {
@@ -731,6 +783,7 @@ export async function handler(event: any) {
     const isPublicRoute = rawPath.startsWith("/api/public/");
 
     let admin = "";
+    let adminId = "";
 
     // Check authentication for protected routes (all routes except login and public routes)
     if (!rawPath.startsWith("/api/admin/auth/login") && !isPublicRoute) {
@@ -767,6 +820,17 @@ export async function handler(event: any) {
         };
       }
       admin = user.email;
+      adminId = user.sub;
+      const members = dynamoStore(process.env.MEMBERS_TABLE!);
+      if (!(await acceptAdmin(members, adminId))) {
+        return {
+          statusCode: 403,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ error: "Your admin access was removed." }),
+        };
+      }
     }
 
     let result: { statusCode: number; body: string } | undefined;
@@ -813,6 +877,8 @@ export async function handler(event: any) {
           body: JSON.stringify({ error: "Method not allowed" }),
         };
       }
+    } else if (/^\/api\/admin\/admins(\/|$)/.test(rawPath)) {
+      result = await handleAdmins(method, pathParts[3], body, adminId);
     } else if (/^\/api\/admin\/members(\/|$)/.test(rawPath)) {
       result = await handleMembers(
         method,

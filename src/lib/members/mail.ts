@@ -47,7 +47,15 @@ export interface LoginMail {
   language: Language;
 }
 
-export type SendMail = (mail: LoginMail) => Promise<void>;
+/** An email that is ready to send */
+export interface Mail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+export type SendMail<T = Mail> = (mail: T) => Promise<void>;
 
 const TEXTS = {
   zh: {
@@ -73,7 +81,7 @@ const TEXTS = {
   },
 } satisfies Record<Language, Record<string, string>>;
 
-const SIGNATURE = "金岸法界 Gold Coast Dharma Realm";
+export const SIGNATURE = "金岸法界 Gold Coast Dharma Realm";
 
 const subjectOf = ({ code, language }: LoginMail) =>
   `${code} ${TEXTS[language].subject}`;
@@ -107,25 +115,26 @@ const mailHtml = ({ link, code, language }: LoginMail) => {
 </body></html>`;
 };
 
+export const loginMail = (mail: LoginMail): Mail => ({
+  to: mail.to,
+  subject: subjectOf(mail),
+  text: mailText(mail),
+  html: mailHtml(mail),
+});
+
 export const resendMail =
   (apiKey: string, from: string): SendMail =>
-  async (mail) => {
+  async ({ to, subject, text, html }) => {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to: [mail.to],
-        subject: subjectOf(mail),
-        text: mailText(mail),
-        html: mailHtml(mail),
-      }),
+      body: JSON.stringify({ from, to: [to], subject, text, html }),
       signal: AbortSignal.timeout(10_000),
     });
-    // The answer can contain the address of the member, so do not log it
+    // The answer can contain the address of the person, so do not log it
     if (!response.ok) throw new Error(`Resend answered ${response.status}`);
   };
 
@@ -136,15 +145,15 @@ export function sesMail(configurationSet: string, from: string): SendMail {
     requestHandler: { requestTimeout: 10_000 },
   });
   const part = (Data: string) => ({ Data, Charset: "UTF-8" });
-  return async (mail) => {
+  return async ({ to, subject, text, html }) => {
     const command = new SendEmailCommand({
       FromEmailAddress: from,
-      Destination: { ToAddresses: [mail.to] },
+      Destination: { ToAddresses: [to] },
       ConfigurationSetName: configurationSet,
       Content: {
         Simple: {
-          Subject: part(subjectOf(mail)),
-          Body: { Text: part(mailText(mail)), Html: part(mailHtml(mail)) },
+          Subject: part(subject),
+          Body: { Text: part(text), Html: part(html) },
         },
       },
     });

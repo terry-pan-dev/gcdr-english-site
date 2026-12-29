@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { AdminManager } from "./AdminManager";
 import { BlogList } from "./BlogList";
 import { BlogEditor } from "./BlogEditor";
 import { MediaManager } from "./MediaManager";
@@ -22,11 +23,19 @@ import {
   SidebarTrigger,
 } from "../ui/sidebar";
 import { Button } from "../ui/button";
-import { FileText, Flower2, Image, LogOut, Plus, Users } from "lucide-react";
+import {
+  FileText,
+  Flower2,
+  Image,
+  LogOut,
+  Plus,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { cn } from "../ui/utils";
 import { Toaster } from "../ui/sonner";
 
-type View = "blogs" | "editor" | "media" | "members" | "mantra";
+type View = "blogs" | "editor" | "media" | "members" | "mantra" | "admins";
 type EditorMode = "new" | "edit";
 
 export function DashboardLayout() {
@@ -165,6 +174,16 @@ export function DashboardLayout() {
                         <span>Guan Yin Mantra</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => setCurrentView("admins")}
+                        tooltip="Admins"
+                        className="hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                      >
+                        <ShieldCheck className="size-4" />
+                        <span>Admins</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
@@ -286,6 +305,21 @@ export function DashboardLayout() {
                       <span>Guan Yin Mantra</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setCurrentView("admins")}
+                      isActive={currentView === "admins"}
+                      tooltip="Admins"
+                      className={cn(
+                        "hover:bg-slate-100 hover:text-slate-900 transition-colors",
+                        currentView === "admins" &&
+                          "bg-blue-50 text-blue-900 font-semibold hover:bg-blue-100",
+                      )}
+                    >
+                      <ShieldCheck className="size-4" />
+                      <span>Admins</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -340,6 +374,7 @@ export function DashboardLayout() {
 
           {currentView === "members" && <MemberManager />}
           {currentView === "mantra" && <MantraManager />}
+          {currentView === "admins" && <AdminManager />}
         </SidebarInset>
       </div>
       <Toaster position="top-right" />

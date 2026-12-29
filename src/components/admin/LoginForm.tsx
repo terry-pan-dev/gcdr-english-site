@@ -2,7 +2,12 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { renderSVG } from "uqr";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { authApi, type LoginResult, type LoginStep } from "../../lib/admin-api";
+import {
+  authApi,
+  PASSWORD_RULES,
+  type LoginResult,
+  type LoginStep,
+} from "../../lib/admin-api";
 import { configureAmplifyAsync } from "../../lib/amplify-config";
 import { LOGIN_REDIRECT_KEY, safeAdminRedirect } from "../../lib/admin-access";
 
@@ -15,13 +20,13 @@ const NOT_CONFIGURED_MESSAGE =
 const NO_SESSION_MESSAGE =
   "Login succeeded but session not established. Please try again.";
 
-/** The second step of the login: the code of the authenticator app. */
-type CodeStep = Exclude<LoginStep, { step: "done" }>;
+/** A step after the password: a new password, or the code of the app. */
+type NextStep = Exclude<LoginStep, { step: "done" }>;
 
 /**
  * checking: the page looks for a session that is still valid
  * ready:    the user can type and submit
- * login:    the password or the code is being checked
+ * login:    the password or the code is being checked, or saved
  * opening:  the login is complete and the browser loads the dashboard
  */
 type Phase = "checking" | "ready" | "login" | "opening";
@@ -35,9 +40,12 @@ const BUTTON_TEXT: Record<Phase, string> = {
 
 export function LoginForm() {
   const [phase, setPhase] = useState<Phase>("checking");
-  const [codeStep, setCodeStep] = useState<CodeStep | null>(null);
+  const [nextStep, setNextStep] = useState<NextStep | null>(null);
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+  // For the step that replaces the initial password
+  const [email, setEmail] = useState("");
+  const initialPassword = useRef("");
 
   // The form stays locked in this phase until the browser leaves the page.
   const openDashboard = () => {
@@ -83,24 +91,24 @@ export function LoginForm() {
     });
   }, []);
 
-  // A disabled input loses the focus. After an error, give it back. The code
-  // input gets it when it appears.
+  // A disabled input loses the focus. After an error, give it back. The first
+  // input of the next step gets it when it appears.
   useEffect(() => {
-    if (phase === "ready" && (error || codeStep)) {
+    if (phase === "ready" && (error || nextStep)) {
       formRef.current
-        ?.querySelector<HTMLInputElement>("#code, #password")
+        ?.querySelector<HTMLInputElement>("#code, #new-password, #password")
         ?.focus();
     }
-  }, [phase, error, codeStep]);
+  }, [phase, error, nextStep]);
 
   const continueWith = async (result: LoginResult) => {
     if ("error" in result) {
-      if (result.expired) setCodeStep(null);
+      if (result.expired) setNextStep(null);
       showError(result.error);
       return;
     }
     if (result.step !== "done") {
-      setCodeStep(result);
+      setNextStep(result);
       setPhase("ready");
       return;
     }
@@ -110,7 +118,7 @@ export function LoginForm() {
       openDashboard();
       return;
     }
-    setCodeStep(null);
+    setNextStep(null);
     if (session === "not-admin") {
       await authApi.logout();
       showError(NOT_ADMIN_MESSAGE);
@@ -123,9 +131,17 @@ export function LoginForm() {
     e.preventDefault();
     if (phase !== "ready") return;
 
+    const { step } = nextStep ?? {};
     // Read the values before the inputs are disabled. The inputs are not
     // controlled, so text that the browser filled in early is not lost.
     const form = new FormData(e.currentTarget);
+    if (step === "new-password") {
+      const problem = newPasswordProblem(form, initialPassword.current);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
     setError("");
     setPhase("login");
 
@@ -135,24 +151,31 @@ export function LoginForm() {
         return;
       }
 
-      await continueWith(
-        codeStep
-          ? await authApi.confirmCode(
-              // Some apps show the code as "123 456"
-              String(form.get("code")).replace(/\s/g, ""),
-            )
-          : await authApi.login(
-              String(form.get("email")),
-              String(form.get("password")),
-            ),
-      );
+      if (step === "new-password") {
+        await continueWith(
+          await authApi.setNewPassword(String(form.get("new-password"))),
+        );
+      } else if (step) {
+        await continueWith(
+          await authApi.confirmCode(
+            // Some apps show the code as "123 456"
+            String(form.get("code")).replace(/\s/g, ""),
+          ),
+        );
+      } else {
+        const password = String(form.get("password"));
+        const address = String(form.get("email"));
+        setEmail(address);
+        initialPassword.current = password;
+        await continueWith(await authApi.login(address, password));
+      }
     } catch (err: any) {
       showError(err.message || "Login failed");
     }
   };
 
   const startAgain = () => {
-    setCodeStep(null);
+    setNextStep(null);
     setError("");
   };
 
@@ -184,9 +207,11 @@ export function LoginForm() {
         >
           {/* The keys give each step its own inputs. Without them React uses
               the password input again, and the code input shows the password. */}
-          {codeStep ? (
+          {nextStep?.step === "new-password" ? (
+            <NewPassword key="new" email={email} disabled={busy} />
+          ) : nextStep ? (
             <Fragment key="code">
-              {codeStep.step === "setup" && <SetupHelp {...codeStep} />}
+              {nextStep.step === "setup" && <SetupHelp {...nextStep} />}
               <div>
                 <label
                   htmlFor="code"
@@ -196,6 +221,7 @@ export function LoginForm() {
                   6-digit code from your authenticator app
                 </label>
                 <Input
+                  className="border-stone-300"
                   id="code"
                   name="code"
                   inputMode="numeric"
@@ -218,6 +244,7 @@ export function LoginForm() {
                   Email
                 </label>
                 <Input
+                  className="border-stone-300"
                   id="email"
                   name="email"
                   type="email"
@@ -236,6 +263,7 @@ export function LoginForm() {
                   Password
                 </label>
                 <Input
+                  className="border-stone-300"
                   id="password"
                   name="password"
                   type="password"
@@ -258,9 +286,13 @@ export function LoginForm() {
             className="w-full"
             style={{ backgroundColor: "#c9a050", color: "#1c1917" }}
           >
-            {BUTTON_TEXT[phase]}
+            {nextStep?.step === "new-password" && phase !== "opening"
+              ? busy
+                ? "Saving..."
+                : "Save password"
+              : BUTTON_TEXT[phase]}
           </Button>
-          {codeStep && (
+          {nextStep && (
             <button
               type="button"
               onClick={startAgain}
@@ -277,6 +309,82 @@ export function LoginForm() {
   );
 }
 
+function newPasswordProblem(form: FormData, oldPassword: string) {
+  const password = String(form.get("new-password"));
+  if (password !== form.get("repeat-password")) {
+    return "The two passwords are not the same.";
+  }
+  if (password === oldPassword) {
+    return "Choose a password that is different from the initial password.";
+  }
+  return "";
+}
+
+function NewPassword({
+  email,
+  disabled,
+}: {
+  email: string;
+  disabled: boolean;
+}) {
+  return (
+    <div className="space-y-4" style={{ color: "#1c1917" }}>
+      <p className="text-sm">
+        Welcome. Replace the initial password from your email with your own
+        password. The next step connects your authenticator app.
+      </p>
+      {/* Tells the password manager which account gets the new password */}
+      <input
+        type="text"
+        name="email"
+        autoComplete="username"
+        value={email}
+        readOnly
+        hidden
+      />
+      <div>
+        <label
+          htmlFor="new-password"
+          className="block text-sm font-medium mb-2"
+        >
+          New password
+        </label>
+        <Input
+          className="border-stone-300"
+          id="new-password"
+          name="new-password"
+          type="password"
+          autoComplete="new-password"
+          aria-describedby="password-rules"
+          minLength={8}
+          disabled={disabled}
+          required
+        />
+        <p id="password-rules" className="mt-2 text-sm text-stone-600">
+          {PASSWORD_RULES}
+        </p>
+      </div>
+      <div>
+        <label
+          htmlFor="repeat-password"
+          className="block text-sm font-medium mb-2"
+        >
+          Repeat the new password
+        </label>
+        <Input
+          className="border-stone-300"
+          id="repeat-password"
+          name="repeat-password"
+          type="password"
+          autoComplete="new-password"
+          disabled={disabled}
+          required
+        />
+      </div>
+    </div>
+  );
+}
+
 function SetupHelp({ uri, secret }: { uri: string; secret: string }) {
   const image = useMemo(
     () => `data:image/svg+xml,${encodeURIComponent(renderSVG(uri))}`,
@@ -286,7 +394,7 @@ function SetupHelp({ uri, secret }: { uri: string; secret: string }) {
   return (
     <div className="space-y-3 text-sm" style={{ color: "#1c1917" }}>
       <p>
-        The dashboard now needs a second step. Open an authenticator app on your
+        The dashboard needs a second step. Open an authenticator app on your
         phone (for example Google Authenticator, Microsoft Authenticator or
         1Password), add an account, and scan this image.
       </p>
