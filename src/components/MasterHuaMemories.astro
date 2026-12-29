@@ -6,7 +6,6 @@ import { getImage } from "astro:assets";
 import posterFile from "../assets/MasterHuaBW.webp";
 import { memoriesOfMasterHua as films } from "../data/memories-of-master-hua";
 
-const SHOWN = 10;
 const poster = await getImage({ src: posterFile, format: "webp" });
 ---
 
@@ -17,7 +16,7 @@ const poster = await getImage({ src: posterFile, format: "webp" });
   <p class="type-body mb-6">弟子們回憶上人的短片，共 {films.length} 集。</p>
 
   <video
-    class="block w-full aspect-video object-cover bg-dark-bg"
+    class="block w-full scroll-mt-20 aspect-video object-cover bg-dark-bg"
     src={films[0].video}
     poster={poster.src}
     controls
@@ -26,10 +25,13 @@ const poster = await getImage({ src: posterFile, format: "webp" });
     aria-label={films[0].title}></video>
   <p class="mt-3 mb-6 text-lg" aria-live="polite" data-current>第 1 集：{films[0].title}</p>
 
-  <ol class="grid sm:grid-cols-2 sm:gap-x-8 border-t border-[var(--border)]">
+  {/* Five rows, and a part of the next one to show that the list scrolls */}
+  <ol
+    class="grid sm:grid-cols-2 sm:gap-x-8 max-h-[18.5rem] overflow-y-auto pr-3 border-y border-[var(--border)] [scrollbar-width:thin]"
+  >
     {
       films.map(({ title, length, video }, index) => (
-        <li class="border-b border-[var(--border)]" data-more={index >= SHOWN ? "" : undefined}>
+        <li class="border-b border-[var(--border)]">
           <a
             href={video}
             data-title={title}
@@ -44,14 +46,6 @@ const poster = await getImage({ src: posterFile, format: "webp" });
       ))
     }
   </ol>
-  <button
-    type="button"
-    data-all
-    hidden
-    class="mt-6 min-h-11 px-5 rounded-lg border border-[var(--border)] bg-white hover:border-[var(--accent)]"
-  >
-    顯示全部 {films.length} 集
-  </button>
 </film-list>
 
 <script>
@@ -60,20 +54,7 @@ const poster = await getImage({ src: posterFile, format: "webp" });
     connectedCallback() {
       const video = this.querySelector("video");
       const current = this.querySelector<HTMLElement>("[data-current]");
-      const all = this.querySelector<HTMLButtonElement>("[data-all]");
-      if (!video || !current || !all) return;
-
-      const more = [...this.querySelectorAll<HTMLElement>("[data-more]")];
-      const showMore = (shown: boolean) => {
-        more.forEach((item) => (item.hidden = !shown));
-        all.hidden = shown;
-      };
-      showMore(false);
-      all.addEventListener("click", () => {
-        showMore(true);
-        // The button is gone, so keep the keyboard at the first new film
-        more[0]?.querySelector("a")?.focus({ preventScroll: true });
-      });
+      if (!video || !current) return;
 
       const links = [...this.querySelectorAll<HTMLAnchorElement>("a[data-title]")];
       links.forEach((link, index) =>
@@ -89,8 +70,9 @@ const poster = await getImage({ src: posterFile, format: "webp" });
           video.src = link.href;
           // The browser can refuse to start it. Then the visitor uses the controls.
           video.play().catch(() => {});
+          // Moves the page only if a part of the player is not in view
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          video.scrollIntoView({ block: "center", behavior: calm ? "instant" : "smooth" });
+          video.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
         }),
       );
     }
