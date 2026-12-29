@@ -26,6 +26,7 @@ const ACTIONS: Record<string, string> = {
   "auto-stop": "Stopped the automatic number",
   corrected: "Total corrected",
   added: "Added by an admin",
+  imported: "Imported from the old site",
   hidden: "Hidden from the list",
   shown: "Shown in the list again",
 };

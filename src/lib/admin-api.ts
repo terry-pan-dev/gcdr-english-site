@@ -12,13 +12,20 @@ import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
 import type { ActivityRow, MemberRow } from "./members/admin";
+import type { ImportInput, ImportResult } from "./members/import";
 import type {
   AdminPersonRow,
   HistoryRow,
   Overview,
 } from "./members/mantra-service";
 
-export type { ActivityRow, AdminPersonRow, HistoryRow, MemberRow };
+export type {
+  ActivityRow,
+  AdminPersonRow,
+  HistoryRow,
+  ImportResult,
+  MemberRow,
+};
 export type MantraOverview = Overview<AdminPersonRow>;
 
 // Cache for API base URL
@@ -495,6 +502,12 @@ export const memberApi = {
   delete: (id: string) =>
     apiRequest<{ message: string }>(`/api/admin/members/${id}`, {
       method: "DELETE",
+    }),
+
+  import: (input: ImportInput) =>
+    apiRequest<ImportResult>("/api/admin/members/import", {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 };
 

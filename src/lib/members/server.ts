@@ -10,6 +10,7 @@ import {
   SESSION_TIME,
   type MemberService,
   type Site,
+  type Visitor,
 } from "./service";
 import { dynamoStore, memoryStore, type Store } from "./store";
 
@@ -118,7 +119,9 @@ export const removeSessionCookie = ({ cookies }: Context) =>
 export const currentMember = async (context: Context) =>
   (await getMembers()?.getSession(sessionToken(context)))?.member ?? null;
 
-// CloudFront sets this header and replaces a value from the visitor
-// (sst.config.ts)
-export const visitorIp = ({ request }: Context) =>
-  request.headers.get("x-visitor-ip") ?? "unknown";
+// CloudFront sets these headers and replaces values from the visitor
+// (sst.config.ts). It adds the country only for /api/member/*.
+export const visitorOf = ({ request }: Context): Visitor => ({
+  ip: request.headers.get("x-visitor-ip") ?? "unknown",
+  country: request.headers.get("cloudfront-viewer-country") ?? undefined,
+});

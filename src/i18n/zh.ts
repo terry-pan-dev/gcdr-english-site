@@ -78,7 +78,8 @@ export const zh: Messages = {
     register: "註冊會員",
     closed: "會員登入即將開放。",
     registerIntro: "註冊後，道場人員會審核您的申請。中英文網站使用同一個帳號。",
-    privacy: "為了防止濫用，我們會記錄會員的登入時間與網路位址，並保存 90 天。",
+    privacy:
+      "為了防止濫用，我們會記錄會員的登入時間、網路位址與所在國家或地區，並保存 90 天。",
     notMember: "還不是會員？",
     toRegister: "註冊",
     isMember: "已經是會員？",
@@ -109,7 +110,8 @@ export const zh: Messages = {
     backToLogin: "返回登入頁面",
     pending: "您的電子郵件已確認。道場人員審核後，您就可以使用會員頁面。",
     passwordTitle: "密碼（選填）",
-    passwordOptional: "您不需要設定密碼，每次都能用電子郵件登入。",
+    passwordOptional:
+      "密碼是選填的。如果您收不到電子郵件，或不想每次查看信箱，可以在這裡設定密碼，然後用密碼登入。",
     newPassword: "新密碼",
     newPasswordHelp: "至少 10 個字元。設定後，其他裝置需要重新登入。",
     setPassword: "設定密碼",
