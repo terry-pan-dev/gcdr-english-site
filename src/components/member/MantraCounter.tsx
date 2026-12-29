@@ -1,4 +1,4 @@
-import { Pencil, Repeat } from "lucide-react";
+import { Hand, Repeat } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { fill, t } from "../../i18n";
 import { MAX_COUNT } from "../../lib/members/mantra";
@@ -283,9 +283,9 @@ export function MantraCounter({
 
 /** How the numbers of a person come: from the website, or by hand. */
 const WayBadge = ({ isAuto }: { isAuto: boolean }) => {
-  const Icon = isAuto ? Repeat : Pencil;
+  const Icon = isAuto ? Repeat : Hand;
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-current text-xs font-normal whitespace-nowrap align-middle">
+    <span className="inline-flex items-center gap-1 ml-1.5 text-xs font-normal whitespace-nowrap">
       <Icon aria-hidden="true" className="size-3" />
       {isAuto ? text.isAuto : text.isManual}
     </span>
