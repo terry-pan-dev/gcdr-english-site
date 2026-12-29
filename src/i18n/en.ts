@@ -91,7 +91,7 @@ export const en = {
       steps: [
         "If you’re already a member, enter your registered email address.",
         "Select “{button}”.",
-        "Select “Log in” in the email and confirm on the website, or enter the 6-digit code here.",
+        "When the email arrives, select “Log in” and confirm on the website, or enter the 6-digit code on the next screen.",
       ],
       previousMembers: "For members of our previous website",
       previousLogin:
