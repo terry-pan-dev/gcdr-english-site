@@ -1,9 +1,19 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { MasterBio } from "../components/MasterBio";
+import MasterHuaMemories from "../components/MasterHuaMemories.astro";
+import { isChinese } from "../i18n";
 import { tr } from "../i18n/page-titles";
 ---
 
 <BaseLayout title={tr("Master Hsuan Hua - GCDR")} theme="light">
-  <MasterBio />
+  {
+    isChinese ? (
+      <MasterBio>
+        <MasterHuaMemories />
+      </MasterBio>
+    ) : (
+      <MasterBio />
+    )
+  }
 </BaseLayout>

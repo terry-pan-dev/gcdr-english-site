@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import youngMeditationSrcFile from "@/assets/MasterHuaYoungMeditating.jpg";
 import xuyunNanhuaSrcFile from "@/assets/MasterHuaXuYun.jpg";
 import sfPondSrcFile from "@/assets/MasterHuaDuckPond.jpg";
@@ -35,7 +36,7 @@ const accentRuleStyle = {
 
 const hairline = "0.5px solid var(--border)";
 
-export function MasterBio() {
+export function MasterBio({ children: films }: { children?: ReactNode }) {
   return (
     <main
       className="min-h-screen w-full overflow-x-hidden"
@@ -433,41 +434,45 @@ export function MasterBio() {
             </div>
           </div>
 
-          {/* YouTube embed */}
+          {/* Films: a YouTube video, or the films of the Chinese site */}
           <div className="mt-16 pt-10" style={{ borderTop: hairline }}>
-            <h2
-              className="type-section-title mb-6"
-              style={{
-                ...headingStyle,
-                fontSize: "clamp(1.3rem, 3vw, 1.75rem)",
-              }}
-            >
-              {tr("A documentary biography")}
-            </h2>
-            <div
-              style={{
-                position: "relative",
-                paddingBottom: "56.25%",
-                height: 0,
-                overflow: "hidden",
-                backgroundColor: "var(--card)",
-              }}
-            >
-              <VideoFrame
-                videoId="NsHieqe3_2c"
-                title={tr("A Biography of the Venerable Master Hsuan Hua")}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  border: "none",
-                }}
-              />
-            </div>
+            {films ?? (
+              <>
+                <h2
+                  className="type-section-title mb-6"
+                  style={{
+                    ...headingStyle,
+                    fontSize: "clamp(1.3rem, 3vw, 1.75rem)",
+                  }}
+                >
+                  A documentary biography
+                </h2>
+                <div
+                  style={{
+                    position: "relative",
+                    paddingBottom: "56.25%",
+                    height: 0,
+                    overflow: "hidden",
+                    backgroundColor: "var(--card)",
+                  }}
+                >
+                  <VideoFrame
+                    videoId="NsHieqe3_2c"
+                    title="A Biography of the Venerable Master Hsuan Hua"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "100%",
+                      height: "100%",
+                      border: "none",
+                    }}
+                  />
+                </div>
+              </>
+            )}
           </div>
 
           {/* Closing quote */}
