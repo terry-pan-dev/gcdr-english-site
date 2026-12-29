@@ -73,8 +73,6 @@ export default {
     "上人也是促進佛教各傳統團結的先驅。在這種交流還不多見的時代，他就邀請南傳法師前來講學，並與自己的僧團共同主持傳戒。",
   "He entered stillness on 7 June 1995 in Long Beach, California. His cremation yielded śarīra — crystalline relics that are a sign of deep practice.":
     "1995 年 6 月 7 日，上人在加州長堤圓寂。荼毗之後得到許多舍利，這是修行深厚的徵象。",
-  "A documentary biography": "傳記影片",
-  "A Biography of the Venerable Master Hsuan Hua": "宣化上人傳記",
   '"From emptiness I came; to emptiness I am returning."':
     "「我從虛空來，回到虛空去。」",
 };

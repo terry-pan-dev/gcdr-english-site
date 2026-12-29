@@ -1,0 +1,125 @@
+---
+// The films 宣化上人紀念特輯, for the Chinese site: one player and a list.
+// A click on a film plays it here. Without JavaScript, the links open the films.
+// Nothing loads from the video storage before a visitor plays a film.
+import { getImage } from "astro:assets";
+import posterFile from "../assets/MasterHuaBW.webp";
+import { memoriesOfMasterHua as films } from "../data/memories-of-master-hua";
+
+const poster = await getImage({ src: posterFile, format: "webp" });
+---
+
+<film-list class="block">
+  <h2 class="type-section-title mb-3" style="font-size: clamp(1.3rem, 3vw, 1.75rem)">
+    宣化上人紀念特輯
+  </h2>
+  <p class="type-body mb-6">弟子們回憶上人的短片，共 {films.length} 集。</p>
+
+  <div class="films">
+    {/* Stays at the top while the visitor goes through the list */}
+    <div class="player">
+      <video
+        class="block aspect-video object-cover bg-dark-bg"
+        src={films[0].video}
+        poster={poster.src}
+        controls
+        playsinline
+        preload="none"
+        aria-label={films[0].title}></video>
+      <p class="py-3 text-lg" aria-live="polite" data-current>第 1 集：{films[0].title}</p>
+    </div>
+
+    <ol class="list border-t border-[var(--border)]">
+      {
+        films.map(({ title, length, video }, index) => (
+          <li class="border-b border-[var(--border)]">
+            <a
+              href={video}
+              data-title={title}
+              aria-current={index === 0 ? "true" : undefined}
+              class="flex items-baseline gap-3 min-h-12 py-3 hover:underline underline-offset-4 aria-[current]:font-semibold aria-[current]:text-[var(--accent-on-light)]"
+            >
+              <span class="w-6 shrink-0 text-sm tabular-nums">{index + 1}</span>
+              <span class="flex-1 min-w-0">{title}</span>
+              <span class="text-sm tabular-nums text-[var(--muted-foreground)]">{length}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</film-list>
+
+<style>
+  /* Chrome on the iPhone shakes the player by 1 or 2 pixels during the scroll.
+     This is accepted; Safari does not do it. */
+  .player {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--background);
+  }
+  /* Never so high that no space stays for the list */
+  .player video {
+    width: min(100%, 55vh * 16 / 9);
+    width: min(100%, 55svh * 16 / 9);
+  }
+  /* The keyboard must not go to a film behind the player */
+  .list a {
+    scroll-margin-top: calc(55vh + 4rem);
+  }
+  @media (min-width: 640px) {
+    .list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2rem;
+    }
+  }
+  /* A phone on its side: the player is next to the list */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .films {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+    .player video {
+      width: 100%;
+    }
+    .list {
+      display: block;
+    }
+    .list a {
+      scroll-margin-top: 0;
+    }
+  }
+</style>
+
+<script>
+  // A custom element also starts after a page change without a full reload
+  class FilmList extends HTMLElement {
+    connectedCallback() {
+      const video = this.querySelector("video");
+      const current = this.querySelector<HTMLElement>("[data-current]");
+      if (!video || !current) return;
+
+      const links = [...this.querySelectorAll<HTMLAnchorElement>("a[data-title]")];
+      links.forEach((link, index) =>
+        link.addEventListener("click", (event) => {
+          // Let the visitor open the film in a new tab
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          links.forEach((other) => other.removeAttribute("aria-current"));
+          link.setAttribute("aria-current", "true");
+          const title = link.dataset.title ?? "";
+          current.textContent = `第 ${index + 1} 集：${title}`;
+          video.setAttribute("aria-label", title);
+          video.src = link.href;
+          // The browser can refuse to start it. Then the visitor uses the controls.
+          video.play().catch(() => {});
+        }),
+      );
+    }
+  }
+  if (!customElements.get("film-list")) customElements.define("film-list", FilmList);
+</script>
