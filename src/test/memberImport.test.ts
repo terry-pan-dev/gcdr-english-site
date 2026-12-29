@@ -78,6 +78,59 @@ describe("import of the old site", () => {
     expect(await person("Cat")).toMatchObject({ total: 50, isMember: false });
   });
 
+  it("connects a counter without an account to a member", async () => {
+    await run();
+    const cat = await memberOf("cat2@example.com");
+    const memberId = cat.id.replace("member#", "");
+    const { id } = await person("Cat");
+    await mantra().report(cat, { count: 7, zone: "Australia/Brisbane" });
+    const admin = mantra().admin("admin-1");
+    await admin.change(id, { memberId });
+
+    const cats = (await people()).filter(({ name }) => name === "Cat");
+    expect(cats).toHaveLength(1);
+    expect(cats[0]).toMatchObject({
+      id: memberId,
+      total: 57,
+      since: "2026-02-01",
+      isMember: true,
+    });
+    const actions = (await admin.history(memberId)).map((row) => row.action);
+    expect(actions.sort()).toEqual(["connected", "imported", "report"]);
+
+    // The next import finds the member, and does not add the numbers again
+    const later = data();
+    later.counters[1].total = 60;
+    const result = await run(later);
+    expect(result.counters).toMatchObject({ added: 0, changed: 1 });
+    expect(result.problems).toHaveLength(0);
+    expect((await person("Cat")).total).toBe(67);
+
+    await expect(admin.change(memberId, { memberId })).rejects.toThrow(
+      "account already",
+    );
+  });
+
+  it("does not add the numbers two times when connecting starts again", async () => {
+    await run();
+    const { id } = await person("Cat");
+    const cat = await memberOf("cat1@example.com");
+    const memberId = cat.id.replace("member#", "");
+    const admin = mantra().admin("admin-1");
+    await expect(admin.change(id, { memberId: "nobody" })).rejects.toThrow(
+      "does not exist",
+    );
+
+    const take = store.take;
+    store.take = () => Promise.reject(new Error("No connection"));
+    await expect(admin.change(id, { memberId })).rejects.toThrow();
+    store.take = take;
+    expect((await admin.change(id, { memberId })).total).toBe(50);
+    expect((await people()).filter(({ name }) => name === "Cat")).toHaveLength(
+      1,
+    );
+  });
+
   it("replaces the old total and keeps the numbers of the new site", async () => {
     await run();
     const ann = await memberOf("ann@example.com");

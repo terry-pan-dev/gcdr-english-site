@@ -589,7 +589,8 @@ export const mantraApi = {
     changes:
       | { total: number; oldTotal: number; reason: string }
       | { auto: { daily: number; until?: string } | null; reason: string }
-      | { hidden: boolean },
+      | { hidden: boolean }
+      | { memberId: string },
   ) =>
     apiRequest<AdminPersonRow>(`/api/admin/mantra/${id}`, {
       method: "PUT",
