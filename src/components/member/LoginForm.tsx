@@ -117,7 +117,7 @@ export function LoginForm({ register = false, next }: Props) {
             />
           ) : (
             <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-balance">
+              <h2 className="text-xl font-semibold text-balance break-keep break-words">
                 {text.emailLogin.intro}
               </h2>
               <ol className="list-decimal pl-6 space-y-1 marker:font-semibold">
