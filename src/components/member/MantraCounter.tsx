@@ -1,3 +1,4 @@
+import { Pencil, Repeat } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { fill, t } from "../../i18n";
 import { MAX_COUNT } from "../../lib/members/mantra";
@@ -100,13 +101,15 @@ export function MantraCounter({
             today: format(own?.today ?? 0),
             total: format(own?.total ?? 0),
           })}
-          {own && (
+          {own ? (
             <a
               href={`#${OWN_ROW}`}
               className="block py-2 underline underline-offset-4"
             >
               {text.findName}
             </a>
+          ) : (
+            <span className="block py-2">{text.notInList}</span>
           )}
         </p>
         <fieldset disabled={busy} className="mb-6">
@@ -253,7 +256,8 @@ export function MantraCounter({
                 >
                   <td className="py-3 px-3 break-words">
                     {person.name}
-                    {person === own && text.you}
+                    {person === own && text.you}{" "}
+                    <WayBadge isAuto={person.isAuto} />
                   </td>
                   <td className="py-3 px-3 text-right">
                     {format(person.today)}
@@ -276,6 +280,17 @@ export function MantraCounter({
     </>
   );
 }
+
+/** How the numbers of a person come: from the website, or by hand. */
+const WayBadge = ({ isAuto }: { isAuto: boolean }) => {
+  const Icon = isAuto ? Repeat : Pencil;
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-current text-xs font-normal whitespace-nowrap align-middle">
+      <Icon aria-hidden="true" className="size-3" />
+      {isAuto ? text.isAuto : text.isManual}
+    </span>
+  );
+};
 
 const Figure = ({ name, value }: { name: string; value: number }) => (
   <div>

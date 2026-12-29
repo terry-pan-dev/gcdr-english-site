@@ -38,14 +38,21 @@ describe("the form of 大悲咒共修", () => {
 
   it("marks the row of the member, and has a link to it", () => {
     const day = "2026-12-01";
-    const row = { today: 1, total: 2, since: day, last: day };
+    const row = { today: 1, total: 2, since: day, last: day, isAuto: false };
     const people = [
-      { ...row, id: "b", name: "Ben" },
+      { ...row, id: "b", name: "Ben", isAuto: true },
       { ...row, id: "a", name: "Ann" },
     ];
     render(<MantraCounter initial={{ ...overview, people }} name="Ann" />);
     const link = screen.getByRole("link", { name: t.mantra.findName });
     const marked = document.querySelector(link.getAttribute("href")!);
-    expect(marked).toHaveTextContent("Ann (you)");
+    expect(marked).toHaveTextContent("Ann (you) Manual");
+    expect(screen.getByText("Ben").closest("tr")).toHaveTextContent("Auto");
+    expect(screen.queryByText(t.mantra.notInList)).toBeNull();
+  });
+
+  it("says when the member is not in the list", () => {
+    render(<MantraCounter initial={overview} name="Ann" />);
+    expect(screen.getByText(t.mantra.notInList)).toBeVisible();
   });
 });

@@ -27,6 +27,10 @@ export const siteConfig = {
       status: 301,
       destination: "/events/2026/guan-yin-english",
     },
+    // Addresses of the old Chinese site that start like a folder of this site.
+    // They do not come to src/pages/[...old].astro. /register is a page.
+    "/about-us": { status: 301, destination: "/about" },
+    "/gallery-masonry": { status: 301, destination: "/gallery" },
   },
   // PageChange.astro selects the links of which the page loads early
   prefetch: { prefetchAll: false },
@@ -44,6 +48,7 @@ export const siteConfig = {
       // Exclude admin pages, and pages that only one of the sites has
       filter: (page) =>
         !page.includes("/admin") &&
+        !page.endsWith("/register/") &&
         !new RegExp(
           process.env.PUBLIC_SITE_LOCALE === "zh" ? "/blog/$" : "/about-gcdr/$",
         ).test(page),

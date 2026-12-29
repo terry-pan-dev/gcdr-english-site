@@ -8,6 +8,7 @@ import {
   dayAfter,
   GOAL,
   HOME_ZONE,
+  isAutoOn,
   isDate,
   isZone,
   lastDayOf,
@@ -65,6 +66,8 @@ export interface PersonRow {
   total: number;
   since: string;
   last?: string;
+  /** The website adds a number each day. The number is not for others. */
+  isAuto: boolean;
 }
 
 export interface AdminPersonRow extends PersonRow {
@@ -121,6 +124,7 @@ const toRow = (counter: Counter): AdminPersonRow => {
     total: totalOf(count),
     since,
     last: lastDayOf(count),
+    isAuto: isAutoOn(count),
     auto: count.auto,
     zone,
     hidden: Boolean(hidden),
@@ -220,13 +224,14 @@ export function mantraService(store: Store) {
     const rows = await readAll(own);
     const people = rows
       .filter((row) => !row.hidden || row.id === id)
-      .map(({ id, name, today, total, since, last }) => ({
+      .map(({ id, name, today, total, since, last, isAuto }) => ({
         id,
         name,
         today,
         total,
         since,
         last,
+        isAuto,
       }));
     return { ...sum(rows, people), id, auto: own && toRow(own).auto };
   };

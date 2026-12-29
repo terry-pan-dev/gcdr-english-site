@@ -1,6 +1,9 @@
 ---
 // All addresses without a page. Links to the old Chinese site (gcdrchinese.com)
 // are in search engines and in messages of members, so they go to the new pages.
+// The old server sends each address to "/old/<address>" on the Chinese site,
+// because some old addresses start like a folder of static files (/blog/...).
+// There, an address without a new page goes to the home page.
 export const prerender = false;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -16,12 +19,41 @@ const PAGES: Record<string, string> = {
   "/portfolio/dinning-room": "/about-gcdr/dining-hall",
   "/portfolio/main-gate": "/about-gcdr/inner-gate",
   "/portfolio/外山門": "/about-gcdr/outer-gate",
+  "/大殿": "/about-gcdr/main-hall",
+  "/宣化上人": "/master-hua",
+  "/上人年譜": "/master-hua",
+  "/道場法師": "/dharma-masters",
+  "/講經說法": "/all-posts",
+  "/聯繫我們-2": "/visit",
+  "/members": "/account",
+  "/my-account": "/account",
+  "/user": "/account",
+  "/logout": "/account",
+  "/password-reset": "/login",
+  "/register": "/signup",
+  "/login": "/login",
+  "/登陸": "/login",
+  "/account": "/account",
+  "/guan-yin-mantra": "/guan-yin-mantra",
+  "/about-us": "/about",
+  "/visit": "/visit",
+  "/all-posts": "/all-posts",
+  "/blog": "/all-posts",
+  "/金岸風采": "/gallery",
+  "/gallery-cobbles": "/gallery",
+  "/gallery-grid": "/gallery",
+  "/gallery-masonry": "/gallery",
 };
 
 let target = "";
 if (isChinese) {
-  const path = legacyPathOf(Astro.url.pathname);
+  const fullPath = legacyPathOf(Astro.url.pathname);
+  const isFromOldServer = /^\/old(\/|$)/.test(fullPath);
+  const path = isFromOldServer ? fullPath.slice("/old".length) : fullPath;
   target = PAGES[path] ?? "";
+  // The short address of a post: /?p=123
+  const postId = Astro.url.searchParams.get("p") ?? "";
+  if (isFromOldServer && !path && /^\d{1,9}$/.test(postId)) target = `/post/wp-${postId}`;
   // Posts of the old site have a Chinese path, or two or more parts
   if (!target && (path.includes("/", 1) || /\p{Script=Han}/u.test(path))) {
     const apiBaseUrl = process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API_BASE_URL || "";
@@ -34,6 +66,8 @@ if (isChinese) {
       console.error("Error finding an old address:", error);
     }
   }
+  // Not permanent, because a new page can come later
+  if (!target && isFromOldServer) return Astro.redirect("/", 302);
 }
 if (target) return Astro.redirect(target, 301);
 Astro.response.status = 404;

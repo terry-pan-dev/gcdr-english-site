@@ -126,6 +126,16 @@ describe("mantra service", () => {
     expect((await mantra.overview(member("b"))).total).toBe(4 * 108);
   });
 
+  it("shows who has an automatic number, but not the number", async () => {
+    const until = "2026-12-31";
+    await mantra.setAuto(member("a"), { daily: 108, until, zone });
+    const person = async () => (await mantra.overview(member("b"))).people[0];
+    expect((await person()).isAuto).toBe(true);
+    expect(await person()).not.toHaveProperty("auto");
+    vi.setSystemTime(new Date("2027-01-02T04:00:00Z"));
+    expect((await person()).isAuto).toBe(false);
+  });
+
   it("keeps all reports that come at the same time", async () => {
     const people = Array.from({ length: 10 }, (_, i) => member(String(i)));
     await Promise.all(
