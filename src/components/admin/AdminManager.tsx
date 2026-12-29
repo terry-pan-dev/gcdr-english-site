@@ -34,6 +34,10 @@ const STATUS: Record<AdminRow["status"], { label: string; color: string }> = {
   },
 };
 
+/** False while the invitation is open. */
+const isSetUp = ({ status }: AdminRow) =>
+  status === "active" || status === "disabled";
+
 const formatTime = (time: string) =>
   new Date(time).toLocaleString("en-AU", {
     dateStyle: "medium",
@@ -67,17 +71,20 @@ export function AdminManager() {
     toast.success(`New invitation sent to ${data.email}`);
   };
 
-  const cancel = async (admin: AdminRow) => {
-    if (!confirm(`Cancel the invitation of ${admin.email}?`)) return;
+  const remove = async (admin: AdminRow) => {
+    const question = isSetUp(admin)
+      ? `Remove ${admin.email} from the admins? This person loses the access to the dashboard immediately. You cannot undo this, but you can send a new invitation.`
+      : `Cancel the invitation of ${admin.email}?`;
+    if (!confirm(question)) return;
     setBusyId(admin.id);
-    const { error } = await adminUserApi.cancel(admin.id);
+    const { error } = await adminUserApi.remove(admin.id);
     setBusyId(null);
     if (error) {
       toast.error(error);
       return;
     }
     setAdmins((rows) => rows?.filter((row) => row.id !== admin.id) ?? null);
-    toast.success("Invitation cancelled");
+    toast.success(isSetUp(admin) ? "Admin removed" : "Invitation cancelled");
   };
 
   return (
@@ -138,27 +145,28 @@ export function AdminManager() {
                       {admin.sentAt && formatTime(admin.sentAt)}
                     </TableCell>
                     <TableCell>
-                      {admin.status !== "active" &&
-                        admin.status !== "disabled" && (
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={busyId === admin.id}
-                              onClick={() => void resend(admin)}
-                            >
-                              Send again
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              disabled={busyId === admin.id}
-                              onClick={() => void cancel(admin)}
-                            >
-                              Cancel invitation
-                            </Button>
-                          </div>
+                      <div className="flex justify-end gap-2">
+                        {!isSetUp(admin) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busyId === admin.id}
+                            onClick={() => void resend(admin)}
+                          >
+                            Send again
+                          </Button>
                         )}
+                        {!admin.isYou && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={busyId === admin.id}
+                            onClick={() => void remove(admin)}
+                          >
+                            {isSetUp(admin) ? "Remove" : "Cancel invitation"}
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

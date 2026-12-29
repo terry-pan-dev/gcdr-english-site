@@ -521,7 +521,8 @@ export const adminUserApi = {
   resend: (id: string) =>
     apiRequest<AdminRow>(`/api/admin/admins/${id}`, { method: "PUT" }),
 
-  cancel: (id: string) =>
+  /** Also cancels an invitation. */
+  remove: (id: string) =>
     apiRequest<{ message: string }>(`/api/admin/admins/${id}`, {
       method: "DELETE",
     }),

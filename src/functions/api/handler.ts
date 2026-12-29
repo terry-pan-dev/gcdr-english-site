@@ -17,7 +17,7 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
 import { cognitoDirectory } from "../../lib/admins/directory";
-import { adminService, noteAdminLogin } from "../../lib/admins/service";
+import { acceptAdmin, adminService } from "../../lib/admins/service";
 import { memberAdmin } from "../../lib/members/admin";
 import { siteMailer } from "../../lib/members/mailer";
 import { mantraService } from "../../lib/members/mantra-service";
@@ -660,7 +660,7 @@ async function handleMantra(
 // GET    /api/admin/admins        all admins and open invitations
 // POST   /api/admin/admins        invite a person: { email }
 // PUT    /api/admin/admins/:id    send the invitation again
-// DELETE /api/admin/admins/:id    cancel the invitation
+// DELETE /api/admin/admins/:id    remove the admin or the invitation
 async function handleAdmins(
   method: string,
   id: string | undefined,
@@ -687,8 +687,8 @@ async function handleAdmins(
     if (method === "POST" && !id) return answer(await admins.invite(body), 201);
     if (method === "PUT" && id) return answer(await admins.resend(id));
     if (method === "DELETE" && id) {
-      await admins.cancel(id);
-      return answer({ message: "Invitation cancelled" });
+      await admins.remove(id);
+      return answer({ message: "Admin removed" });
     }
     return answer({ error: "Method not allowed" }, 405);
   } catch (error) {
@@ -696,19 +696,6 @@ async function handleAdmins(
       return answer({ error: error.message }, 400);
     }
     throw error;
-  }
-}
-
-// One time for each admin while this function instance runs
-const notedAdmins = new Set<string>();
-async function noteLogin(id: string) {
-  if (notedAdmins.has(id)) return;
-  try {
-    await noteAdminLogin(dynamoStore(process.env.MEMBERS_TABLE!), id);
-    notedAdmins.add(id);
-  } catch (error) {
-    // Only the status in the admin list needs it, so the request continues
-    console.error("The login of an admin was not saved:", error);
   }
 }
 
@@ -828,8 +815,16 @@ export async function handler(event: any) {
       }
       admin = user.email;
       adminId = user.sub;
-      // The dashboard starts with a GET request
-      if (method === "GET") await noteLogin(adminId);
+      const members = dynamoStore(process.env.MEMBERS_TABLE!);
+      if (!(await acceptAdmin(members, adminId))) {
+        return {
+          statusCode: 403,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ error: "Your admin access was removed." }),
+        };
+      }
     }
 
     let result: { statusCode: number; body: string } | undefined;

@@ -148,7 +148,8 @@ dates when someone reads it: there is no daily job.
 An admin invites other admins in the dashboard section "Admins" (`src/lib/admins/`). The email
 has an initial password that works for 24 hours. At the first login, the person sets an own
 password and an authenticator app. The accounts are in Cognito; the `Members` table only
-keeps who invited whom (`admin#<id>`).
+keeps who invited whom (`admin#<id>`). The API reads that item on each request, so that a
+removed admin loses the access at once.
 
 ### SST Infrastructure (sst.config.ts)
 

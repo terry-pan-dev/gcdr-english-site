@@ -3,12 +3,15 @@
 import { randomInt } from "node:crypto";
 import { canReceiveEmail, cleanEmail, type SendMail } from "../members/mail";
 import { AdminProblem } from "../members/problem";
-import type { Item, Store } from "../members/store";
+import { seconds, type Item, type Store } from "../members/store";
 import type { Directory, DirectoryUser } from "./directory";
 import { invitationMail } from "./mail";
 
 /** Cognito enforces it: temporaryPasswordValidityDays in sst.config.ts. */
 const INVITATION_HOURS = 24;
+
+/** Longer than the 1 hour of an access token */
+const REMOVED_TIME = 2 * 60 * 60;
 
 /**
  * invited: the initial password still works
@@ -69,14 +72,18 @@ export function initialPassword(): string {
 }
 
 /**
- * Saves that an invited admin completed the setup. An access token proves it,
- * because Cognito gives none before the login with the authenticator app.
+ * False for an admin who was removed: their access token stays valid for up to
+ * 1 hour. It also saves that an invited admin completed the setup. The token
+ * proves it, because Cognito gives none before the login with the
+ * authenticator app.
  */
-export async function noteAdminLogin(store: Store, id: string) {
-  const invite = await store.get(key(id));
-  if (invite && !invite.completedAt) {
-    await store.change(invite.id, { completedAt: new Date().toISOString() });
+export async function acceptAdmin(store: Store, id: string): Promise<boolean> {
+  const record = await store.get(key(id));
+  if (record?.removedAt) return false;
+  if (record && !record.completedAt) {
+    await store.change(record.id, { completedAt: new Date().toISOString() });
   }
+  return true;
 }
 
 interface Options {
@@ -200,11 +207,31 @@ export function adminService({
       );
     },
 
-    /** Deletes the account of a person who did not complete the setup. */
-    async cancel(id: string) {
-      await openInvitation(id);
-      await directory.remove(id);
-      await store.take(key(id));
+    /** Deletes the account of an admin, or cancels an open invitation. */
+    async remove(id: string) {
+      // So that at least one admin always stays
+      if (id === adminId) {
+        throw new AdminProblem("You cannot remove your own account.");
+      }
+      const { users, you } = await usersForChange();
+      if (!users.some((user) => user.id === id)) {
+        throw new AdminProblem("This admin does not exist.");
+      }
+      // Stops the access token first (acceptAdmin)
+      const old = await store.take(key(id));
+      await store.create({
+        id: key(id),
+        removedAt: new Date().toISOString(),
+        removedBy: you.email,
+        expiresAt: seconds() + REMOVED_TIME,
+      });
+      try {
+        await directory.remove(id);
+      } catch (error) {
+        await store.take(key(id));
+        if (old) await store.create(old);
+        throw error;
+      }
     },
   };
 }

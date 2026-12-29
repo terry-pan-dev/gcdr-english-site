@@ -62,6 +62,12 @@ describe("admins", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("refuses a removed admin whose token is still valid", async () => {
+    send.mockResolvedValueOnce({ Item: { id: "admin#1", removedAt: "x" } });
+    expect((await call("GET", "/api/admin/blogs")).status).toBe(403);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("saves that an invited admin completed the setup", async () => {
     verify.mockResolvedValue({ sub: "3", "cognito:groups": ["admin"] });
     send.mockResolvedValueOnce({ Item: { id: "admin#3", sentAt: "x" } });
@@ -91,7 +97,10 @@ describe("media upload", () => {
     [undefined, 10],
   ])("refuses %j with size %j", async (filename, size) => {
     expect((await upload(filename, size)).status).toBe(400);
-    expect(send).not.toHaveBeenCalled();
+    // Only the check of the admin, and nothing is saved
+    expect(send.mock.calls.map(([{ input }]) => input.Key)).toEqual([
+      { id: "admin#1" },
+    ]);
   });
 
   it("locks the type and the size in the upload link", async () => {

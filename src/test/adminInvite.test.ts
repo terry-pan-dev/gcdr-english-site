@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Directory, DirectoryUser } from "../lib/admins/directory";
 import {
+  acceptAdmin,
   adminService,
   initialPassword,
-  noteAdminLogin,
 } from "../lib/admins/service";
 import type { Mail } from "../lib/members/mail";
 import { AdminProblem } from "../lib/members/problem";
@@ -107,7 +107,7 @@ describe("admin invitations", () => {
     const { id } = await serviceOf("boss").invite({ email: NEW });
     users[1].hasInitialPassword = false;
     expect(await statusOf(NEW)).toBe("no-2fa");
-    await noteAdminLogin(store, id);
+    expect(await acceptAdmin(store, id)).toBe(true);
     expect(await statusOf(NEW)).toBe("active");
   });
 
@@ -122,13 +122,38 @@ describe("admin invitations", () => {
     expect(mails[1].text).toContain(users[1].password);
   });
 
-  it("cancels an invitation, but not an active admin", async () => {
+  it("cancels an invitation, and then permits a new one", async () => {
     const { id } = await serviceOf("boss").invite({ email: NEW });
-    await serviceOf("boss").cancel(id);
+    await serviceOf("boss").remove(id);
     expect(users).toHaveLength(1);
-    await expect(serviceOf("boss").cancel("boss")).rejects.toThrow("completed");
+    await serviceOf("boss").invite({ email: "other@example.com" });
+    expect(await statusOf("other@example.com")).toBe("invited");
     await expect(serviceOf("boss").resend("boss")).rejects.toThrow("completed");
+  });
+
+  it("removes an active admin and stops the token at once", async () => {
+    const { id } = await serviceOf("boss").invite({ email: NEW });
+    users[1].hasInitialPassword = false;
+    await acceptAdmin(store, id);
+    await serviceOf("boss").remove(id);
     expect(users).toHaveLength(1);
+    expect(await acceptAdmin(store, id)).toBe(false);
+    expect(await acceptAdmin(store, "boss")).toBe(true);
+  });
+
+  it("never removes the own account", async () => {
+    await expect(serviceOf("boss").remove("boss")).rejects.toThrow("your own");
+    expect(users).toHaveLength(1);
+  });
+
+  it("keeps the access when Cognito does not delete the account", async () => {
+    const { id } = await serviceOf("boss").invite({ email: NEW });
+    vi.spyOn(directory, "remove").mockRejectedValueOnce(new Error("down"));
+    await expect(serviceOf("boss").remove(id)).rejects.toThrow("down");
+    expect(await acceptAdmin(store, id)).toBe(true);
+    expect((await store.get(`admin#${id}`))?.invitedBy).toBe(
+      "boss@example.com",
+    );
   });
 
   it("keeps no account when the email fails", async () => {
