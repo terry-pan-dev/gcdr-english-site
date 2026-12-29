@@ -39,7 +39,7 @@ const hairline = "0.5px solid var(--border)";
 export function MasterBio({ children: films }: { children?: ReactNode }) {
   return (
     <main
-      // With the films, no overflow here: it breaks position: sticky of the player
+      // With the films, no overflow here: it stops position: sticky of the player
       className={`min-h-screen w-full ${films ? "" : "overflow-x-hidden"}`}
       style={{ backgroundColor: "var(--background)" }}
     >
