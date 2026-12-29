@@ -32,6 +32,8 @@ const CHANGES_PER_HOUR = 30;
 const MAX_TOTAL = 1_000_000_000;
 
 interface Counter extends Item {
+  /** Time of the last saved count or automatic count setting. */
+  sort: string;
   name: string;
   zone: string;
   count: Count;
@@ -174,10 +176,15 @@ export function mantraService(store: Store) {
     for (let attempt = 0; attempt < 5; attempt++) {
       const saved = await read();
       const before = current(saved);
-      const after = { ...change(before), version: saved.version + 1 };
+      const after = {
+        ...change(before),
+        sort: new Date().toISOString(),
+        version: saved.version + 1,
+      };
       const isSaved = await store.change(
         saved.id,
         {
+          sort: after.sort,
           count: after.count,
           zone: after.zone,
           since: after.since,
@@ -202,8 +209,8 @@ export function mantraService(store: Store) {
     // The index can be a moment behind the table
     const others = items.filter((item) => item.id !== fresh?.id);
     return (fresh ? [...others, fresh] : others)
-      .map(toRow)
-      .sort((a, b) => b.total - a.total);
+      .sort((a, b) => b.sort.localeCompare(a.sort) || a.id.localeCompare(b.id))
+      .map(toRow);
   };
 
   const sum = <Row extends PersonRow>(
@@ -379,6 +386,7 @@ export function mantraService(store: Store) {
     admin: (admin: string) => ({
       async list(): Promise<Overview<AdminPersonRow>> {
         const rows = await readAll();
+        rows.sort((a, b) => b.total - a.total);
         return sum(rows, rows);
       },
 
