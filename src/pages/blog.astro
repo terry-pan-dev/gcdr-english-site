@@ -9,6 +9,7 @@ import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import { BlogList } from "../components/BlogList";
 import SiteFonts from "../components/SiteFonts.astro";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { getPrimaryFontFamily } from "../config/fonts";
 import { htmlLang, isChinese, postsHref } from "../i18n";
 
@@ -58,6 +59,7 @@ const socialImageURL = new URL("/assets/hero-bg.png", Astro.site);
 
     <!-- Fonts -->
     <SiteFonts />
+    <GoogleAnalytics />
   </head>
   <body>
     <div class="min-h-screen bg-dark-text">

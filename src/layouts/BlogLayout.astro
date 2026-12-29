@@ -7,8 +7,9 @@ import "../styles/blog-content.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import SiteFonts from "../components/SiteFonts.astro";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { getPrimaryFontFamily } from "../config/fonts";
-import { formatDate, htmlLang, isChinese, postsHref, t } from "../i18n";
+import { formatDate, htmlLang, postsHref, t } from "../i18n";
 
 interface BlogPost {
   id: string;
@@ -82,26 +83,7 @@ const socialImageURL = post.data.image
     <!-- Fonts -->
     <SiteFonts />
 
-    <!-- Google Analytics (via Partytown), not on the Chinese site (blocked in mainland China) -->
-    {
-      !isChinese && (
-        <>
-          <script
-            is:inline
-            type="text/partytown"
-            src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
-          <script is:inline type="text/partytown">
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
-              dataLayer.push(arguments);
-            }
-            gtag("js", new Date());
-            gtag("config", "G-EKSJ63YJ8K");
-          </script>
-        </>
-      )
-    }
+    <GoogleAnalytics />
   </head>
   <body>
     <div class="min-h-screen bg-dark-text">
