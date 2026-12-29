@@ -32,8 +32,10 @@ export function formatDate(date: Date | string): string {
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
 
-// The site in the other language. Staging sets its own address (sst.config.ts).
-// The English site links to the old Chinese site until the new one opens.
+// Only staging sets the address of the other site (sst.config.ts)
+export const isStaging = Boolean(import.meta.env.PUBLIC_OTHER_SITE_URL);
+
+// The site in the other language
 export const otherSiteUrl: string =
   import.meta.env.PUBLIC_OTHER_SITE_URL ||
-  (isChinese ? "https://gcdr.org.au" : "https://gcdrchinese.com");
+  (isChinese ? "https://gcdr.org.au" : "https://cn.gcdr.org.au");

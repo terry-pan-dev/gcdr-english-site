@@ -2,7 +2,7 @@
 // Google Fonts are often blocked in mainland China, so the Chinese site uses
 // the fonts of the device (see :lang(zh-Hant) in globals.css).
 import { getGoogleFontsUrl } from "../config/fonts";
-import { isChinese } from "../i18n";
+import { isChinese, isStaging } from "../i18n";
 ---
 
 {
@@ -14,5 +14,5 @@ import { isChinese } from "../i18n";
     </>
   )
 }
-{/* Remove this line when the Chinese site opens */}
-{isChinese && <meta name="robots" content="noindex" />}
+{/* Search engines must not show the staging sites */}
+{isStaging && <meta name="robots" content="noindex" />}
