@@ -401,9 +401,7 @@ export default $config({
     });
 
     // The Chinese site: the same pages, built with PUBLIC_SITE_LOCALE=zh into
-    // sites/zh/dist. It has a "noindex" tag until it opens. Until then, the
-    // language switch of the live English site goes to the old Chinese site
-    // (otherSiteUrl in src/i18n/index.ts).
+    // sites/zh/dist.
     const chineseSite = new sst.aws.Astro("GCDRChinese", {
       ...siteArgs,
       environment: {
