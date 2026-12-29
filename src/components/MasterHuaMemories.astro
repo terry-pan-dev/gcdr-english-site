@@ -51,6 +51,12 @@ const poster = await getImage({ src: posterFile, format: "webp" });
 </film-list>
 
 <style>
+  /* Safari on the iPhone: "overflow-x: clip" on a parent makes a sticky element
+     jump by 2 pixels while the page scrolls (WebKit bug 247130). The html
+     element still prevents a scroll to the side. */
+  :global(body:has(film-list)) {
+    overflow-x: visible;
+  }
   .player {
     position: sticky;
     top: 0;
