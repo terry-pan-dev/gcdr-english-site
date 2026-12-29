@@ -53,6 +53,27 @@ describe("post list", () => {
   });
 });
 
+describe("admins", () => {
+  it("refuses a user without the admin group", async () => {
+    verify.mockResolvedValue({ sub: "2" });
+    for (const method of ["GET", "POST"]) {
+      expect((await call(method, "/api/admin/admins", {})).status).toBe(403);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("saves that an invited admin completed the setup", async () => {
+    verify.mockResolvedValue({ sub: "3", "cognito:groups": ["admin"] });
+    send.mockResolvedValueOnce({ Item: { id: "admin#3", sentAt: "x" } });
+    await call("GET", "/api/admin/blogs");
+    expect(send.mock.calls[1][0].input).toMatchObject({
+      Key: { id: "admin#3" },
+      UpdateExpression: "SET #f0 = :v0",
+      ExpressionAttributeNames: { "#f0": "completedAt" },
+    });
+  });
+});
+
 describe("media upload", () => {
   const upload = (filename: unknown, size: unknown) =>
     call("POST", "/api/admin/media", { filename, size, type: "image" });

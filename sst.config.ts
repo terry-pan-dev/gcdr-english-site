@@ -114,6 +114,29 @@ export default $config({
       : undefined;
     const sesIdentity = $interpolate`arn:aws:ses:us-east-1:${aws.getCallerIdentityOutput({}).accountId}:identity/gcdr.org.au`;
 
+    // RESEND_API_KEY and SES_CONFIGURATION_SET are for siteMailer() in
+    // src/lib/members/mailer.ts
+    const mailEnvironment = {
+      RESEND_API_KEY: resendApiKey.value,
+      ...(sesConfiguration && {
+        SES_CONFIGURATION_SET: sesConfiguration.configurationSetName,
+      }),
+    };
+    const mailPermissions = sesConfiguration
+      ? [
+          {
+            actions: ["ses:SendEmail"],
+            resources: [sesIdentity, sesConfiguration.arn],
+          },
+        ]
+      : [];
+
+    // The address in the emails. Not from the request, because a visitor can
+    // change that.
+    const englishSiteUrl = isProduction
+      ? "https://gcdr.org.au"
+      : "https://d17wii1rdlnqiw.cloudfront.net";
+
     // S3 Buckets
     const blogStorage = new sst.aws.Bucket("BlogStorage", {
       public: false,
@@ -130,11 +153,21 @@ export default $config({
       // (aws cognito-idp admin-delete-software-token), and the setup starts again.
       mfa: "on",
       softwareToken: true,
-      // Users will be created manually, so no self-registration.
+      // An admin invites the other admins, so no self-registration.
       // SST permits self-registration by default, so it must be set here.
       transform: {
         userPool: (args, opts) => {
           args.adminCreateUserConfig = { allowAdminCreateUserOnly: true };
+          // The rules of Cognito, but the initial password of an invitation
+          // works for 1 day, not 7 (INVITATION_HOURS in src/lib/admins).
+          args.passwordPolicy = {
+            minimumLength: 8,
+            requireLowercase: true,
+            requireUppercase: true,
+            requireNumbers: true,
+            requireSymbols: true,
+            temporaryPasswordValidityDays: 1,
+          };
           args.schemas = [
             ...(Array.isArray(args.schemas) ? args.schemas : []),
             {
@@ -154,7 +187,8 @@ export default $config({
     });
 
     // Only members of this group can use the dashboard and the admin API.
-    // Add users to it in the Cognito console. Name: ADMIN_GROUP in src/lib/admin-access.ts
+    // An invitation from the dashboard adds the user to it. Add the first admin
+    // in the Cognito console. Name: ADMIN_GROUP in src/lib/admin-access.ts
     new aws.cognito.UserGroup("AdminGroup", {
       userPoolId: userPool.id,
       name: "admin",
@@ -195,7 +229,11 @@ export default $config({
         MEMBERS_TABLE: membersTable.name,
         COGNITO_USER_POOL_ID: userPool.id,
         COGNITO_USER_POOL_CLIENT_ID: userPoolClient.id,
+        ADMIN_LOGIN_URL: `${englishSiteUrl}/admin/login`,
+        ...mailEnvironment,
       },
+      permissions: mailPermissions,
+      // The link to userPool also permits the function to manage its users
       link: [
         blogPostsTable,
         blogStorage,
@@ -258,14 +296,7 @@ export default $config({
             $interpolate`${blogStorage.arn}/*`,
           ],
         },
-        ...(sesConfiguration
-          ? [
-              {
-                actions: ["ses:SendEmail"],
-                resources: [sesIdentity, sesConfiguration.arn],
-              },
-            ]
-          : []),
+        ...mailPermissions,
       ],
       // Force CloudFront invalidation for all paths including dynamic blog routes
       invalidation: {
@@ -281,10 +312,7 @@ export default $config({
         BLOG_POSTS_TABLE: blogPostsTable.name,
         BLOG_STORAGE_BUCKET: blogStorage.name,
         MEMBERS_TABLE: membersTable.name,
-        RESEND_API_KEY: resendApiKey.value,
-        ...(sesConfiguration && {
-          SES_CONFIGURATION_SET: sesConfiguration.configurationSetName,
-        }),
+        ...mailEnvironment,
         // Custom flag: Only production stage deployments should hide debug logs
         // All other stages (dev, staging, etc.) will show logs
         PUBLIC_IS_PRODUCTION: isProduction ? "true" : "false",
@@ -303,11 +331,7 @@ export default $config({
       ...siteArgs,
       environment: {
         ...languageLink("https://d12xfd2qll35l.cloudfront.net"),
-        // The links in the login emails. Not from the request, because a
-        // visitor can change that.
-        MEMBER_SITE_URL: isProduction
-          ? "https://gcdr.org.au"
-          : "https://d17wii1rdlnqiw.cloudfront.net",
+        MEMBER_SITE_URL: englishSiteUrl,
       },
       path: "",
       domain: liveDomain("gcdr.org.au", ["www.gcdr.org.au"]),

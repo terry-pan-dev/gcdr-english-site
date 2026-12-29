@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { LoginMail } from "../lib/members/mail";
+import type { Mail } from "../lib/members/mail";
 import { mailer } from "../lib/members/mailer";
 import { memoryStore, type Store } from "../lib/members/store";
 
-const mail: LoginMail = {
+const mail: Mail = {
   to: "a@example.com",
-  link: "https://example.com",
-  code: "123456",
-  language: "en",
+  subject: "Hello",
+  text: "Hello",
+  html: "<p>Hello</p>",
 };
 let store: Store;
 let sent: string[];

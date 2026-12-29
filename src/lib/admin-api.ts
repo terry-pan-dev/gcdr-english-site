@@ -11,6 +11,7 @@ import {
 import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
+import type { AdminRow } from "./admins/service";
 import type { ActivityRow, MemberRow } from "./members/admin";
 import type {
   AdminPersonRow,
@@ -18,7 +19,7 @@ import type {
   Overview,
 } from "./members/mantra-service";
 
-export type { ActivityRow, AdminPersonRow, HistoryRow, MemberRow };
+export type { ActivityRow, AdminPersonRow, AdminRow, HistoryRow, MemberRow };
 export type MantraOverview = Overview<AdminPersonRow>;
 
 // Cache for API base URL
@@ -274,12 +275,14 @@ const apiRequest = async <T>(
 
 /**
  * What the login page must do next.
- * done:  the user is signed in
- * code:  ask for the code of the authenticator app
- * setup: show the key for the authenticator app, then ask for its code
+ * done:         the user is signed in
+ * new-password: the user must replace the initial password of the invitation
+ * code:         ask for the code of the authenticator app
+ * setup:        show the key for the authenticator app, then ask for its code
  */
 export type LoginStep =
   | { step: "done" }
+  | { step: "new-password" }
   | { step: "code" }
   | { step: "setup"; uri: string; secret: string };
 
@@ -293,6 +296,8 @@ const nextLoginStep = ({
   if (isSignedIn) return { step: "done" };
 
   switch (nextStep.signInStep) {
+    case "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED":
+      return { step: "new-password" };
     case "CONFIRM_SIGN_IN_WITH_TOTP_CODE":
       return { step: "code" };
     case "CONTINUE_SIGN_IN_WITH_TOTP_SETUP": {
@@ -311,6 +316,12 @@ const nextLoginStep = ({
   }
 };
 
+const LOGIN_EXPIRED = "The login took too long. Please log in again.";
+
+/** The password policy of the user pool (sst.config.ts) */
+export const PASSWORD_RULES =
+  "The password needs 8 or more characters, with a small letter, a capital letter, a number and a symbol.";
+
 // Auth API
 export const authApi = {
   login: async (email: string, password: string): Promise<LoginResult> => {
@@ -322,6 +333,13 @@ export const authApi = {
     } catch (error: any) {
       console.error("Amplify authentication error:", error);
 
+      // Cognito uses the same error name as for a wrong password
+      if (/temporary password has expired/i.test(error.message)) {
+        return {
+          error:
+            "Your initial password is expired. Ask the person who invited you to send the invitation again.",
+        };
+      }
       // The same text for a wrong email and a wrong password, so that a
       // stranger cannot find out which emails have an account.
       if (
@@ -332,6 +350,28 @@ export const authApi = {
       }
       if (error.name === "UserNotConfirmedException") {
         return { error: "User account is not confirmed" };
+      }
+      return { error: error.message || "Authentication failed" };
+    }
+  },
+
+  /** Replaces the initial password of an invitation. */
+  setNewPassword: async (password: string): Promise<LoginResult> => {
+    try {
+      return nextLoginStep(
+        await confirmSignIn({ challengeResponse: password }),
+      );
+    } catch (error: any) {
+      console.error("New password error:", error);
+
+      if (error.name === "InvalidPasswordException") {
+        return { error: PASSWORD_RULES };
+      }
+      if (
+        error.name === "NotAuthorizedException" ||
+        error.name === "SignInException"
+      ) {
+        return { error: LOGIN_EXPIRED, expired: true };
       }
       return { error: error.message || "Authentication failed" };
     }
@@ -357,10 +397,7 @@ export const authApi = {
         error.name === "NotAuthorizedException" ||
         error.name === "SignInException"
       ) {
-        return {
-          error: "The login took too long. Please log in again.",
-          expired: true,
-        };
+        return { error: LOGIN_EXPIRED, expired: true };
       }
       return { error: error.message || "Authentication failed" };
     }
@@ -469,6 +506,25 @@ export const blogApi = {
       method: "DELETE",
     });
   },
+};
+
+// The people who can use the dashboard
+export const adminUserApi = {
+  list: () => apiRequest<{ admins: AdminRow[] }>("/api/admin/admins"),
+
+  invite: (email: string) =>
+    apiRequest<AdminRow>("/api/admin/admins", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  resend: (id: string) =>
+    apiRequest<AdminRow>(`/api/admin/admins/${id}`, { method: "PUT" }),
+
+  cancel: (id: string) =>
+    apiRequest<{ message: string }>(`/api/admin/admins/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 // Members of both sites

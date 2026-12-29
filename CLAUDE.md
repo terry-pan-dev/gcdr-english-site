@@ -143,13 +143,20 @@ Amazon SES takes over at its limit (`mailer.ts`).
 `mantra-service.ts` saves the numbers. An automatic daily number is calculated from the
 dates when someone reads it: there is no daily job.
 
+### Admins
+
+An admin invites other admins in the dashboard section "Admins" (`src/lib/admins/`). The email
+has an initial password that works for 24 hours. At the first login, the person sets an own
+password and an authenticator app. The accounts are in Cognito; the `Members` table only
+keeps who invited whom (`admin#<id>`).
+
 ### SST Infrastructure (sst.config.ts)
 
 Resources created:
 
 - **DynamoDB:** BlogPosts, MediaAssets, Members tables
 - **S3:** BlogStorage (private), MediaStorage (public)
-- **Cognito:** AdminUserPool + client (manual user creation). Only for dashboard users;
+- **Cognito:** AdminUserPool + client (users come by invitation). Only for dashboard users;
   each one needs an authenticator app (MFA is "on")
 - **Lambda:** AdminAPI function (all endpoints)
 - **Astro:** Static site deployed to CloudFront
@@ -168,6 +175,8 @@ GET/POST         /api/admin/blogs
 GET/PUT/DELETE   /api/admin/blogs/:id
 GET/POST         /api/admin/media
 DELETE           /api/admin/media/:id
+GET/POST         /api/admin/admins
+PUT/DELETE       /api/admin/admins/:id
 GET/POST         /api/admin/members
 GET              /api/admin/members/activity
 PUT/DELETE       /api/admin/members/:id

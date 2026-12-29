@@ -1,15 +1,18 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { login, confirmCode, logout, openAdminSession } = vi.hoisted(() => ({
-  login: vi.fn(),
-  confirmCode: vi.fn(),
-  logout: vi.fn(),
-  openAdminSession: vi.fn(),
-}));
+const { login, confirmCode, setNewPassword, logout, openAdminSession } =
+  vi.hoisted(() => ({
+    login: vi.fn(),
+    confirmCode: vi.fn(),
+    setNewPassword: vi.fn(),
+    logout: vi.fn(),
+    openAdminSession: vi.fn(),
+  }));
 
 vi.mock("../lib/admin-api", () => ({
-  authApi: { login, confirmCode, logout, openAdminSession },
+  PASSWORD_RULES: "The rules",
+  authApi: { login, confirmCode, setNewPassword, logout, openAdminSession },
 }));
 vi.mock("../lib/amplify-config", () => ({
   configureAmplifyAsync: async () => true,
@@ -116,6 +119,42 @@ describe("LoginForm", () => {
     await submit();
     expect(await screen.findByText("ABCDEF")).toBeTruthy();
     expect(screen.getByRole("img").getAttribute("src")).toContain("svg");
+  });
+
+  it("replaces the initial password, then asks for the setup", async () => {
+    login.mockResolvedValue({ step: "new-password" });
+    render(<LoginForm />);
+    await submit();
+
+    const save = async (first: string, second: string) => {
+      fireEvent.change(await screen.findByLabelText("New password"), {
+        target: { value: first },
+      });
+      fireEvent.change(screen.getByLabelText("Repeat the new password"), {
+        target: { value: second },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+    };
+    await save("Own-pass-1", "Own-pass-2");
+    expect(screen.getByRole("alert").textContent).toContain("not the same");
+    await save("secret", "secret");
+    expect(screen.getByRole("alert").textContent).toContain("different");
+    expect(setNewPassword).not.toHaveBeenCalled();
+
+    setNewPassword.mockResolvedValueOnce({ error: "The rules" });
+    await save("own-pass-1", "own-pass-1");
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("The rules"),
+    );
+
+    setNewPassword.mockResolvedValue({
+      step: "setup",
+      uri: "otpauth://totp/GCDR:a@example.com?secret=ABCDEF",
+      secret: "ABCDEF",
+    });
+    await save("Own-pass-1", "Own-pass-1");
+    expect(await screen.findByText("ABCDEF")).toBeTruthy();
+    expect(setNewPassword).toHaveBeenLastCalledWith("Own-pass-1");
   });
 
   it("goes back to the password when the login took too long", async () => {

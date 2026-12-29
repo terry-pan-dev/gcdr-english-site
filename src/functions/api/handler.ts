@@ -16,7 +16,10 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { v4 as uuidv4 } from "uuid";
 import { isAdminClaims } from "../../lib/admin-access";
+import { cognitoDirectory } from "../../lib/admins/directory";
+import { adminService, noteAdminLogin } from "../../lib/admins/service";
 import { memberAdmin } from "../../lib/members/admin";
+import { siteMailer } from "../../lib/members/mailer";
 import { mantraService } from "../../lib/members/mantra-service";
 import { AdminProblem } from "../../lib/members/problem";
 import { dynamoStore } from "../../lib/members/store";
@@ -653,6 +656,62 @@ async function handleMantra(
   }
 }
 
+// The admins of the dashboard
+// GET    /api/admin/admins        all admins and open invitations
+// POST   /api/admin/admins        invite a person: { email }
+// PUT    /api/admin/admins/:id    send the invitation again
+// DELETE /api/admin/admins/:id    cancel the invitation
+async function handleAdmins(
+  method: string,
+  id: string | undefined,
+  body: any,
+  adminId: string,
+) {
+  const store = dynamoStore(process.env.MEMBERS_TABLE!);
+  const admins = adminService({
+    directory: cognitoDirectory(COGNITO_USER_POOL_ID!),
+    store,
+    sendMail: siteMailer(store),
+    loginUrl: process.env.ADMIN_LOGIN_URL!,
+    adminId,
+  });
+  const answer = (data: object, statusCode = 200) => ({
+    statusCode,
+    body: JSON.stringify(data),
+  });
+
+  try {
+    if (method === "GET" && !id) {
+      return answer({ admins: await admins.list() });
+    }
+    if (method === "POST" && !id) return answer(await admins.invite(body), 201);
+    if (method === "PUT" && id) return answer(await admins.resend(id));
+    if (method === "DELETE" && id) {
+      await admins.cancel(id);
+      return answer({ message: "Invitation cancelled" });
+    }
+    return answer({ error: "Method not allowed" }, 405);
+  } catch (error) {
+    if (error instanceof AdminProblem) {
+      return answer({ error: error.message }, 400);
+    }
+    throw error;
+  }
+}
+
+// One time for each admin while this function instance runs
+const notedAdmins = new Set<string>();
+async function noteLogin(id: string) {
+  if (notedAdmins.has(id)) return;
+  try {
+    await noteAdminLogin(dynamoStore(process.env.MEMBERS_TABLE!), id);
+    notedAdmins.add(id);
+  } catch (error) {
+    // Only the status in the admin list needs it, so the request continues
+    console.error("The login of an admin was not saved:", error);
+  }
+}
+
 // Helper function to verify Cognito access token using JWT verification
 // This is faster and more efficient than GetUserCommand (no API call needed)
 async function verifyCognitoToken(
@@ -731,6 +790,7 @@ export async function handler(event: any) {
     const isPublicRoute = rawPath.startsWith("/api/public/");
 
     let admin = "";
+    let adminId = "";
 
     // Check authentication for protected routes (all routes except login and public routes)
     if (!rawPath.startsWith("/api/admin/auth/login") && !isPublicRoute) {
@@ -767,6 +827,9 @@ export async function handler(event: any) {
         };
       }
       admin = user.email;
+      adminId = user.sub;
+      // The dashboard starts with a GET request
+      if (method === "GET") await noteLogin(adminId);
     }
 
     let result: { statusCode: number; body: string } | undefined;
@@ -813,6 +876,8 @@ export async function handler(event: any) {
           body: JSON.stringify({ error: "Method not allowed" }),
         };
       }
+    } else if (/^\/api\/admin\/admins(\/|$)/.test(rawPath)) {
+      result = await handleAdmins(method, pathParts[3], body, adminId);
     } else if (/^\/api\/admin\/members(\/|$)/.test(rawPath)) {
       result = await handleMembers(
         method,
