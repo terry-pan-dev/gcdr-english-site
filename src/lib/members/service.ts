@@ -7,6 +7,7 @@ import {
   canReceiveEmail,
   cleanEmail,
   type Language,
+  type LoginMail,
   type SendMail,
 } from "./mail";
 import { safeNext } from "./next";
@@ -105,7 +106,7 @@ const BOT_WORK = 2_000;
 
 export function memberService(
   store: Store,
-  sendMail: SendMail,
+  sendMail: SendMail<LoginMail>,
   site: Site,
   botWork = BOT_WORK,
 ) {
