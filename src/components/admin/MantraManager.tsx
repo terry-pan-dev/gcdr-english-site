@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   mantraApi,
+  memberApi,
   type AdminPersonRow,
   type HistoryRow,
   type MantraOverview,
+  type MemberRow,
 } from "../../lib/admin-api";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -29,6 +31,7 @@ const ACTIONS: Record<string, string> = {
   imported: "Imported from the old site",
   hidden: "Hidden from the list",
   shown: "Shown in the list again",
+  connected: "Connected the counts of a person without an account",
 };
 
 const INPUT = "mt-1 border-slate-300 bg-white";
@@ -37,7 +40,8 @@ const format = (value: number) => value.toLocaleString("en-AU");
 type Panel =
   | { type: "add" }
   | { type: "history"; person?: AdminPersonRow }
-  | { type: "edit"; person: AdminPersonRow };
+  | { type: "edit"; person: AdminPersonRow }
+  | { type: "connect"; person: AdminPersonRow };
 
 export function MantraManager() {
   const [data, setData] = useState<MantraOverview | null>(null);
@@ -131,6 +135,15 @@ export function MantraManager() {
             onClose={() => setPanel(null)}
           />
         )}
+        {panel?.type === "connect" && (
+          <ConnectPerson
+            key={panel.person.id}
+            person={panel.person}
+            people={data?.people ?? []}
+            onSaved={onSaved}
+            onClose={() => setPanel(null)}
+          />
+        )}
         {panel?.type === "history" && (
           <History
             key={panel.person?.id ?? "all"}
@@ -194,6 +207,17 @@ export function MantraManager() {
                     <TableCell>{person.last ?? "None"}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
+                        {!person.isMember && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setPanel({ type: "connect", person })
+                            }
+                          >
+                            Connect to a member
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           onClick={() => setPanel({ type: "edit", person })}
@@ -291,6 +315,110 @@ function AddPerson({ onSaved, onClose }: FormProps) {
           For a person without an account. Members come into the list with their
           first report. Use "Change count" to give the person a number.
         </p>
+      </form>
+    </Card>
+  );
+}
+
+const MATCHES = 10;
+
+/** Gives the numbers of a person without an account to a member. */
+function ConnectPerson({
+  person,
+  people,
+  onSaved,
+  onClose,
+}: FormProps & { person: AdminPersonRow; people: AdminPersonRow[] }) {
+  const { busy, save } = useSave(onSaved);
+  const [members, setMembers] = useState<MemberRow[] | null>(null);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState(person.name);
+  const [memberId, setMemberId] = useState("");
+
+  useEffect(() => {
+    void memberApi.list().then((result) => {
+      setError(result.error ?? "");
+      setMembers(result.data?.members ?? []);
+    });
+  }, []);
+
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (members ?? []).filter(({ name, email }) =>
+    words.every((word) => `${name} ${email}`.toLowerCase().includes(word)),
+  );
+  const member = matches.slice(0, MATCHES).find(({ id }) => id === memberId);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!member) return;
+    void save(
+      mantraApi.change(person.id, { memberId: member.id }),
+      `${member.email} has the counts of ${person.name} now`,
+    );
+  };
+
+  return (
+    <Card className="p-4">
+      <form onSubmit={submit} className="space-y-3">
+        <h2 className="text-lg font-semibold">
+          Connect {person.name} ({format(person.total)}) to a member
+        </h2>
+        <label className="block text-sm">
+          Name or email of the member
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            disabled={busy}
+            className={`${INPUT} sm:w-80`}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="text-red-700">
+            {error}
+          </p>
+        )}
+        {!members && (
+          <p className="text-muted-foreground">Loading members...</p>
+        )}
+        {members && !error && matches.length === 0 && (
+          <p className="text-muted-foreground">No members found.</p>
+        )}
+        {matches.slice(0, MATCHES).map(({ id, name, email, status }) => {
+          const own = people.find((row) => row.id === id);
+          return (
+            <label key={id} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="member"
+                checked={memberId === id}
+                onChange={() => setMemberId(id)}
+                disabled={busy}
+              />
+              <span>
+                {name}, {email} ({status}
+                {own && `, has a total of ${format(own.total)}`})
+              </span>
+            </label>
+          );
+        })}
+        {matches.length > MATCHES && (
+          <p className="text-sm text-muted-foreground">
+            {matches.length - MATCHES} more. Write more of the name or email.
+          </p>
+        )}
+        <p className="text-sm text-muted-foreground">
+          The counts are added to the counts of this member. You cannot undo
+          this.
+        </p>
+        <div className="flex gap-2">
+          <Button type="submit" disabled={busy || !member}>
+            {busy ? "Connecting..." : "Connect"}
+          </Button>
+          <Button variant="outline" type="button" onClick={onClose}>
+            Close
+          </Button>
+        </div>
       </form>
     </Card>
   );

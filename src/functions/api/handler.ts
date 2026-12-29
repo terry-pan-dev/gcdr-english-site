@@ -630,7 +630,8 @@ async function handleMembers(
 // GET  /api/admin/mantra/history     the changes, ?person=<id> for one person
 // POST /api/admin/mantra             add a person without an account
 // PUT  /api/admin/mantra/:id         correct the total, change the automatic
-//                                    number, or hide the person
+//                                    number, hide the person, or connect the
+//                                    person to a member
 async function handleMantra(
   method: string,
   id: string | undefined,

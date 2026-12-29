@@ -266,6 +266,71 @@ export function mantraService(store: Store) {
     return overview(member, after);
   };
 
+  /**
+   * Gives the numbers of a person without an account to a member. The person
+   * goes away only at the end, so after an error an admin can do it again: it
+   * does not add the numbers two times.
+   */
+  const connect = async (personId: string, memberId: string, admin: string) => {
+    const saved = await readCounter(personId);
+    if (saved.isMember) {
+      throw new AdminProblem("This person has an account already.");
+    }
+    const member = (await store.get(memberKey(memberId))) as Member | undefined;
+    if (!member) throw new AdminProblem("This member does not exist.");
+
+    const person = current(saved);
+    const total = totalOf(person.count);
+    await store.create({
+      ...newCounter(memberId, member.name, person.zone),
+      since: person.since,
+    });
+    const { before, after } = await update(
+      () => readCounter(memberId),
+      (counter) => {
+        const { count } = counter;
+        const added = counter.imported?.[saved.id] ?? 0;
+        const { auto } = person.count;
+        return {
+          ...counter,
+          since: person.since < counter.since ? person.since : counter.since,
+          imported: {
+            ...counter.imported,
+            ...person.imported,
+            [saved.id]: total,
+          },
+          count: {
+            ...count,
+            saved: Math.max(0, count.saved + total - added),
+            last: [count.last, lastDayOf(person.count)]
+              .filter((day) => day !== undefined)
+              .sort()
+              .at(-1),
+            // The total has the number of today already
+            auto:
+              count.auto ??
+              (auto && { ...auto, from: dayAfter(person.count.date) }),
+          },
+        };
+      },
+    );
+    await log(before, after, {
+      action: "connected",
+      detail: person.name,
+      admin,
+    });
+
+    // The next import of the old site changes the numbers of the member
+    for (const key of Object.keys(person.imported ?? {})) {
+      await store.change(`old-counter#${key}`, { personId: memberId });
+    }
+    for (const { id } of await store.find("memberId", memberKey(personId))) {
+      await store.change(id, { memberId: memberKey(memberId) });
+    }
+    await store.take(saved.id);
+    return toRow(after);
+  };
+
   return {
     overview: (member: Member) => overview(member),
 
@@ -405,8 +470,13 @@ export function mantraService(store: Store) {
           reason?: unknown;
           auto?: { daily?: unknown; until?: unknown } | null;
           hidden?: unknown;
+          /** The id of the member who gets the numbers */
+          memberId?: unknown;
         },
       ) {
+        if (input.memberId !== undefined) {
+          return connect(id, String(input.memberId), admin);
+        }
         const reason = String(input.reason ?? "").trim();
 
         if (input.hidden !== undefined) {
