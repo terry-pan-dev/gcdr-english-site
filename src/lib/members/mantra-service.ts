@@ -231,6 +231,14 @@ export function mantraService(store: Store) {
     const rows = await readAll(own);
     const people = rows
       .filter((row) => !row.hidden || row.id === id)
+      // Imports can be old, and automatic counts advance without a save.
+      // Use the displayed day, then put today's counts before zeroes.
+      // The stable sort keeps the save order from readAll for ties.
+      .sort(
+        (a, b) =>
+          (b.last ?? "").localeCompare(a.last ?? "") ||
+          Number(b.today > 0) - Number(a.today > 0),
+      )
       .map(({ id, name, today, total, since, last, isAuto }) => ({
         id,
         name,
