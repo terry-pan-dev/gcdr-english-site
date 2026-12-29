@@ -105,7 +105,7 @@ export function LoginForm({ register = false, next }: Props) {
     >
       {step === "email" && (
         <>
-          {register && (
+          {register ? (
             <Field
               id="name"
               label={text.name}
@@ -115,6 +115,17 @@ export function LoginForm({ register = false, next }: Props) {
               required
               disabled={busy}
             />
+          ) : (
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold text-balance break-keep break-words">
+                {text.emailLogin.intro}
+              </h2>
+              <ol className="list-decimal pl-6 space-y-1 marker:font-semibold">
+                {text.emailLogin.steps.map((step) => (
+                  <li key={step}>{fill(step, { button: text.sendEmail })}</li>
+                ))}
+              </ol>
+            </section>
           )}
           {emailField}
           <ErrorText>{error}</ErrorText>
@@ -122,22 +133,34 @@ export function LoginForm({ register = false, next }: Props) {
             {busy ? text.sending : register ? text.toRegister : text.sendEmail}
           </SubmitButton>
           {!register && (
-            <TextButton disabled={busy} onClick={() => show("password")}>
-              {text.usePassword}
-            </TextButton>
+            <>
+              <section className="space-y-2 pl-4 border-l-2 border-[var(--accent)]">
+                <h2 className="font-semibold">
+                  {text.emailLogin.previousMembers}
+                </h2>
+                <p>{text.emailLogin.previousLogin}</p>
+                <p>
+                  <strong>{text.emailLogin.noPassword}</strong>{" "}
+                  {text.emailLogin.optional}
+                </p>
+              </section>
+              <TextButton disabled={busy} onClick={() => show("password")}>
+                {text.usePassword}
+              </TextButton>
+            </>
           )}
         </>
       )}
 
       {step === "code" && (
         <>
-          <p role="status">
+          <p role="status" className="break-words">
             {fill(register ? text.sentRegister : text.sentLogin, { email })}
           </p>
           <Field
             id="code"
             label={text.code}
-            help={text.codeHelp}
+            help={register ? text.codeHelp : undefined}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={12}
@@ -151,17 +174,27 @@ export function LoginForm({ register = false, next }: Props) {
           <SubmitButton disabled={busy}>
             {busy ? text.loggingIn : text.submitLogin}
           </SubmitButton>
+          {!register && (
+            <section className="space-y-2 pl-4 border-l-2 border-[var(--accent)]">
+              <h2 className="font-semibold">{text.emailLogin.missingEmail}</h2>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  {text.emailLogin.checkRegistration}{" "}
+                  <a href="/signup" className="underline underline-offset-4">
+                    {text.toRegister}
+                  </a>
+                </li>
+                <li>
+                  {text.emailLogin.checkAddress}
+                  <strong className="block break-words">{email}</strong>
+                </li>
+              </ul>
+              <p>{text.emailLogin.checkSpam}</p>
+            </section>
+          )}
           <TextButton disabled={busy} onClick={() => show("email")}>
             {text.changeEmail}
           </TextButton>
-          {!register && (
-            <p className="text-sm text-[var(--muted-foreground)]">
-              {text.noAccount}{" "}
-              <a href="/signup" className="underline underline-offset-4">
-                {text.toRegister}
-              </a>
-            </p>
-          )}
         </>
       )}
 

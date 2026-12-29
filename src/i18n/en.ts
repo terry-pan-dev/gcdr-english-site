@@ -86,25 +86,41 @@ export const en = {
     name: "Name",
     nameHelp: "Other members see this name on the group practice page.",
     email: "Email",
+    emailLogin: {
+      intro: "No username or password is required.",
+      steps: [
+        "If you’re already a member, enter your registered email address.",
+        "Select “{button}”.",
+        "Select “Log in” in the email and confirm on the website, or enter the 6-digit code here.",
+      ],
+      previousMembers: "For members of our previous website",
+      previousLogin:
+        "Please use your registered email address to log in. Your old password will no longer work.",
+      noPassword: "You do not need to set a password.",
+      optional:
+        "You can log in by email every time. Setting a password is entirely optional.",
+      missingEmail: "Didn’t get your email?",
+      checkRegistration: "Make sure you registered on this website.",
+      checkAddress: "Check that you typed your email address correctly.",
+      checkSpam: "Wait a few minutes and check your spam folder.",
+    },
     sendEmail: "Send login email",
     sending: "Sending…",
-    usePassword: "Log in with a password",
+    usePassword: "Already set a password? Log in here",
     sentRegister:
       "We sent an email to {email}. Open the link in the email, or type the code from the email.",
     sentLogin:
       "If {email} belongs to a member, an email will arrive soon. Open the link in the email, or type the code from the email.",
     code: "6-digit code",
     codeHelp: "No email? Check your spam folder, and wait a few minutes.",
-    noAccount:
-      "We send no email to an address that has no member account. Register first if you are new.",
     codeTitle: "Six digits",
     submitLogin: "Log in",
     loggingIn: "Logging in…",
     changeEmail: "Change the email or send it again",
     password: "Password",
     passwordHelp:
-      "Passwords of the old Chinese website do not work here. No new password yet? Log in by email first, then set one on your account page.",
-    useEmail: "Log in by email",
+      "Use a password you set on this website. If you have not set one, you can log in by email.",
+    useEmail: "Log in with your email",
     opening: "You are logged in. The page opens now.",
     confirm: "Press the button to finish the login.",
     backToLogin: "Back to the login page",

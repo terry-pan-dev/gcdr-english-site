@@ -87,23 +87,40 @@ export const zh: Messages = {
     name: "姓名",
     nameHelp: "其他會員在共修頁面會看到這個名稱。",
     email: "電子郵件",
+    emailLogin: {
+      intro: "無需輸入帳號或密碼，即可輕鬆登入。",
+      steps: [
+        "若您已是會員，請輸入註冊時的電子信箱。",
+        "點選「{button}」。",
+        "點選信中的「登入金岸法界」並確認登入，或在此輸入六位數驗證碼。",
+      ],
+      previousMembers: "舊網站會員請注意",
+      previousLogin:
+        "請使用原來註冊的電子郵件地址登入。舊網站的密碼已無法使用。",
+      noPassword: "您無需設定密碼。",
+      optional:
+        "日後每次登入，都可以直接使用電子郵件。是否設定密碼，完全由您自行決定。",
+      missingEmail: "沒有收到登入郵件嗎？",
+      checkRegistration: "請確認您已在本網站註冊會員。",
+      checkAddress: "請確認您輸入的電子郵件地址是否正確。",
+      checkSpam: "請等候幾分鐘，並檢查垃圾郵件匣。",
+    },
     sendEmail: "寄送登入郵件",
     sending: "正在寄送…",
-    usePassword: "使用密碼登入",
+    usePassword: "已設定新密碼？使用密碼登入",
     sentRegister:
       "我們已寄信到 {email}。請開啟郵件中的連結，或輸入郵件中的驗證碼。",
     sentLogin:
       "如果 {email} 是會員，很快就會收到郵件。請開啟郵件中的連結，或輸入郵件中的驗證碼。",
     code: "六位數驗證碼",
     codeHelp: "沒有收到？請檢查垃圾郵件，並等候幾分鐘。",
-    noAccount: "未註冊的電子郵件不會收到郵件。如果您是第一次使用，請先註冊。",
     codeTitle: "六位數字",
     submitLogin: "登入",
     loggingIn: "正在登入…",
     changeEmail: "更改電子郵件或重新寄送",
     password: "密碼",
     passwordHelp:
-      "舊網站的密碼不能使用。還沒有新密碼？請先用電子郵件登入，再到會員頁面設定。",
+      "請使用您在本網站設定的密碼。若未設定密碼，您可以直接使用電子郵件登入。",
     useEmail: "使用電子郵件登入",
     opening: "登入成功，正在開啟頁面",
     confirm: "請按下面的按鈕完成登入。",
