@@ -180,6 +180,7 @@ GET/POST         /api/admin/admins
 PUT/DELETE       /api/admin/admins/:id
 GET/POST         /api/admin/members
 GET              /api/admin/members/activity
+POST             /api/admin/members/import
 PUT/DELETE       /api/admin/members/:id
 GET/POST         /api/admin/mantra
 GET              /api/admin/mantra/history

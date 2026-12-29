@@ -3,8 +3,7 @@
 // same people and numbers.
 import MemberLayout from "../layouts/MemberLayout.astro";
 import { MantraCounter } from "../components/member/MantraCounter";
-import { isChinese, t } from "../i18n";
-import { en } from "../i18n/en";
+import { t } from "../i18n";
 import { currentMember, getMantra } from "../lib/members/server";
 
 export const prerender = false;
@@ -17,13 +16,6 @@ const overview =
 ---
 
 <MemberLayout title={t.mantra.title} wide>
-  {
-    isChinese && (
-      <p class="type-body -mt-4 mb-10" lang="en">
-        {en.mantra.title}
-      </p>
-    )
-  }
   {
     overview ? (
       <MantraCounter client:load initial={overview} name={member.name} />
