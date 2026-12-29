@@ -51,6 +51,8 @@ const poster = await getImage({ src: posterFile, format: "webp" });
 </film-list>
 
 <style>
+  /* Chrome on the iPhone shakes the player by 1 or 2 pixels during the scroll.
+     This is accepted; Safari does not do it. */
   .player {
     position: sticky;
     top: 0;
@@ -91,35 +93,6 @@ const poster = await getImage({ src: posterFile, format: "webp" });
       scroll-margin-top: 0;
     }
   }
-  /* Chrome on the iPhone shakes a sticky element while the page scrolls. There,
-     the player and the list together fill the screen, and only the list scrolls. */
-  .own-scroll .films {
-    display: flex;
-    flex-direction: column;
-    height: 100svh;
-  }
-  .own-scroll .player {
-    position: static;
-    flex: none;
-  }
-  .own-scroll .list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    align-content: start;
-  }
-  @media (orientation: landscape) and (max-height: 500px) {
-    .own-scroll .films {
-      flex-direction: row;
-      gap: 1.5rem;
-    }
-    .own-scroll .player {
-      flex: 1;
-    }
-    .own-scroll .list {
-      height: 100%;
-    }
-  }
 </style>
 
 <script>
@@ -129,7 +102,6 @@ const poster = await getImage({ src: posterFile, format: "webp" });
       const video = this.querySelector("video");
       const current = this.querySelector<HTMLElement>("[data-current]");
       if (!video || !current) return;
-      this.classList.toggle("own-scroll", navigator.userAgent.includes("CriOS"));
 
       const links = [...this.querySelectorAll<HTMLAnchorElement>("a[data-title]")];
       links.forEach((link, index) =>
