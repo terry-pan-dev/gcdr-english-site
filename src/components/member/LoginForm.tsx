@@ -105,7 +105,7 @@ export function LoginForm({ register = false, next }: Props) {
     >
       {step === "email" && (
         <>
-          {register && (
+          {register ? (
             <Field
               id="name"
               label={text.name}
@@ -115,6 +115,17 @@ export function LoginForm({ register = false, next }: Props) {
               required
               disabled={busy}
             />
+          ) : (
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold">{text.useEmail}</h2>
+              <p>{text.emailLogin.intro}</p>
+              <ol className="list-decimal pl-6 space-y-1 marker:font-semibold">
+                {text.emailLogin.steps.map((step) => (
+                  <li key={step}>{fill(step, { button: text.sendEmail })}</li>
+                ))}
+              </ol>
+              <p>{text.emailLogin.code}</p>
+            </section>
           )}
           {emailField}
           <ErrorText>{error}</ErrorText>
@@ -122,9 +133,21 @@ export function LoginForm({ register = false, next }: Props) {
             {busy ? text.sending : register ? text.toRegister : text.sendEmail}
           </SubmitButton>
           {!register && (
-            <TextButton disabled={busy} onClick={() => show("password")}>
-              {text.usePassword}
-            </TextButton>
+            <>
+              <section className="space-y-2 pl-4 border-l-2 border-[var(--accent)]">
+                <h2 className="font-semibold">
+                  {text.emailLogin.previousMembers}
+                </h2>
+                <p>{text.emailLogin.previousLogin}</p>
+                <p>
+                  <strong>{text.emailLogin.noPassword}</strong>{" "}
+                  {text.emailLogin.optional}
+                </p>
+              </section>
+              <TextButton disabled={busy} onClick={() => show("password")}>
+                {text.usePassword}
+              </TextButton>
+            </>
           )}
         </>
       )}
