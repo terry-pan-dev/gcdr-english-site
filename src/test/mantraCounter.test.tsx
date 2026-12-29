@@ -35,4 +35,16 @@ describe("the form of 大悲咒共修", () => {
     render(<MantraCounter initial={{ ...overview, auto }} name="Ann" />);
     expect(daily().value).toBe("108");
   });
+
+  it("marks the row of the member, and has a link to it", () => {
+    const row = { today: 1, total: 2, since: "2026-12-01" };
+    const people = [
+      { ...row, id: "b", name: "Ben" },
+      { ...row, id: "a", name: "Ann" },
+    ];
+    render(<MantraCounter initial={{ ...overview, people }} name="Ann" />);
+    const link = screen.getByRole("link", { name: t.mantra.findName });
+    const marked = document.querySelector(link.getAttribute("href")!);
+    expect(marked).toHaveTextContent("Ann (you)");
+  });
 });

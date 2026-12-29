@@ -107,11 +107,12 @@ describe("mantra service", () => {
   });
 
   it("refuses numbers and dates that are not correct", async () => {
-    for (const count of [-1, 1.5, 10_001, "5", null, undefined, NaN]) {
+    for (const count of [-1, 1.5, 1_001, "5", null, undefined, NaN]) {
       await expect(mantra.report(member("a"), { count })).rejects.toThrow(
         "count",
       );
     }
+    await mantra.report(member("a"), { count: 1_000 });
     for (const until of ["2026-12-29", "2026-13-01", 5]) {
       await expect(
         mantra.setAuto(member("a"), { daily: 1, until, zone }),

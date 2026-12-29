@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { fill, t } from "../../i18n";
+import { MAX_COUNT } from "../../lib/members/mantra";
 import type { MemberOverview } from "../../lib/members/mantra-service";
 import { callApi } from "./api";
 import { ErrorText, Field, SubmitButton, TextButton } from "./fields";
@@ -10,6 +11,7 @@ const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 type Way = "report" | "auto";
 const WAYS: Way[] = ["report", "auto"];
+const OWN_ROW = "my-count";
 const text = t.mantra;
 const visibleIf = (isVisible: boolean) =>
   isVisible ? undefined : ({ visibility: "hidden" } as const);
@@ -98,6 +100,14 @@ export function MantraCounter({
             today: format(own?.today ?? 0),
             total: format(own?.total ?? 0),
           })}
+          {own && (
+            <a
+              href={`#${OWN_ROW}`}
+              className="block py-2 underline underline-offset-4"
+            >
+              {text.findName}
+            </a>
+          )}
         </p>
         <fieldset disabled={busy} className="mb-6">
           <legend className="sr-only">{text.choose}</legend>
@@ -142,7 +152,7 @@ export function MantraCounter({
               type="number"
               inputMode="numeric"
               min={0}
-              max={10_000}
+              max={MAX_COUNT}
               step={1}
               required
               disabled={busy}
@@ -175,7 +185,7 @@ export function MantraCounter({
               type="number"
               inputMode="numeric"
               min={1}
-              max={10_000}
+              max={MAX_COUNT}
               step={1}
               defaultValue={data.auto?.daily}
               required
@@ -221,11 +231,11 @@ export function MantraCounter({
           <table className="w-full text-left">
             <thead className="text-sm border-b border-[var(--border)]">
               <tr>
-                <th className="py-3 pr-3 font-medium">{text.name}</th>
+                <th className="py-3 px-3 font-medium">{text.name}</th>
                 <th className="py-3 px-3 font-medium text-right">
                   {text.today}
                 </th>
-                <th className="py-3 pl-3 font-medium text-right">{text.sum}</th>
+                <th className="py-3 px-3 font-medium text-right">{text.sum}</th>
                 <th className="py-3 pl-8 font-medium hidden sm:table-cell">
                   {text.since}
                 </th>
@@ -238,16 +248,17 @@ export function MantraCounter({
               {data.people.map((person) => (
                 <tr
                   key={person.id}
-                  className={`border-b border-[var(--border)] ${person.id === data.id ? "bg-[var(--card)]" : ""}`}
+                  id={person === own ? OWN_ROW : undefined}
+                  className={`border-b border-[var(--border)] ${person === own ? "scroll-mt-40 font-semibold bg-[color-mix(in_srgb,var(--accent)_25%,transparent)] shadow-[inset_4px_0_0_var(--accent)]" : ""}`}
                 >
-                  <td className="py-3 pr-3 break-words">
+                  <td className="py-3 px-3 break-words">
                     {person.name}
-                    {person.id === data.id && text.you}
+                    {person === own && text.you}
                   </td>
                   <td className="py-3 px-3 text-right">
                     {format(person.today)}
                   </td>
-                  <td className="py-3 pl-3 text-right">
+                  <td className="py-3 px-3 text-right">
                     {format(person.total)}
                   </td>
                   <td className="py-3 pl-8 hidden sm:table-cell">
