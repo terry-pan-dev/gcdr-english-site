@@ -164,3 +164,56 @@ it("remembers section ticks separately for each mantra and allows unchecking", (
     render(<MantraPractice />).getByLabelText("Lines 1–6 memorised"),
   ).not.toBeChecked();
 });
+
+it.each(["full", "lines"])(
+  "shows the Master Hua reminder only when selected in %s mode",
+  (mode) => {
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    localStorage.setItem("mantra-selected", "greatCompassion");
+    localStorage.setItem("practice-mode", mode);
+    const { container, getByLabelText, queryByText } = render(
+      <MantraPractice />,
+    );
+    const audio = container.querySelector("audio")!;
+    const reminder = /Please listen to Venerable Master Hua/;
+    expect(queryByText(reminder)).toBeNull();
+    fireEvent.click(getByLabelText("Master Hua"));
+    if (mode === "full")
+      expect(audio.src).toContain("great_compassion_mantra_Master_Hua.mp3");
+    expect(queryByText(reminder)).toBeInTheDocument();
+    fireEvent.click(getByLabelText("CTTB"));
+    expect(audio.src).toContain("great_compassion_mantra_HQ.mp3");
+    expect(queryByText(reminder)).toBeNull();
+  },
+);
+
+it.each([1, 0.75, 0.5])("skips the Master Hua lead-in at %sx", (speed) => {
+  localStorage.setItem("mantra-selected", "greatCompassion");
+  localStorage.setItem("practice-full-recording", "master-hua");
+  localStorage.setItem("mantra-speed", String(speed));
+  const { container } = render(<MantraPractice />);
+  const audio = container.querySelector("audio")!;
+  Object.defineProperties(audio, {
+    readyState: { value: 1 },
+    duration: { value: 300 / speed },
+  });
+  fireEvent.loadedMetadata(audio);
+  expect(audio.currentTime).toBeCloseTo(5.35 / speed);
+  audio.currentTime = audio.duration;
+  fireEvent.ended(audio);
+  expect(audio.currentTime).toBeCloseTo(5.35 / speed);
+});
+
+it("lists Pinyin first and remembers a visitor's Recitation choice", () => {
+  const first = render(<MantraPractice />);
+  const pinyin = first.getByLabelText("Pinyin");
+  const recitation = first.getByLabelText("Recitation");
+  expect(pinyin).toBeChecked();
+  expect(
+    pinyin.compareDocumentPosition(recitation) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  fireEvent.click(recitation);
+  first.unmount();
+  expect(render(<MantraPractice />).getByLabelText("Recitation")).toBeChecked();
+});
