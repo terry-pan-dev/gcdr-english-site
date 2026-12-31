@@ -1,0 +1,124 @@
+---
+import { PhotoViewer } from "../components/Gallery";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { responsiveImage } from "../lib/responsive-image";
+import { formatLongDateRange, getEvent, getToday, isPast } from "../data/events";
+import { t, isChinese } from "../i18n";
+import { local, items } from "../data/guan-yin-hall";
+import outside from "../assets/guan-yin-hall/GuanYinHallOutside.jpg";
+import overview from "../assets/guan-yin-hall/GuanYinHallOverview.jpg";
+import inside from "../assets/guan-yin-hall/GuanYinHallInside.webp";
+import ceiling from "../assets/guan-yin-hall/GuanYinHallCeiling.jpg";
+import rest from "../assets/guan-yin-hall/GuanYinHallRest.webp";
+import altar from "../assets/guan-yin-hall/GuanYinHallAlter.jpg";
+import poem from "../assets/guan-yin-hall/GuanYinHallPoem.webp";
+import residence from "../assets/guan-yin-hall/WomensAccommodation.webp";
+
+const ceremony = getEvent("guan-yin-hall-ground-breaking-2027");
+const title = t.nav.guanYinHall;
+const description = local("Explore the proposed Guan Yin Hall at Gold Coast Dharma Realm and find out how to support its construction.", "了解金岸法界新觀音殿的設計及護持建殿的方式。");
+const renderings = await Promise.all([
+  { photo: overview, caption: local("Guan Yin Hall and its grounds", "觀音殿外觀全景") },
+  { photo: outside, caption: local("Entrance to Guan Yin Hall", "觀音殿入口") },
+  { photo: inside, caption: local("Inside Guan Yin Hall", "觀音殿內部") },
+  { photo: ceiling, caption: local("The golden “Om” beneath the skylight", "天窗下的金色「唵」字") },
+  { photo: rest, caption: local("Forecourt and terraced seating", "前庭與階梯式座席") },
+  { photo: altar, caption: local("Guan Yin image and altar", "觀世音菩薩聖像與佛壇") },
+  { photo: poem, caption: local("The “White Universe” bronze wall in the forecourt", "前庭的「宇宙白」銅雕牆") },
+  { photo: residence, caption: local("Women’s residence", "女眾寮房外觀") },
+].map(async ({photo, caption}) => ({
+  image: await responsiveImage(photo),
+  full: photo.src,
+  caption,
+})));
+const gallery = renderings.filter(({full}) => full !== residence.src);
+const hero = gallery.find(({full}) => full === inside.src)!;
+const accommodation = renderings.find(({full}) => full === residence.src)!;
+const textWidth = "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8";
+const mediaWidth = "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8";
+const wideSizes = "(min-width: 1152px) 1088px, 100vw";
+const photos = renderings.map(({image, full, caption}) => ({
+  src: full, thumbnail: image.src, width: image.width, height: image.height, alt: caption,
+}));
+const number = new Intl.NumberFormat("en-AU");
+---
+
+<BaseLayout title={`${title} - ${t.site.name}`} description={description} theme="light">
+  <main class="pt-12 pb-20">
+    <div class={textWidth}>
+      <h1 class="type-page-title mb-8" style="margin-left: 0">{title}</h1>
+    </div>
+    <div class={mediaWidth}>
+      <div class="gallery-hero-photo">
+        <img {...hero.image} sizes={wideSizes} alt={hero.caption} fetchpriority="high" />
+      </div>
+    </div>
+    <div class={textWidth}>
+      <section class="mt-12">
+        <h2 class="type-section-title mb-4">{ceremony.title}</h2>
+        <div class="type-body">
+          <p>{local("Thank you for your continued care and support of Gold Coast Dharma Realm.", "感謝您一直以來對金岸法界的關心與護持。")}</p>
+          {!isPast(ceremony, getToday()) && <p class="mt-3">{local("We will soon break ground for the new Guan Yin Hall, and we warmly invite you to join us for the ceremony.", "金岸法界新觀音殿即將動土，誠摯邀請您蒞臨參加動土典禮。")}</p>}
+          <time datetime={ceremony.start} class="block font-semibold mt-5">{formatLongDateRange(ceremony)}</time>
+          <p>{ceremony.time} {local("(Queensland time, AEST)", "（昆士蘭時間，AEST）")}</p>
+          <p class="mt-3">{t.site.name}<br />106 Bonogin Road, Bonogin QLD 4213, Australia</p>
+        </div>
+      </section>
+      <section id="support" class="mt-12">
+        <h2 class="type-section-title">{local("Support Guan Yin Hall", "護持觀音殿")}</h2>
+        <p class="type-body mt-4">{local("The donation items and amounts are listed below. To make a donation or find out more, please contact us at ", "功德項目及認捐金額詳列如下。如欲隨喜護持或了解詳情，請電郵至 ")}<a class="type-link" href="mailto:gcdr.australia@gmail.com">gcdr.australia@gmail.com</a>{local(".", "。")}</p>
+        <details class="mt-6 border-y border-stone-300">
+          <summary class="cursor-pointer font-semibold py-4">{local("Donation items and amounts (AUD)", "功德項目及金額（澳元）")}</summary>
+          <table class="w-full text-sm sm:text-base">
+            <thead class="bg-stone-100"><tr>
+              <th class="text-left">{local("Item", "項目")}</th>
+              <th>{local("Total quantity", "總數")}</th>
+              <th>{local("Donation (AUD)", "認捐金額（澳元）")}</th>
+            </tr></thead>
+            <tbody>{items.map(([name, quantity, amount, unit]) => (
+              <tr class="border-t border-stone-200">
+                <th scope="row" class="text-left font-normal">{name}</th>
+                <td>{number.format(quantity)}{isChinese ? unit : unit === "份" ? " shares" : ""}</td>
+                <td>${number.format(amount)} {local(unit === "份" ? "per share" : unit === "套" || unit === "組" ? "per set" : "each", "／" + unit)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </details>
+      </section>
+    </div>
+    <PhotoViewer client:load photos={photos} title={title}>
+      <section class="mt-14">
+        <div class={textWidth}>
+          <h2 class="type-section-title mb-6">{local("Design renderings", "設計效果圖")}</h2>
+        </div>
+        <div class:list={[mediaWidth, "grid sm:grid-cols-2 gap-6"]}>
+          {gallery.map(({image, full, caption}, index) => (
+            <figure class:list={[index === 0 && "sm:col-span-2"]}>
+              <a href={full} class="relative block cursor-zoom-in" aria-haspopup="dialog">
+                <img {...image} loading="lazy" sizes={index === 0 ? wideSizes : "(min-width: 1152px) 532px, (min-width: 640px) 50vw, 100vw"} alt={caption} class="w-full rounded-[2px]" />
+              </a>
+              <figcaption class="mt-2 text-[var(--medium-foreground)]">{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section class="mt-14">
+        <div class={textWidth}>
+          <h2 class="type-section-title">{local("Women’s residence", "女眾寮房")}</h2>
+          <p class="type-body mt-4 mb-6">{local("The new women’s residence is part of the same building project as Guan Yin Hall. This rendering shows the proposed residence and surrounding gardens.", "新女眾寮房與觀音殿同屬一項建設工程。下圖展示女眾寮房的外觀及周邊庭園設計。")}</p>
+        </div>
+        <div class={mediaWidth}>
+          <a href={accommodation.full} class="relative block cursor-zoom-in" aria-haspopup="dialog">
+            <img {...accommodation.image} loading="lazy" sizes={wideSizes} alt={accommodation.caption} class="w-full rounded-[2px]" />
+          </a>
+        </div>
+      </section>
+      <p class:list={[textWidth, "mt-8 text-sm italic text-[var(--muted-foreground)]"]}>{local("Renderings are indicative only. The final designs may differ.", "效果圖僅供參考，各項最終設計可能有所調整。")}</p>
+    </PhotoViewer>
+  </main>
+</BaseLayout>
+
+<style>
+  th, td { padding: 0.75rem 0.4rem; text-align: right; }
+  th:first-child { text-align: left; }
+</style>

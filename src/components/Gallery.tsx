@@ -427,3 +427,45 @@ function Lightbox({
     </dialog>
   );
 }
+
+// Enhance links to full-size photos, keeping them usable before hydration.
+export function PhotoViewer({
+  photos,
+  title,
+  children,
+}: {
+  photos: Photo[];
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [index, setIndex] = useState<number | null>(null);
+  return (
+    <div
+      onClick={(event) => {
+        if (
+          event.button !== 0 ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey ||
+          !(event.target instanceof Element)
+        )
+          return;
+        const href = event.target.closest("a")?.getAttribute("href");
+        const match = photos.findIndex((photo) => photo.src === href);
+        if (match < 0) return;
+        event.preventDefault();
+        setIndex(match);
+      }}
+    >
+      {children}
+      {index !== null && (
+        <Lightbox
+          session={{ photos, index, title }}
+          onClose={() => setIndex(null)}
+          onChange={setIndex}
+        />
+      )}
+    </div>
+  );
+}

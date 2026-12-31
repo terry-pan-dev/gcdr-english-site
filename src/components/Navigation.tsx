@@ -218,6 +218,7 @@ export function Navigation() {
       submenu: [
         { name: t.nav.gcdr, href: "/about" },
         ...(isChinese ? [{ name: t.nav.buildings, href: "/about-gcdr" }] : []),
+        { name: t.nav.guanYinHall, href: "/guan-yin-hall" },
         { name: t.nav.teachers, href: "/dharma-masters" },
         //{ name: "Gallery", href: "/gallery" },
         { name: t.nav.volunteering, href: "/volunteering" },

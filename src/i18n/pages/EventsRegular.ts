@@ -19,6 +19,9 @@ export default {
   "9:30 – 10:30 AM": "上午 9:30 – 10:30",
   "Dharma Talk by Dharma Master Jin Fu": "近賦法師講法",
   "Chinese with English translation": "中文講法，英文翻譯",
+  "On pause": "暫停",
+  "Talks will resume when Rev. Heng Sure returns from his travels.":
+    "待恒實法師外出歸來後恢復講法。",
   "Library Dharma Talk": "圖書館講法",
   "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn":
     "全年線上舉行 · 恒實法師在金岸期間（通常是當地春季中至秋季中）也有現場講座",

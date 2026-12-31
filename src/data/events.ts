@@ -94,7 +94,7 @@ const schedule: ScheduleEvent[] = [
     start: "2026-05-02",
     end: "2026-05-09",
     title: "Emperor Liang Jeweled Repentance",
-    zoomLink: "https://zoom.us/j/127598942",
+    zoomLink: "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
     sessions: [
       { time: "8:00 – 10:15 AM", label: "Emperor Liang Jeweled Repentance" },
       {
@@ -115,7 +115,7 @@ const schedule: ScheduleEvent[] = [
     start: "2026-05-11",
     end: "2026-05-17",
     title: "Shurangama Mantra Recitation Retreat",
-    zoomLink: "https://zoom.us/j/127598942",
+    zoomLink: "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
   },
   {
     id: "buddha-birthday-2026",
@@ -162,7 +162,7 @@ const schedule: ScheduleEvent[] = [
     end: "2026-10-31",
     title: "Guan Yin Recitation Retreat (English)",
     note: "Evening sessions (7:00 – 8:30 PM, 25 – 30 October) are broadcast online.",
-    zoomLink: "https://drba-org.zoom.us/j/127598942",
+    zoomLink: "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
     href: "/events/2026/guan-yin-english",
   },
   {
@@ -226,6 +226,7 @@ const schedule: ScheduleEvent[] = [
     start: "2027-04-18",
     time: "8:00 – 10:00 AM",
     title: "Ground Breaking Ceremony of Guan Yin Hall",
+    href: "/guan-yin-hall",
   },
   {
     id: "emperor-liang-2027",

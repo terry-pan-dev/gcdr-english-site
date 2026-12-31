@@ -16,6 +16,7 @@ export const zh: Messages = {
     about: "道場簡介",
     gcdr: "金岸法界",
     buildings: "關於金岸",
+    guanYinHall: "觀音殿",
     allPosts: "文章匯總",
     mantraGroup: "大悲咒共修",
     member: "會員",

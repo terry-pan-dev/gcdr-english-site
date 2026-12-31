@@ -18,7 +18,7 @@ const event = getEvent("shurangama-12-hour-2027");
 // so they live here. Confirm them each year.
 const BELL_TOWER_HOURS = tr("8:00 am – 3:00 pm");
 
-const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
+const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1";
 const MANTRA_HREF = "/shurangama-mantra";
 const PLAQUE_EMAIL = "gcdrpaiwei@gmail.com";
 
