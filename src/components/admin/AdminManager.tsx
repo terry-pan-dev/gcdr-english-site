@@ -112,6 +112,8 @@ export function AdminManager() {
     toast.success(isSetUp(admin) ? "Admin removed" : "Invitation cancelled");
   };
 
+  const reviewer = admins?.find((admin) => admin.isReviewer);
+
   return (
     <>
       <div className="border-b bg-background h-16 flex items-center justify-between px-4 shrink-0">
@@ -141,13 +143,21 @@ export function AdminManager() {
           <p className="text-muted-foreground">Loading admins...</p>
         )}
 
-        {admins && !admins.some((admin) => admin.isReviewer) && (
-          <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            The site approves most new members automatically. Nobody gets an
-            email when a new member must wait for an approval. Select one admin
-            with "Assign registrations".
-          </p>
-        )}
+        {admins &&
+          (reviewer ? (
+            <p className="text-sm text-muted-foreground">
+              Most new members can start immediately. When the site is not sure
+              about a person, {reviewer.email} gets an email to approve or
+              refuse that person in "Members".
+            </p>
+          ) : (
+            <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Most new members can start immediately. When the site is not sure
+              about a person, an admin must approve that person in "Members",
+              but nobody gets an email about it now. Press "Email this admin
+              about approvals" for the admin who must do this work.
+            </p>
+          ))}
 
         {admins && (
           <Card>
@@ -174,7 +184,7 @@ export function AdminManager() {
                       </Badge>
                       {admin.isReviewer && (
                         <span className="block text-xs text-slate-500">
-                          Handles registrations
+                          Gets emails about approvals
                         </span>
                       )}
                     </TableCell>
@@ -192,8 +202,8 @@ export function AdminManager() {
                             onClick={() => void selectReviewer(admin)}
                           >
                             {admin.isReviewer
-                              ? "Stop registrations"
-                              : "Assign registrations"}
+                              ? "Stop approval emails"
+                              : "Email this admin about approvals"}
                           </Button>
                         )}
                         {!isSetUp(admin) && (
