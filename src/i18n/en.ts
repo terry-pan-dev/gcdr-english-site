@@ -14,6 +14,7 @@ export const en = {
     about: "About",
     gcdr: "GCDR",
     buildings: "The Buildings of GCDR",
+    guanYinHall: "Guan Yin Hall",
     allPosts: "All Posts",
     mantraGroup: "Great Compassion Mantra",
     member: "Members",

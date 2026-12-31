@@ -42,7 +42,8 @@ const schedule = [
 const REGISTRATION_HREF =
   "https://docs.google.com/forms/d/e/1FAIpQLSdrHSiZ6_yg5DUcLdeaQp3FeyeP15Iw0OqtQyyUm0IT6aS2xQ/viewform";
 const DAY_REGISTRATION_HREF = "https://forms.gle/XD31bh2NRgfq4zf98";
-const ZOOM_HREF = "https://drba-org.zoom.us/j/127598942";
+const ZOOM_HREF =
+  "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1";
 const PLAQUE_EMAIL = "gcdrpaiwei@gmail.com";
 
 // Paste the YouTube video ID of Heng Yang Shi's talk from last year's retreat

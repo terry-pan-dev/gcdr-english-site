@@ -453,7 +453,7 @@ export function GuanYinEnglish2026() {
 
             <p>
               <a
-                href="https://drba-org.zoom.us/j/127598942"
+                href="https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="type-link"

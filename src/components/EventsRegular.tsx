@@ -7,6 +7,8 @@ import zh from "@/i18n/pages/EventsRegular";
 
 const { tr, rich } = pageText(isChinese ? zh : {});
 
+const libraryTalkPaused = true;
+
 function addToCalLink({
   title,
   start,
@@ -446,7 +448,7 @@ export function EventsRegular() {
                   }}
                 >
                   <a
-                    href="https://zoom.us/j/127598942"
+                    href="https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
@@ -464,8 +466,9 @@ export function EventsRegular() {
                         start: formatEventDateTime(saturday, 8, 0),
                         end: formatEventDateTime(saturday, 9, 30),
                         details:
-                          "Rotates weekly: 1st Sat Avatamsaka Repentance, 2nd Sat Universal Door Chapter, 3rd Sat Pure Land Repentance, 4th Sat Earth Store Repentance, 5th Sat announced separately.\nConducted in Chinese.\nhttps://zoom.us/j/127598942",
-                        location: "https://zoom.us/j/127598942",
+                          "Rotates weekly: 1st Sat Avatamsaka Repentance, 2nd Sat Universal Door Chapter, 3rd Sat Pure Land Repentance, 4th Sat Earth Store Repentance, 5th Sat announced separately.\nConducted in Chinese.\nhttps://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
+                        location:
+                          "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
                         recurring: true,
                       })}
                     />
@@ -519,7 +522,14 @@ export function EventsRegular() {
                 borderBottom: "0.5px solid var(--border)",
               }}
             >
-              <h4 className="type-item-title">{tr("Library Dharma Talk")}</h4>
+              <h4 className="type-item-title flex flex-wrap items-center gap-x-3 gap-y-1">
+                {tr("Library Dharma Talk")}
+                {libraryTalkPaused && (
+                  <span className="whitespace-nowrap rounded bg-[#efe3d3] px-2 py-1 text-sm font-medium text-[#714b2c]">
+                    {tr("On pause")}
+                  </span>
+                )}
+              </h4>
 
               <p
                 className="type-body"
@@ -530,9 +540,11 @@ export function EventsRegular() {
                   marginBottom: "0.75rem",
                 }}
               >
-                {tr(
-                  "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn",
-                )}
+                {libraryTalkPaused
+                  ? tr("Talks will resume at a later date")
+                  : tr(
+                      "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn",
+                    )}
               </p>
 
               <div
@@ -552,40 +564,42 @@ export function EventsRegular() {
                   </em>
                 </p>
 
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                    marginTop: "0.5rem",
-                  }}
-                >
-                  <a
-                    href="https://zoom.us/j/96191533015?pwd=291853"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-link"
+                {!libraryTalkPaused && (
+                  <span
                     style={{
-                      fontSize: "0.9rem",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                      marginTop: "0.5rem",
                     }}
                   >
-                    {tr("Join via Zoom →")}
-                  </a>
+                    <a
+                      href="https://zoom.us/j/96191533015?pwd=291853"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="type-link"
+                      style={{
+                        fontSize: "0.9rem",
+                      }}
+                    >
+                      {tr("Join via Zoom →")}
+                    </a>
 
-                  {saturday && (
-                    <CalLink
-                      href={addToCalLink({
-                        title: "Library Dharma Talk — Rev. Heng Sure",
-                        start: formatEventDateTime(saturday, 12, 30),
-                        end: formatEventDateTime(saturday, 13, 30),
-                        details:
-                          "Dharma talk by Rev. Heng Sure on A Pictorial Biography of the Venerable Master Hsu Yun.\nChinese with English translation.\nOnline year-round, with in-person attendance when Rev. Heng Sure is at Gold Coast Dharma Realm.\nhttps://zoom.us/j/96191533015?pwd=291853",
-                        location: "https://zoom.us/j/96191533015?pwd=291853",
-                        recurring: true,
-                      })}
-                    />
-                  )}
-                </span>
+                    {saturday && (
+                      <CalLink
+                        href={addToCalLink({
+                          title: "Library Dharma Talk — Rev. Heng Sure",
+                          start: formatEventDateTime(saturday, 12, 30),
+                          end: formatEventDateTime(saturday, 13, 30),
+                          details:
+                            "Dharma talk by Rev. Heng Sure on A Pictorial Biography of the Venerable Master Hsu Yun.\nChinese with English translation.\nOnline year-round, with in-person attendance when Rev. Heng Sure is at Gold Coast Dharma Realm.\nhttps://zoom.us/j/96191533015?pwd=291853",
+                          location: "https://zoom.us/j/96191533015?pwd=291853",
+                          recurring: true,
+                        })}
+                      />
+                    )}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -645,7 +659,7 @@ export function EventsRegular() {
                   }}
                 >
                   <a
-                    href="https://zoom.us/j/127598942"
+                    href="https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="type-link"
@@ -663,8 +677,9 @@ export function EventsRegular() {
                         start: formatEventDateTime(saturday, 13, 45),
                         end: formatEventDateTime(saturday, 15, 0),
                         details:
-                          "Shurangama Mantra Recitation & Transference of Merits\nhttps://zoom.us/j/127598942",
-                        location: "https://zoom.us/j/127598942",
+                          "Shurangama Mantra Recitation & Transference of Merits\nhttps://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
+                        location:
+                          "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
                         recurring: true,
                       })}
                     />
