@@ -95,7 +95,7 @@ function MapIcon() {
 }
 
 const lunchDeadline = tr(
-  "Please register for lunch before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.",
+  "Please register before 1 pm on 31 December. After that, a limited number of places will be available until 9 pm or until filled.",
 );
 
 function EventButton({ lunch = false }: { lunch?: boolean }) {
@@ -423,10 +423,6 @@ export function NewYearShurangama() {
             {tr("Join Us")}
           </h2>
 
-          <p className="type-body" style={{ color: "var(--foreground)" }}>
-            {tr("Join us at Gold Coast Dharma Realm, in person or online.")}
-          </p>
-
           <p
             className="type-body"
             style={{
@@ -463,30 +459,68 @@ export function NewYearShurangama() {
             </p>
 
             <p>
-              {tr(
-                "Day visitors joining all or part of the recitation are welcome to stay for lunch. ",
-              )}
-              {newYearLunchEndpoint && lunchDeadline}
+              <a href="/day-attendee-guide" className="type-link">
+                {tr("Day Attendee Guide")} →
+              </a>
             </p>
-            <div className="flex flex-wrap items-center gap-4">
-              {newYearLunchEndpoint ? (
-                <>
-                  <EventButton lunch />
-                  <a href="/register/new-year-lunch/" className="type-link">
-                    {tr("Check your booking")}
-                  </a>
-                </>
-              ) : (
-                tr("The lunch registration form will be available here soon.")
-              )}
+
+            <div
+              className="space-y-3 border-t pt-6"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <h4
+                className="font-semibold"
+                style={{ color: "var(--heading-foreground)" }}
+              >
+                {tr("Lunch")}
+              </h4>
+              <p>
+                {tr(
+                  "Whether you join us for all or part of the recitation, you’re welcome to stay for lunch.",
+                )}
+              </p>
+              {newYearLunchEndpoint && <p>{lunchDeadline}</p>}
+              <div className="flex flex-wrap items-center gap-4">
+                {newYearLunchEndpoint ? (
+                  <>
+                    <EventButton lunch />
+                    <a href="/register/new-year-lunch/" className="type-link">
+                      {tr("Check your booking")}
+                    </a>
+                  </>
+                ) : (
+                  tr("The lunch registration form will be available here soon.")
+                )}
+              </div>
             </div>
 
-            <p>
-              {rich(
-                "For more about attending for the day, see the <0>Day Attendee Guide</0>.",
-                <a href="/day-attendee-guide" className="type-link" />,
-              )}
-            </p>
+            <div
+              className="space-y-2 border-t pt-6"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <h4
+                className="font-semibold"
+                style={{ color: "var(--heading-foreground)" }}
+              >
+                {tr("Photography and filming")}
+              </h4>
+              <p>
+                {tr(
+                  "The ceremony will be livestreamed on Zoom, and there may be some photography and filming throughout the day. You may appear in the livestream or in photos and videos shared on our social media channels.",
+                )}
+              </p>
+              <details className="space-y-3">
+                <summary className="type-link cursor-pointer">
+                  {tr("More details")}
+                </summary>
+                <p>
+                  {tr(
+                    "The camera will be focused on the ceremony, but some attendees may be visible in the background. If you’d prefer to stay out of view, please keep the camera’s position in mind when choosing where to sit. You’re also welcome to speak to one of our volunteers or let anyone taking photos or videos know that you’d prefer not to be included.",
+                  )}
+                </p>
+                <p>{tr("Thank you for your understanding.")}</p>
+              </details>
+            </div>
           </div>
 
           <h3
@@ -501,7 +535,7 @@ export function NewYearShurangama() {
           </h3>
 
           <p className="type-body" style={{ color: "var(--foreground)" }}>
-            {tr("The recitation will be live streamed on Zoom.")}
+            {tr("The recitation will be livestreamed on Zoom.")}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">

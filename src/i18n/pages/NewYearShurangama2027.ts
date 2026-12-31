@@ -1,7 +1,7 @@
 // Chinese text of the page. See src/i18n/page-text.tsx.
 export default {
   "8:00 am – 3:00 pm": "上午 8:00 – 下午 3:00",
-  "Please register for lunch before 1 pm on 31 December. After 1 pm, places are limited. Registration closes when places fill or at 9 pm that evening, whichever comes first.":
+  "Please register before 1 pm on 31 December. After that, a limited number of places will be available until 9 pm or until filled.":
     "請在 12 月 31 日下午 1:00 之前報名午齋。1:00 之後名額有限。名額額滿時或當晚 9:00（以先到者為準），報名截止。",
   "Register for lunch": "報名午齋",
   "Join on Zoom": "以 Zoom 參加",
@@ -32,21 +32,26 @@ export default {
   "To learn more about the mantra, including its background, visit our <0>Shurangama Mantra page</0>.":
     "如要進一步認識楞嚴咒和它的由來，請見<0>楞嚴咒頁面</0>。",
   "Join Us": "歡迎參加",
-  "Join us at Gold Coast Dharma Realm, in person or online.":
-    "歡迎您親臨金岸法界，或線上參加。",
+  Lunch: "午齋",
+  "Photography and filming": "攝影與錄影",
   "Blessings or memorial plaques can be arranged. Please email":
     "可以登記消災或超度牌位，詳情請發電郵至",
   "for details.": "查詢。",
   "In Person": "親臨道場",
   "Everyone is welcome to attend, and there is no charge. The monastery is grateful for the generosity of all those who help sustain its activities.":
     "歡迎所有人參加，全部免費。感謝各方善信慷慨護持道場的活動。",
-  "Day visitors joining all or part of the recitation are welcome to stay for lunch. ":
+  "Whether you join us for all or part of the recitation, you’re welcome to stay for lunch.":
     "參加全部或部分持誦的當日來賓，歡迎留下來用午齋。",
   "Check your booking": "查看您的報名",
   "The lunch registration form will be available here soon.":
     "午齋報名表即將在此開放。",
-  "For more about attending for the day, see the <0>Day Attendee Guide</0>.":
-    "當日參加的詳情，請見<0>當日來賓指南</0>。",
+  "Day Attendee Guide": "當日來賓指南",
+  "The ceremony will be livestreamed on Zoom, and there may be some photography and filming throughout the day. You may appear in the livestream or in photos and videos shared on our social media channels.":
+    "法會將透過 Zoom 直播，活動期間也可能拍照或錄影。您可能會出現在直播畫面中，或出現在我們於社群媒體分享的照片或影片中。",
+  "More details": "更多詳情",
+  "The camera will be focused on the ceremony, but some attendees may be visible in the background. If you’d prefer to stay out of view, please keep the camera’s position in mind when choosing where to sit. You’re also welcome to speak to one of our volunteers or let anyone taking photos or videos know that you’d prefer not to be included.":
+    "直播鏡頭主要拍攝法會過程，但也可能拍到後方的參加者。若您不希望入鏡，選擇座位時請留意鏡頭的位置，也歡迎您向義工或拍照、錄影的人員說明您的意願。",
+  "Thank you for your understanding.": "感謝您的理解。",
   "Joining Online": "線上參加",
-  "The recitation will be live streamed on Zoom.": "持誦將透過 Zoom 直播。",
+  "The recitation will be livestreamed on Zoom.": "持誦將透過 Zoom 直播。",
 };

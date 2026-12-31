@@ -58,11 +58,13 @@ const SHURANGAMA_TRACKS = [
 ] as const;
 
 const SPEED_PRESETS = [0.5, 0.75, 1, 1.25] as const;
+const FOLLOW_ANCHOR = 0.42;
 const MIN_SPEED = 0.45;
 
 const SECTION_BREAKS = [0, 187, 232, 363, 434]; // 0-indexed positions of section starts
 const SECTION_NUMERALS = ["I", "II", "III", "IV", "V"] as const;
 
+const MASTER_HUA_SRC = "/assets/audio/great_compassion_mantra_Master_Hua.mp3";
 const MANTRAS = {
   shurangama: {
     title: tr("Shurangama Mantra"),
@@ -79,9 +81,10 @@ const MANTRAS = {
     tracks: [
       {
         id: "cttb",
-        label: tr("CTTB Recording"),
+        label: tr("CTTB"),
         src: "/assets/audio/great_compassion_mantra_HQ.mp3?v=2",
       },
+      { id: "master-hua", label: tr("Master Hua"), src: MASTER_HUA_SRC },
     ],
   },
 } as const;
@@ -149,15 +152,19 @@ function useAudioPlayer() {
       ) ?? "greatCompassion"
     );
   });
-  const [shurangamaTrackId, setShurangamaTrackId] = useState(() =>
-    localStorage.getItem("mantra-recording") === "hua" ? "hua" : "cttb",
-  );
+  const shurangamaRecording = usePreference("mantra-recording", "cttb");
+  const compassionRecording = usePreference("practice-full-recording", "cttb");
+  const [trackId, saveTrack] =
+    mantraId === "shurangama" ? shurangamaRecording : compassionRecording;
   const tracks: readonly MantraTrack[] = MANTRAS[mantraId].tracks;
   const trackIndex = Math.max(
     0,
-    tracks.findIndex((track) => track.id === shurangamaTrackId),
+    tracks.findIndex((track) => track.id === trackId),
   );
   const track = tracks[trackIndex];
+  // Leave half a second before the first line. Keep bookmarks and line
+  // highlighting in source time, and start the playback clock at zero.
+  const leadIn = track.src === MASTER_HUA_SRC ? masterHuaCuts[0][0] - 0.5 : 0;
   const resumeAfterRecordingChange = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -187,7 +194,7 @@ function useAudioPlayer() {
     if (swap) {
       pendingPosition.current = sameTrack
         ? (pendingPosition.current ?? audio.currentTime * previous.scale)
-        : (bookmarks.current.get(track.src) ?? 0);
+        : Math.max(leadIn, bookmarks.current.get(track.src) ?? 0);
       activeSource.current = { track: track.src, scale };
       resumeAfterRecordingChange.current = false;
       audio.src = url;
@@ -196,7 +203,7 @@ function useAudioPlayer() {
     audio.defaultPlaybackRate = rate;
     audio.playbackRate = rate;
     if (swap && resume) void audio.play().catch(() => {});
-  }, [track.src, speed, scale, rate, url]);
+  }, [track.src, speed, scale, rate, url, leadIn]);
 
   const resetForSourceChange = () => {
     cancelReplay();
@@ -219,20 +226,19 @@ function useAudioPlayer() {
   };
 
   const setTrackIndex = (index: number) => {
-    if (mantraId !== "shurangama" || index === trackIndex) return;
+    if (index === trackIndex) return;
     const nextTrack = tracks[index];
     if (!nextTrack) return;
     resumeAfterRecordingChange.current =
       !!audioRef.current && !audioRef.current.paused;
     resetForSourceChange();
-    setShurangamaTrackId(nextTrack.id);
-    localStorage.setItem("mantra-recording", nextTrack.id);
+    saveTrack(nextTrack.id);
   };
 
   const handleTimeUpdate = () => {
     const audio = audioRef.current;
     if (audio && pendingPosition.current === null) {
-      setCurrentTime(audio.currentTime * scale);
+      setCurrentTime(Math.max(0, audio.currentTime * scale - leadIn));
     }
   };
 
@@ -241,7 +247,7 @@ function useAudioPlayer() {
     if (!audio || audio.readyState < 1 || !Number.isFinite(audio.duration))
       return;
     audio.playbackRate = rate;
-    setDuration(audio.duration * scale);
+    setDuration(Math.max(0, audio.duration * scale - leadIn));
     const position = pendingPosition.current;
     pendingPosition.current = null;
     if (position)
@@ -250,7 +256,7 @@ function useAudioPlayer() {
 
   const handleEnded = () => {
     setIsPlaying(false);
-    if (audioRef.current) audioRef.current.currentTime = 0;
+    if (audioRef.current) audioRef.current.currentTime = leadIn / scale;
     setCurrentTime(0);
   };
 
@@ -267,8 +273,10 @@ function useAudioPlayer() {
 
   const seek = (position: number) => {
     cancelReplay();
-    if (pendingPosition.current !== null) pendingPosition.current = position;
-    else if (audioRef.current) audioRef.current.currentTime = position / scale;
+    const sourceTime = position + leadIn;
+    if (pendingPosition.current !== null) pendingPosition.current = sourceTime;
+    else if (audioRef.current)
+      audioRef.current.currentTime = sourceTime / scale;
     setCurrentTime(position);
   };
 
@@ -326,7 +334,6 @@ function formatTime(t: number) {
 // Original recording seconds, indexed by printed line number minus one.
 // Add reviewed intervals under the matching recording URL.
 type Timing = readonly [start: number, end: number];
-const MASTER_HUA_SRC = "/assets/audio/great_compassion_mantra_Master_Hua.mp3";
 const timings: Record<string, Timing[]> = {
   [SHURANGAMA_TRACKS[0].src]: shurangamaCTTB.map(([a, b]): Timing => [a, b]),
   [SHURANGAMA_TRACKS[1].src]: shurangamaAlternate.map(
@@ -517,8 +524,11 @@ export function MantraPractice() {
     "practice-line-recording",
     "cttb",
   );
-  const masterHua = gc && lineRecording === "master-hua";
-  const lineSrc = masterHua ? MASTER_HUA_SRC : p.tracks[p.trackIndex].src;
+  const recording =
+    gc && study
+      ? (p.tracks.find((track) => track.id === lineRecording) ?? p.tracks[0])
+      : p.tracks[p.trackIndex];
+  const masterHua = recording.src === MASTER_HUA_SRC;
   const credits = tr(
     "The romanised texts and audio recordings are courtesy the Buddhist Text Translation Society and Dharma Realm Buddhist Association.",
   );
@@ -532,7 +542,7 @@ export function MantraPractice() {
   const [savedRepeat, setRepeat] = usePreference("practice-repeat", "1");
   const repeat = savedRepeat === "21" ? "1" : savedRepeat;
   const lines = mantra.lines[script === "phonetic" ? "phonetic" : "pinyin"];
-  const src = study ? lineSrc : p.tracks[p.trackIndex].src;
+  const src = recording.src;
   const [preview, setPreview] = useState<Timing[]>();
   useEffect(() => {
     if (
@@ -556,7 +566,7 @@ export function MantraPractice() {
       );
     }
   }, []);
-  const times = (gc && !study && preview) || timings[src];
+  const times = (gc && !study && !masterHua && preview) || timings[src];
   // The alternate recording ends during line 552. Keep the remaining text
   // readable without inventing intervals for the missing audio.
   const expectedLines = src === SHURANGAMA_TRACKS[1].src ? 552 : lines.length;
@@ -572,7 +582,7 @@ export function MantraPractice() {
   const speed = study ? Number(lineSpeed) : p.speed;
   const setSpeed = (value: number) =>
     study ? saveLineSpeed(String(value)) : p.setSpeed(value);
-  const clip = useClip(lineSrc, Number(lineSpeed));
+  const clip = useClip(src, Number(lineSpeed));
   usePlaybackWakeLock(p.isPlaying || clip.time >= 0);
   const pointerSelection = useRef(false);
   const settings = useRef<HTMLDialogElement>(null);
@@ -666,7 +676,9 @@ export function MantraPractice() {
     if (row)
       box.scrollTo({
         top:
-          i === 0 ? 0 : row.offsetTop - (smooth ? box.clientHeight * 0.32 : 0),
+          i === 0
+            ? 0
+            : row.offsetTop - (smooth ? box.clientHeight * FOLLOW_ANCHOR : 0),
         behavior:
           smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches
             ? "smooth"
@@ -730,11 +742,18 @@ export function MantraPractice() {
           const top =
             rows[left].offsetTop +
             progress * (rows[right].offsetTop - rows[left].offsetTop);
+          // Keep the start of a wrapped line in view until it finishes.
+          // For very tall rows, leave enough room to read the ending.
+          const headroom = Math.min(
+            box.clientHeight * 0.3,
+            box.clientHeight - row.offsetHeight,
+          );
           const target = Math.max(
             0,
             Math.min(
               box.scrollHeight - box.clientHeight,
-              top - box.clientHeight * 0.32,
+              top - box.clientHeight * FOLLOW_ANCHOR,
+              row.offsetTop - headroom,
             ),
           );
           // Retain fractional pixels and ease speed changes between short and long lines.
@@ -1040,7 +1059,7 @@ export function MantraPractice() {
             </div>
           </>
         )}
-        {gc && !study && preview && (
+        {gc && !study && !masterHua && preview && (
           <small>{tr("Draft timings · Local preview")}</small>
         )}
         {clip.error && (
@@ -1293,48 +1312,33 @@ export function MantraPractice() {
               </label>
             </>
           )}
-          {gc && study && (
-            <fieldset>
-              <legend>{tr("Recording")}</legend>
-              <label>
-                <input
-                  type="radio"
-                  name="line-recording"
-                  checked={!masterHua}
-                  onChange={() => setLineRecording("cttb")}
-                />{" "}
-                {tr("CTTB")}
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="line-recording"
-                  checked={masterHua}
-                  onChange={() => setLineRecording("master-hua")}
-                />{" "}
-                {tr("Master Hua")}
-              </label>
-            </fieldset>
-          )}
-          {id === "shurangama" && p.tracks.length > 1 && (
+          {p.tracks.length > 1 && (
             <fieldset>
               <legend>{tr("Recording")}</legend>
               {p.tracks.map((track, index) => (
                 <label key={track.id}>
                   <input
                     type="radio"
-                    name="shurangama-recording"
-                    checked={p.trackIndex === index}
+                    name="recording"
+                    checked={recording.id === track.id}
                     onChange={() => {
                       scrolling.current = false;
                       setManual(false);
                       setPlayingLine(-1);
-                      p.setTrackIndex(index);
+                      if (gc && study) setLineRecording(track.id);
+                      else p.setTrackIndex(index);
                     }}
                   />{" "}
                   {track.label}
                 </label>
               ))}
+              {masterHua && (
+                <small role="status">
+                  {tr(
+                    "Please listen to Venerable Master Hua’s recording attentively for learning. Kindly avoid playing it in the background.",
+                  )}
+                </small>
+              )}
             </fieldset>
           )}
           {isChinese && (
@@ -1352,17 +1356,6 @@ export function MantraPractice() {
             <label>
               <input
                 type="radio"
-                checked={script === "phonetic"}
-                onChange={() => setScript("phonetic")}
-              />{" "}
-              {tr("Recitation")}
-            </label>
-            <p>
-              {tr("A pronunciation guide for readers unfamiliar with Pinyin.")}
-            </p>
-            <label>
-              <input
-                type="radio"
                 checked={script === "pinyin"}
                 onChange={() => setScript("pinyin")}
               />{" "}
@@ -1372,6 +1365,17 @@ export function MantraPractice() {
               {tr(
                 "Standard Mandarin romanisation. Some characters have traditional recitation readings that differ from everyday pronunciation.",
               )}
+            </p>
+            <label>
+              <input
+                type="radio"
+                checked={script === "phonetic"}
+                onChange={() => setScript("phonetic")}
+              />{" "}
+              {tr("Recitation")}
+            </label>
+            <p>
+              {tr("A pronunciation guide for readers unfamiliar with Pinyin.")}
             </p>
           </fieldset>
           <label>

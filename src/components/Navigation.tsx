@@ -229,6 +229,7 @@ export function Navigation() {
       submenu: [
         //{ name: "Introduction to Buddhism", submenu: [] },
         //{ name: "Meditation", submenu: [] },
+        { name: t.nav.mantraPractice, href: "/mantra-practice" },
         {
           name: t.nav.shurangama,
           submenu: [
@@ -237,7 +238,6 @@ export function Navigation() {
             { name: t.nav.shurangamaTalks, href: "/shurangama-talks" },
           ],
         },
-        { name: t.nav.mantraPractice, href: "/mantra-practice" },
         { name: t.nav.resources, href: "/resources" },
       ],
     },

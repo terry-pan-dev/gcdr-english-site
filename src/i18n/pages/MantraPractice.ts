@@ -43,6 +43,8 @@ export default {
   Recording: "錄音",
   CTTB: "萬佛聖城",
   "Master Hua": "宣化上人",
+  "Please listen to Venerable Master Hua’s recording attentively for learning. Kindly avoid playing it in the background.":
+    "請專心聆聽宣化上人的錄音，以利學習。請勿將錄音作為背景音播放。",
   Romanisation: "拼音方式",
   Recitation: "唱誦拼音",
   "A pronunciation guide for readers unfamiliar with Pinyin.":
