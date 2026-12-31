@@ -71,6 +71,31 @@ export function AdminManager() {
     toast.success(`New invitation sent to ${data.email}`);
   };
 
+  const selectReviewer = async (admin: AdminRow) => {
+    const isOn = !admin.isReviewer;
+    setBusyId(admin.id);
+    const { error } = await adminUserApi.selectReviewer(
+      isOn ? admin.id : undefined,
+    );
+    setBusyId(null);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    setAdmins(
+      (rows) =>
+        rows?.map((row) => ({
+          ...row,
+          isReviewer: isOn && row.id === admin.id,
+        })) ?? null,
+    );
+    toast.success(
+      isOn
+        ? `${admin.email} gets the emails about waiting members`
+        : "Nobody gets the emails about waiting members",
+    );
+  };
+
   const remove = async (admin: AdminRow) => {
     const question = isSetUp(admin)
       ? `Remove ${admin.email} from the admins? This person loses the access to the dashboard immediately. You cannot undo this, but you can send a new invitation.`
@@ -86,6 +111,8 @@ export function AdminManager() {
     setAdmins((rows) => rows?.filter((row) => row.id !== admin.id) ?? null);
     toast.success(isSetUp(admin) ? "Admin removed" : "Invitation cancelled");
   };
+
+  const reviewer = admins?.find((admin) => admin.isReviewer);
 
   return (
     <>
@@ -116,6 +143,22 @@ export function AdminManager() {
           <p className="text-muted-foreground">Loading admins...</p>
         )}
 
+        {admins &&
+          (reviewer ? (
+            <p className="text-sm text-muted-foreground">
+              Most new members can start immediately. When the site is not sure
+              about a person, {reviewer.email} gets an email to approve or
+              refuse that person in "Members".
+            </p>
+          ) : (
+            <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Most new members can start immediately. When the site is not sure
+              about a person, an admin must approve that person in "Members",
+              but nobody gets an email about it now. Press "Email manual
+              handler" for the admin who must do this work.
+            </p>
+          ))}
+
         {admins && (
           <Card>
             <Table>
@@ -139,6 +182,11 @@ export function AdminManager() {
                       <Badge className={STATUS[admin.status].color}>
                         {STATUS[admin.status].label}
                       </Badge>
+                      {admin.isReviewer && (
+                        <span className="block text-xs text-slate-500">
+                          Gets emails about approvals
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell>{admin.invitedBy ?? "Added in AWS"}</TableCell>
                     <TableCell>
@@ -146,6 +194,18 @@ export function AdminManager() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
+                        {(admin.status === "active" || admin.isReviewer) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busyId === admin.id}
+                            onClick={() => void selectReviewer(admin)}
+                          >
+                            {admin.isReviewer
+                              ? "Stop approval emails"
+                              : "Email manual handler"}
+                          </Button>
+                        )}
                         {!isSetUp(admin) && (
                           <Button
                             size="sm"

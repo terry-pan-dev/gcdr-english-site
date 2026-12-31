@@ -593,7 +593,14 @@ async function handleMembers(
   body: any,
   admin: string,
 ) {
-  const members = memberAdmin(dynamoStore(process.env.MEMBERS_TABLE!), admin);
+  const store = dynamoStore(process.env.MEMBERS_TABLE!);
+  const members = memberAdmin(store, admin, {
+    sendMail: siteMailer(store),
+    sites: {
+      en: process.env.ENGLISH_SITE_URL!,
+      zh: process.env.CHINESE_SITE_URL!,
+    },
+  });
   const answer = (data: object, statusCode = 200) => ({
     statusCode,
     body: JSON.stringify(data),
@@ -607,7 +614,6 @@ async function handleMembers(
       return answer({ members: await members.list() });
     }
     if (method === "POST" && id === "import") {
-      const store = dynamoStore(process.env.MEMBERS_TABLE!);
       return answer(await importOldSite(store, body, admin));
     }
     if (method === "POST" && !id) return answer(await members.add(body), 201);
@@ -668,6 +674,8 @@ async function handleMantra(
 // POST   /api/admin/admins        invite a person: { email }
 // PUT    /api/admin/admins/:id    send the invitation again
 // DELETE /api/admin/admins/:id    remove the admin or the invitation
+// PUT    /api/admin/admins/reviewer  select who gets the emails about waiting
+//                                 members: { id }, or {} for nobody
 async function handleAdmins(
   method: string,
   id: string | undefined,
@@ -692,6 +700,10 @@ async function handleAdmins(
       return answer({ admins: await admins.list() });
     }
     if (method === "POST" && !id) return answer(await admins.invite(body), 201);
+    if (method === "PUT" && id === "reviewer") {
+      await admins.selectReviewer(body.id);
+      return answer({ message: "Saved" });
+    }
     if (method === "PUT" && id) return answer(await admins.resend(id));
     if (method === "DELETE" && id) {
       await admins.remove(id);

@@ -12,7 +12,7 @@ import { ensureAmplifyConfigured } from "./amplify-config";
 import { shouldShowDebugLogs } from "./env";
 import { isAdminClaims } from "./admin-access";
 import type { AdminRow } from "./admins/service";
-import type { ActivityRow, MemberRow } from "./members/admin";
+import type { ActivityRow, ChangedMember, MemberRow } from "./members/admin";
 import type { ImportInput, ImportResult } from "./members/import";
 import type {
   AdminPersonRow,
@@ -529,6 +529,13 @@ export const adminUserApi = {
   resend: (id: string) =>
     apiRequest<AdminRow>(`/api/admin/admins/${id}`, { method: "PUT" }),
 
+  /** Selects who gets the emails about waiting members. No id: nobody. */
+  selectReviewer: (id?: string) =>
+    apiRequest<{ message: string }>("/api/admin/admins/reviewer", {
+      method: "PUT",
+      body: JSON.stringify({ id }),
+    }),
+
   /** Also cancels an invitation. */
   remove: (id: string) =>
     apiRequest<{ message: string }>(`/api/admin/admins/${id}`, {
@@ -552,7 +559,7 @@ export const memberApi = {
     }),
 
   change: (id: string, changes: Partial<Pick<MemberRow, "status" | "name">>) =>
-    apiRequest<MemberRow>(`/api/admin/members/${id}`, {
+    apiRequest<ChangedMember>(`/api/admin/members/${id}`, {
       method: "PUT",
       body: JSON.stringify(changes),
     }),

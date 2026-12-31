@@ -68,7 +68,7 @@ describe("members", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("creates a pending member only after the link in the email", async () => {
+  it("creates a member only after the link in the email", async () => {
     await send("New@Example.com ", "Test");
     expect(mails[0].to).toBe("new@example.com");
     expect(await store.find("list", "members")).toHaveLength(0);
@@ -76,7 +76,7 @@ describe("members", () => {
     const token = tokenOf(mails[0]);
     const login = await members.loginWithLink(token, visitor);
     expect(login.next).toBe("/guan-yin-mantra");
-    expect(await statusOf(login.token)).toBe("pending");
+    expect(await statusOf(login.token)).toBe("active");
     // One time only
     await expect(members.loginWithLink(token, visitor)).rejects.toThrow("code");
   });
@@ -97,7 +97,7 @@ describe("members", () => {
       "code",
     );
     const login = await members.loginWithCode(request, ` ${code}`, visitor);
-    expect(await statusOf(login.token)).toBe("pending");
+    expect(await statusOf(login.token)).toBe("active");
   });
 
   it("stops after five wrong codes", async () => {

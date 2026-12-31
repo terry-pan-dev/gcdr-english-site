@@ -39,6 +39,13 @@ const STATUS: Record<Status, { label: string; color: string }> = {
   },
 };
 
+const REASONS: Record<NonNullable<MemberRow["review"]>[number], string> = {
+  name: "The name looks like an advertisement",
+  ip: "Many new members from the same network address",
+  domain: "Many new members with the same unusual email domain",
+  rush: "Many new members at the same time",
+};
+
 const SITES = { en: "On the English site", zh: "On the Chinese site" };
 
 const ACTIONS: Record<string, string> = {
@@ -102,7 +109,12 @@ export function MemberManager() {
     setMembers(
       (rows) => rows?.map((row) => (row.id === data.id ? data : row)) ?? null,
     );
-    toast.success(`${data.name}: ${STATUS[data.status].label}`);
+    toast.success(
+      `${data.name}: ${STATUS[data.status].label}${data.isTold ? ". The member got an email." : ""}`,
+    );
+    if (data.isTold === false) {
+      toast.warning("The email about the approval was not sent.");
+    }
   };
 
   const rename = (member: MemberRow) => {
@@ -111,7 +123,7 @@ export function MemberManager() {
   };
 
   const remove = async (member: MemberRow) => {
-    const question = `Delete the account of ${member.name} (${member.email})? You cannot undo this. To block a person, use "Disable", because a deleted person can register again.`;
+    const question = `Delete the account of ${member.name} (${member.email})? You cannot undo this. To block a person, use "Disable", because a deleted person can register again, usually without an approval.`;
     if (!confirm(question)) return;
     setBusyId(member.id);
     const { error } = await memberApi.delete(member.id);
@@ -256,6 +268,14 @@ export function MemberManager() {
                       <Badge className={STATUS[member.status].color}>
                         {STATUS[member.status].label}
                       </Badge>
+                      {member.review?.map((reason) => (
+                        <span
+                          key={reason}
+                          className="block text-xs text-slate-500"
+                        >
+                          {REASONS[reason]}
+                        </span>
+                      ))}
                     </TableCell>
                     <TableCell>
                       {formatTime(member.createdAt)}

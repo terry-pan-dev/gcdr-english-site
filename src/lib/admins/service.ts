@@ -1,6 +1,7 @@
 // Invitations for the dashboard. Admins are in Cognito, not in the Members
 // table. The table only keeps who invited whom ("admin#<id>").
 import { randomInt } from "node:crypto";
+import { getReviewer, setReviewer } from "../members/approval";
 import { canReceiveEmail, cleanEmail, type SendMail } from "../members/mail";
 import { AdminProblem } from "../members/problem";
 import { seconds, type Item, type Store } from "../members/store";
@@ -35,6 +36,8 @@ export interface AdminRow {
   /** The time of the last invitation email. */
   sentAt?: string;
   isYou: boolean;
+  /** Gets the emails about new members that wait for approval. */
+  isReviewer?: boolean;
 }
 
 interface Invite extends Item {
@@ -155,8 +158,12 @@ export function adminService({
   return {
     async list(): Promise<AdminRow[]> {
       const users = await directory.list();
+      const reviewer = await getReviewer(store);
       const rows = await Promise.all(
-        users.map(async (user) => toRow(user, await inviteOf(user.id))),
+        users.map(async (user) => ({
+          ...toRow(user, await inviteOf(user.id)),
+          isReviewer: user.id === reviewer?.adminId,
+        })),
       );
       return rows.sort((a, b) => a.email.localeCompare(b.email));
     },
@@ -207,6 +214,17 @@ export function adminService({
       );
     },
 
+    /** Selects who gets the emails about waiting members. No id: nobody. */
+    async selectReviewer(id: unknown) {
+      const { users } = await usersForChange();
+      if (!id) return setReviewer(store);
+      const user = users.find((entry) => entry.id === id);
+      if (!user || statusOf(user, await inviteOf(user.id)) !== "active") {
+        throw new AdminProblem("Select an admin who completed the setup.");
+      }
+      await setReviewer(store, user);
+    },
+
     /** Deletes the account of an admin, or cancels an open invitation. */
     async remove(id: string) {
       // So that at least one admin always stays
@@ -232,6 +250,7 @@ export function adminService({
         if (old) await store.create(old);
         throw error;
       }
+      if ((await getReviewer(store))?.adminId === id) await setReviewer(store);
     },
   };
 }

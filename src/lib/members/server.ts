@@ -1,6 +1,7 @@
 // The member login for the pages and the API of both sites
 import type { AstroGlobal } from "astro";
 import { isChinese } from "../../i18n";
+import { notifyReviewer } from "./approval";
 import { sharedDomain } from "./cookie";
 import { loginMail } from "./mail";
 import { siteMailer } from "./mailer";
@@ -14,7 +15,7 @@ import {
 } from "./service";
 import { dynamoStore, memoryStore, type Store } from "./store";
 
-const { MEMBERS_TABLE, MEMBER_SITE_URL } = process.env;
+const { MEMBERS_TABLE, MEMBER_SITE_URL, ADMIN_LOGIN_URL } = process.env;
 const language = isChinese ? "zh" : "en";
 
 // A login on gcdr.org.au is also a login on cn.gcdr.org.au, and the reverse.
@@ -51,8 +52,9 @@ function createServices(): Services | null {
     store: Store,
     sendMail: Parameters<typeof memberService>[1],
     site: Site,
+    notifyAdmin?: () => Promise<void>,
   ) => ({
-    members: memberService(store, sendMail, site),
+    members: memberService(store, sendMail, site, undefined, notifyAdmin),
     mantra: mantraService(store),
   });
 
@@ -69,10 +71,12 @@ function createServices(): Services | null {
   const store = dynamoStore(MEMBERS_TABLE);
   const send = siteMailer(store);
   if (!send) return null;
-  return create(store, (mail) => send(loginMail(mail)), {
-    url: MEMBER_SITE_URL,
-    language,
-  });
+  return create(
+    store,
+    (mail) => send(loginMail(mail)),
+    { url: MEMBER_SITE_URL, language },
+    () => notifyReviewer(store, send, ADMIN_LOGIN_URL!),
+  );
 }
 
 type Context = Pick<AstroGlobal, "cookies" | "request">;
