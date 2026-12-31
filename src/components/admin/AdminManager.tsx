@@ -154,8 +154,8 @@ export function AdminManager() {
             <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               Most new members can start immediately. When the site is not sure
               about a person, an admin must approve that person in "Members",
-              but nobody gets an email about it now. Press "Email this admin
-              about approvals" for the admin who must do this work.
+              but nobody gets an email about it now. Press "Email manual
+              handler" for the admin who must do this work.
             </p>
           ))}
 
@@ -203,7 +203,7 @@ export function AdminManager() {
                           >
                             {admin.isReviewer
                               ? "Stop approval emails"
-                              : "Email this admin about approvals"}
+                              : "Email manual handler"}
                           </Button>
                         )}
                         {!isSetUp(admin) && (
