@@ -467,7 +467,8 @@ export function EventsRegular() {
                         end: formatEventDateTime(saturday, 9, 30),
                         details:
                           "Rotates weekly: 1st Sat Avatamsaka Repentance, 2nd Sat Universal Door Chapter, 3rd Sat Pure Land Repentance, 4th Sat Earth Store Repentance, 5th Sat announced separately.\nConducted in Chinese.\nhttps://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
-                        location: "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
+                        location:
+                          "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
                         recurring: true,
                       })}
                     />
@@ -540,9 +541,7 @@ export function EventsRegular() {
                 }}
               >
                 {libraryTalkPaused
-                  ? tr(
-                      "Talks will resume at a later date",
-                    )
+                  ? tr("Talks will resume at a later date")
                   : tr(
                       "Online year-round · In person when Rev. Heng Sure is at GCDR, usually from mid-spring to mid-autumn",
                     )}
@@ -679,7 +678,8 @@ export function EventsRegular() {
                         end: formatEventDateTime(saturday, 15, 0),
                         details:
                           "Shurangama Mantra Recitation & Transference of Merits\nhttps://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
-                        location: "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
+                        location:
+                          "https://drba-org.zoom.us/j/127598942?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1?pwd=TYVEVfe6uBDy8WNaxawM1r0i66OBRc.1",
                         recurring: true,
                       })}
                     />

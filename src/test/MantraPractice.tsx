@@ -1277,8 +1277,8 @@ export function MantraPractice() {
               ))}
               {masterHua && (
                 <small role="status">
-                  Please listen carefully to Venerable Master Hua’s recording
-                  as you learn. Kindly avoid playing it in the background.
+                  Please listen carefully to Venerable Master Hua’s recording as
+                  you learn. Kindly avoid playing it in the background.
                 </small>
               )}
             </fieldset>
