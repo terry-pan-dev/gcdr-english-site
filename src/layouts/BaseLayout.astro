@@ -6,7 +6,8 @@ import "../styles/globals.css";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import SiteFonts from "../components/SiteFonts.astro";
-import { htmlLang, isChinese, t } from "../i18n";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
+import { htmlLang, t } from "../i18n";
 
 interface Props {
   title?: string;
@@ -71,23 +72,7 @@ const socialImageURL = new URL(image, Astro.site);
     <!-- Fonts -->
     <SiteFonts />
 
-    <!-- Google Analytics, not on the Chinese site (blocked in mainland China) -->
-    {
-      !isChinese && (
-        <>
-          <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-EKSJ63YJ8K"></script>
-          <script is:inline>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              // eslint-disable-next-line prefer-rest-params -- GA4 requires 'arguments' object, not rest params
-              dataLayer.push(arguments);
-            }
-            gtag("js", new Date());
-            gtag("config", "G-EKSJ63YJ8K");
-          </script>
-        </>
-      )
-    }
+    <GoogleAnalytics />
   </head>
   <body>
     <div class={bgClass} style="overflow: visible;">

@@ -1,0 +1,7 @@
+<script>
+  import { startAnalytics } from "../lib/analytics";
+
+  // GA4 already measures browser history changes. Run once, so a page
+  // change through Astro's ClientRouter counts as one page view.
+  startAnalytics(new URL(window.location.href));
+</script>
