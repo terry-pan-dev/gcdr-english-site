@@ -32,6 +32,10 @@ export default defineConfig({
         find: "astro:transitions/client",
         replacement: path.resolve(__dirname, "./src/test/astroTransitions.ts"),
       },
+      {
+        find: "astro:middleware",
+        replacement: path.resolve(__dirname, "./src/test/astroMiddleware.ts"),
+      },
       { find: /^@\//, replacement: `${path.resolve(__dirname, "./src")}/` },
       // The ui components import packages with a version, such as "sonner@2.0.3"
       { find: /^(.+)@\d+\.\d+\.\d+$/, replacement: "$1" },

@@ -2,7 +2,7 @@
 // Protects admin routes by verifying Cognito tokens before rendering
 
 import { defineMiddleware } from "astro:middleware";
-import { isChinese } from "./i18n";
+import { isChinese, otherSiteUrl } from "./i18n";
 import { verifyCognitoToken, extractTokenFromRequest } from "./lib/server-auth";
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -13,9 +13,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isAdminRoute = pathname.startsWith("/admin");
   const isLoginPage = pathname === "/admin/login" || pathname === "/admin";
 
-  // One dashboard on the English site manages both sites
+  // One dashboard on the English site manages both sites, so the admin
+  // addresses of the Chinese site open the same page there
   if (isChinese && isAdminRoute) {
-    return new Response("Not found", { status: 404 });
+    return context.redirect(`${otherSiteUrl}${pathname}${url.search}`, 302);
   }
 
   if (isAdminRoute && !isLoginPage) {
