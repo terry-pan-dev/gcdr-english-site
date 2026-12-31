@@ -5,6 +5,7 @@ import {
   adminService,
   initialPassword,
 } from "../lib/admins/service";
+import { getReviewer } from "../lib/members/approval";
 import type { Mail } from "../lib/members/mail";
 import { AdminProblem } from "../lib/members/problem";
 import { memoryStore, type Store } from "../lib/members/store";
@@ -56,6 +57,24 @@ const statusOf = async (email: string) =>
 const NEW = "new@example.com";
 
 describe("admin invitations", () => {
+  it("selects one active admin for the emails about waiting members", async () => {
+    const service = serviceOf("boss");
+    const { id } = await service.invite({ email: NEW });
+    await expect(service.selectReviewer(id)).rejects.toThrow("setup");
+
+    users.find((user) => user.id === id)!.hasInitialPassword = false;
+    await acceptAdmin(store, id);
+    await service.selectReviewer("boss");
+    await service.selectReviewer(id);
+    const reviewers = async () =>
+      (await service.list()).filter((row) => row.isReviewer);
+    expect((await reviewers()).map((row) => row.email)).toEqual([NEW]);
+
+    // A removed admin gets no more emails
+    await service.remove(id);
+    expect(await getReviewer(store)).toBeUndefined();
+  });
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 0, 1) });
     vi.spyOn(console, "error").mockImplementation(() => {});

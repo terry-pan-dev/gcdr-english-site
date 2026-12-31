@@ -136,6 +136,10 @@ export default $config({
     const englishSiteUrl = isProduction
       ? "https://gcdr.org.au"
       : "https://d17wii1rdlnqiw.cloudfront.net";
+    const chineseSiteUrl = isProduction
+      ? "https://cn.gcdr.org.au"
+      : "https://d12xfd2qll35l.cloudfront.net";
+    const adminLoginUrl = `${englishSiteUrl}/admin/login`;
 
     // S3 Buckets
     const blogStorage = new sst.aws.Bucket("BlogStorage", {
@@ -230,7 +234,9 @@ export default $config({
         MEMBERS_TABLE: membersTable.name,
         COGNITO_USER_POOL_ID: userPool.id,
         COGNITO_USER_POOL_CLIENT_ID: userPoolClient.id,
-        ADMIN_LOGIN_URL: `${englishSiteUrl}/admin/login`,
+        ADMIN_LOGIN_URL: adminLoginUrl,
+        ENGLISH_SITE_URL: englishSiteUrl,
+        CHINESE_SITE_URL: chineseSiteUrl,
         ...mailEnvironment,
       },
       permissions: mailPermissions,
@@ -343,6 +349,7 @@ export default $config({
         BLOG_POSTS_TABLE: blogPostsTable.name,
         BLOG_STORAGE_BUCKET: blogStorage.name,
         MEMBERS_TABLE: membersTable.name,
+        ADMIN_LOGIN_URL: adminLoginUrl,
         ...mailEnvironment,
         // Custom flag: Only production stage deployments should hide debug logs
         // All other stages (dev, staging, etc.) will show logs
@@ -406,9 +413,7 @@ export default $config({
       ...siteArgs,
       environment: {
         ...languageLink("https://d17wii1rdlnqiw.cloudfront.net"),
-        MEMBER_SITE_URL: isProduction
-          ? "https://cn.gcdr.org.au"
-          : "https://d12xfd2qll35l.cloudfront.net",
+        MEMBER_SITE_URL: chineseSiteUrl,
       },
       path: "sites/zh",
       domain: liveDomain("cn.gcdr.org.au"),

@@ -1,7 +1,8 @@
 // What an admin can do with the members of both sites. The dashboard calls
 // it through /api/admin/members (src/functions/api/handler.ts).
 import { randomUUID } from "node:crypto";
-import { cleanEmail, type Language } from "./mail";
+import { approvedMail, reopenNotice, type ReviewReason } from "./approval";
+import { cleanEmail, type Language, type SendMail } from "./mail";
 import { forgetCounter, renameCounter } from "./mantra-service";
 import { AdminProblem } from "./problem";
 import {
@@ -26,6 +27,14 @@ export interface MemberRow {
   hasPassword: boolean;
   /** The site where the member registered. None if an admin added them. */
   language?: Language;
+  /** Why the member waits. None for old members that wait. */
+  review?: ReviewReason[];
+}
+
+/** The answer to a change. */
+export interface ChangedMember extends MemberRow {
+  /** Only after an approval: did the member get an email about it? */
+  isTold?: boolean;
 }
 
 export interface ActivityRow {
@@ -56,10 +65,18 @@ const toRow = (item: Item): MemberRow => {
     lastLoginAt: member.lastLoginAt,
     hasPassword: Boolean(member.passwordHash),
     language: member.language,
+    review: member.status === "pending" ? member.review : undefined,
   };
 };
 
-export function memberAdmin(store: Store, admin: string) {
+interface Mailing {
+  /** Null when this stage cannot send emails. */
+  sendMail: SendMail | null;
+  /** The addresses of the two sites. */
+  sites: Record<Language, string>;
+}
+
+export function memberAdmin(store: Store, admin: string, mailing?: Mailing) {
   const log = (memberId: string, action: string, detail?: string) =>
     store.create({
       id: `activity#${randomUUID()}`,
@@ -76,6 +93,19 @@ export function memberAdmin(store: Store, admin: string) {
     const member = await store.get(PREFIX + id);
     if (!member) throw new AdminProblem("This member does not exist.");
     return member as Member;
+  };
+
+  /** False when the email was not sent. The approval is valid without it. */
+  const tellApproved = async ({ email, language = "zh" }: Member) => {
+    if (!mailing?.sendMail) return false;
+    try {
+      const mail = approvedMail(email, language, mailing.sites[language]);
+      await mailing.sendMail(mail);
+      return true;
+    } catch (error) {
+      console.error("Approval email failed:", error);
+      return false;
+    }
   };
 
   const endSessions = async (memberId: string) => {
@@ -134,7 +164,10 @@ export function memberAdmin(store: Store, admin: string) {
       return toRow(member);
     },
 
-    async change(id: string, input: { status?: unknown; name?: unknown }) {
+    async change(
+      id: string,
+      input: { status?: unknown; name?: unknown },
+    ): Promise<ChangedMember> {
       const member = await getMember(id);
       const changes: Partial<Member> = {};
 
@@ -161,7 +194,12 @@ export function memberAdmin(store: Store, admin: string) {
           await log(member.id, `status-${changes.status}`);
         }
       }
-      return toRow({ ...member, ...changes });
+      const row = toRow({ ...member, ...changes });
+      if (member.status !== "pending" || !changes.status) return row;
+      await reopenNotice(store);
+      return changes.status === "active"
+        ? { ...row, isTold: await tellApproved(member) }
+        : row;
     },
 
     /** Deletes the account. The same person can register again. */
@@ -172,6 +210,7 @@ export function memberAdmin(store: Store, admin: string) {
       await store.take(member.id);
       await forgetCounter(store, id);
       await log(member.id, "deleted");
+      if (member.status === "pending") await reopenNotice(store);
     },
   };
 }

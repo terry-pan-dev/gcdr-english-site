@@ -4,6 +4,13 @@ import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { createChallenge, verifySolution } from "altcha-lib";
 import { deriveKey } from "altcha-lib/algorithms/pbkdf2";
 import {
+  countEvent,
+  hasRegistrationMail,
+  isBusyHour,
+  reviewReasons,
+  type ReviewReason,
+} from "./approval";
+import {
   canReceiveEmail,
   cleanEmail,
   type Language,
@@ -38,7 +45,7 @@ export interface Visitor {
   country?: string;
 }
 
-/** pending: waits for an admin. disabled: an admin closed the account. */
+/** pending: waits for an admin (approval.ts). disabled: an admin closed the account. */
 export type MemberStatus = "pending" | "active" | "disabled";
 
 export interface Member extends Item {
@@ -48,6 +55,8 @@ export interface Member extends Item {
   /** The site where the member registered. None if an admin added them. */
   language?: Language;
   passwordHash?: string;
+  /** Why the member had to wait for an admin. */
+  review?: ReviewReason[];
   createdAt: string;
   lastLoginAt?: string;
 }
@@ -72,6 +81,7 @@ export type MemberError =
   | "name"
   | "limit" // too many tries
   | "busy" // the daily number of emails is used up
+  | "full" // the number of emails for registrations is used up
   | "code" // wrong or old code or link
   | "wrong" // wrong email or password
   | "disabled"
@@ -103,12 +113,16 @@ const secret = () => randomBytes(32).toString("base64url");
 
 // About 1 to 5 seconds of work for the browser, and more on an old phone
 const BOT_WORK = 2_000;
+// During a sudden increase of registrations, each browser must work more
+const BUSY_FACTOR = 3;
 
 export function memberService(
   store: Store,
   sendMail: SendMail<LoginMail>,
   site: Site,
   botWork = BOT_WORK,
+  /** Tells an admin that a new member waits. Must not throw. */
+  notifyAdmin: () => Promise<void> = async () => {},
 ) {
   // The key that signs the bot checks. The first request makes it.
   let botKey: string | undefined;
@@ -122,12 +136,9 @@ export function memberService(
   };
 
   const limit = async (name: string, max: number, period: number) => {
-    const window = Math.floor(seconds() / period);
-    const used = await store.count(
-      `limit#${sha(name)}#${period}#${window}`,
-      (window + 1) * period + HOUR,
-    );
-    if (used > max) throw new MemberProblem("limit");
+    if ((await countEvent(store, name, period)) > max) {
+      throw new MemberProblem("limit");
+    }
   };
 
   const log = (
@@ -211,6 +222,7 @@ export function memberService(
     name: string,
     visitor: Visitor,
   ) => {
+    const review = await reviewReasons(store, { email, name, ip: visitor.ip });
     const now = new Date().toISOString();
     const member: Member = {
       id: `member#${randomUUID()}`,
@@ -218,7 +230,8 @@ export function memberService(
       sort: now,
       email,
       name,
-      status: "pending",
+      status: review.length > 0 ? "pending" : "active",
+      ...(review.length > 0 && { review }),
       language: site.language,
       createdAt: now,
     };
@@ -230,6 +243,7 @@ export function memberService(
       return (await findMember(email))!;
     }
     await log(member.id, "register", visitor);
+    if (review.length > 0) await notifyAdmin();
     return member;
   };
 
@@ -254,10 +268,11 @@ export function memberService(
   return {
     async botCheck() {
       const key = await getBotKey();
+      const work = botWork * ((await isBusyHour(store)) ? BUSY_FACTOR : 1);
       return createChallenge({
         algorithm: "PBKDF2/SHA-256",
         cost: 5_000,
-        counter: randomInt(botWork, 2 * botWork),
+        counter: randomInt(work, 2 * work),
         deriveKey,
         expiresAt: seconds() + 20 * MINUTE,
         hmacSignatureSecret: key,
@@ -288,6 +303,11 @@ export function memberService(
       await limit(`emails to ${email}`, EMAILS_PER_ADDRESS, HOUR);
       if (name && !(await canReceiveEmail(email))) {
         throw new MemberProblem("mailbox");
+      }
+      // Before the search for the member, so that the answer does not show if
+      // the address has an account
+      if (name && !(await hasRegistrationMail(store))) {
+        throw new MemberProblem("full");
       }
 
       const request = secret();

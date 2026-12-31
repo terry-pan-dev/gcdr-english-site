@@ -137,6 +137,10 @@ which holds dashboard users only. Pages: `/login`, `/signup`, `/account`; API:
 `status` is `active`. The login is closed until the SST secret `ResendApiKey` is set: the CI
 takes it from the GitHub secret `RESEND_API_KEY`. Resend sends the emails. In production,
 Amazon SES takes over at its limit (`mailer.ts`).
+New members are approved automatically after the email check. `approval.ts` has the rules for the
+exceptions, which wait for an admin, and the separate email limit for registrations. The part of an
+address before the "@" never counts, because addresses such as 123456789@qq.com are normal in China.
+An admin selects in the section "Admins" who gets the email about waiting members.
 `pnpm run dev:zh` keeps members in memory and prints the emails in the terminal.
 
 `/guan-yin-mantra` (大悲咒共修) counts recitations; both sites show the same records. `mantra.ts` has the rules, and
@@ -178,6 +182,7 @@ GET/POST         /api/admin/media
 DELETE           /api/admin/media/:id
 GET/POST         /api/admin/admins
 PUT/DELETE       /api/admin/admins/:id
+PUT              /api/admin/admins/reviewer
 GET/POST         /api/admin/members
 GET              /api/admin/members/activity
 POST             /api/admin/members/import

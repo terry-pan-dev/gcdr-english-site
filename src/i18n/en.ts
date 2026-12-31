@@ -77,7 +77,7 @@ export const en = {
     register: "Become a member",
     closed: "The member login opens soon.",
     registerIntro:
-      "The temple reviews each new account. You can use the same account on the English and the Chinese website.",
+      "You can usually use the pages for members immediately. The temple reviews some new accounts first. You can use the same account on the English and the Chinese website.",
     privacy:
       "To prevent abuse, we record the login times, network addresses and countries of members, and keep them for 90 days.",
     notMember: "Not a member yet?",
@@ -126,7 +126,7 @@ export const en = {
     confirm: "Press the button to finish the login.",
     backToLogin: "Back to the login page",
     pending:
-      "Your email is confirmed. You can use the pages for members after the temple approves your account.",
+      "Your email is confirmed. You can use the pages for members after the temple approves your account. We will send you an email.",
     passwordTitle: "Password (optional)",
     passwordOptional:
       "A password is optional. If you have trouble with your email, or do not want to check your mailbox, you can set up a password here and log in with it.",
@@ -149,6 +149,7 @@ export const en = {
       name: "Please type a name (40 characters at most).",
       limit: "Too many tries. Please try again in one hour.",
       busy: "We cannot send more emails today. Try again tomorrow, or log in with a password.",
+      full: "Many people register at this time, so we cannot send more emails for new accounts. Please try again later today or tomorrow.",
       code: "The code or link is wrong or too old. Please ask for a new email.",
       wrong: "The email or the password is wrong.",
       disabled:
