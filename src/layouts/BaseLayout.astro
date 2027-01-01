@@ -8,6 +8,10 @@ import { Footer } from "../components/Footer";
 import SiteFonts from "../components/SiteFonts.astro";
 import { htmlLang, isChinese, t } from "../i18n";
 
+import { languageLink } from "../i18n/language-link";
+
+const languageHref = languageLink(Astro.routePattern);
+
 interface Props {
   title?: string;
   description?: string;
@@ -91,9 +95,9 @@ const socialImageURL = new URL(image, Astro.site);
   </head>
   <body>
     <div class={bgClass} style="overflow: visible;">
-      {!immersive && <Navigation client:load />}
+      {!immersive && <Navigation languageHref={languageHref} client:load />}
       <slot />
-      {!immersive && <Footer />}
+      {!immersive && <Footer languageHref={languageHref} />}
     </div>
   </body>
 </html>

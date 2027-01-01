@@ -16,12 +16,12 @@ import residence from "../assets/guan-yin-hall/WomensAccommodation.webp";
 
 const local = (en: string, zh: string) => isChinese ? zh : en;
 const ceremony = getEvent("guan-yin-hall-ground-breaking-2027");
-const title = t.nav.guanYinHall;
+const title = local("Building the Guan Yin Hall", "興建觀音殿");
 const description = local("Explore the proposed Guan Yin Hall at Gold Coast Dharma Realm and find out how to support its construction.", "了解金岸法界新觀音殿的設計及護持建殿的方式。");
 const renderings = await Promise.all([
-  { photo: overview, caption: local("Guan Yin Hall and its grounds", "觀音殿外觀全景") },
-  { photo: outside, caption: local("Entrance to Guan Yin Hall", "觀音殿入口") },
-  { photo: inside, caption: local("Inside Guan Yin Hall", "觀音殿內部") },
+  { photo: overview, caption: local("The Guan Yin Hall and its grounds", "觀音殿外觀全景") },
+  { photo: outside, caption: local("Entrance to the Guan Yin Hall", "觀音殿入口") },
+  { photo: inside, caption: local("Inside the Guan Yin Hall", "觀音殿內部") },
   { photo: ceiling, caption: local("The golden “Om” beneath the skylight", "天窗下的金色「唵」字") },
   { photo: rest, caption: local("Forecourt and terraced seating", "前庭與階梯式座席") },
   { photo: altar, caption: local("Guan Yin image and altar", "觀世音菩薩聖像與佛壇") },
@@ -57,7 +57,7 @@ const number = new Intl.NumberFormat("en-AU");
     <div class={textWidth}>
       <div class="type-body mt-8 space-y-4">
         <p>{local(
-          "We are pleased to share that Gold Coast Dharma Realm is preparing to build a new Guan Yin Hall. The hall will accommodate around 400 people for meditation, Dharma ceremonies and community gatherings. The lower level will house a yoga room and two classrooms, while an outdoor forecourt with terraced seating will offer a place to gather or sit quietly.",
+          "We are pleased to share that Gold Coast Dharma Realm is preparing to build the new Guan Yin Hall. The hall will accommodate around 400 people for meditation, Dharma ceremonies and community gatherings. The lower level will house a yoga room and two classrooms, while an outdoor forecourt with terraced seating will offer a place to gather or sit quietly.",
           "我們很高興與大家分享，金岸法界正籌備興建一座新的觀音殿。新殿可容納約四百人，供大眾禪坐、參加法會及聚會。下層將設有一間瑜伽室和兩間教室。殿外前庭設有階梯式座席，讓大家可以相聚，也可以靜坐片刻。",
         )}</p>
         <p>{local(
@@ -81,7 +81,7 @@ const number = new Intl.NumberFormat("en-AU");
       </section>
       <section id="support" class="mt-12">
         <h2 class="type-section-title">{local("Support the Guan Yin Hall", "護持觀音殿")}</h2>
-        <p class="type-body mt-4">{local("The donation items are listed at the bottom of the page. To make a donation or find out more, please contact the temple.", "功德項目列於本頁下方。如欲隨喜護持或了解詳情，請與道場聯絡。")}</p>
+        <p class="type-body mt-4">{local("The donation items are listed at the ", "功德項目列於")}<a class="type-link" href="#donation-items">{local("bottom of the page", "本頁下方")}</a>{local(". To make a donation or find out more, please contact the temple.", "。如欲隨喜護持或了解詳情，請與道場聯絡。")}</p>
         <p class="type-body mt-2">{local("Email: ", "電郵：")}<a class="type-link" href="mailto:gcdr.australia@gmail.com">gcdr.australia@gmail.com</a></p>
         <div class="type-body flex items-baseline gap-1 whitespace-nowrap">
           <span>{local("WeChat:", "微信：")}</span>
@@ -92,7 +92,7 @@ const number = new Intl.NumberFormat("en-AU");
         </div>
       </section>
     </div>
-    <PhotoViewer client:load photos={photos} title={title}>
+    <PhotoViewer client:load photos={photos} title={t.nav.guanYinHall}>
       <section class="mt-14">
         <div class={textWidth}>
           <h2 class="type-section-title mb-6">{local("Design renderings", "設計效果圖")}</h2>
@@ -111,7 +111,7 @@ const number = new Intl.NumberFormat("en-AU");
       <section class="mt-14">
         <div class={textWidth}>
           <h2 class="type-section-title">{local("Women’s residence", "女眾寮房")}</h2>
-          <p class="type-body mt-4 mb-6">{local("The new women’s residence is part of the same building project as Guan Yin Hall. This rendering shows the proposed residence and surrounding gardens.", "新女眾寮房與觀音殿同屬一項建設工程。下圖展示女眾寮房的外觀及周邊庭園設計。")}</p>
+          <p class="type-body mt-4 mb-6">{local("The new women’s residence is part of the same building project as the Guan Yin Hall. This rendering shows the proposed residence and surrounding gardens.", "新女眾寮房與觀音殿同屬一項建設工程。下圖展示女眾寮房的外觀及周邊庭園設計。")}</p>
         </div>
         <div class={mediaWidth}>
           <a href={accommodation.full} class="relative block cursor-zoom-in" aria-haspopup="dialog">

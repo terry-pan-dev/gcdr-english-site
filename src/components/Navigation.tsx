@@ -7,7 +7,6 @@ const logo = "/assets/logo.png";
 const language = isChinese ? "中文" : "English";
 const otherSite = {
   name: isChinese ? "English" : "中文",
-  href: otherSiteUrl,
 };
 
 type NavLeaf = {
@@ -55,7 +54,11 @@ function isSubLinkActive(item: NavSubLink, activeHash: string) {
   return item.submenu.some((child) => child.href === activeHash);
 }
 
-export function Navigation() {
+export function Navigation({
+  languageHref = otherSiteUrl,
+}: {
+  languageHref?: string;
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -536,7 +539,7 @@ export function Navigation() {
                   {language}
                 </button>
                 <a
-                  href={otherSite.href}
+                  href={languageHref}
                   className="dropdown-link flex items-center gap-2 py-3 px-4"
                   onClick={() => setIsLangOpen(false)}
                   style={{ color: "var(--color-dark-text)" }}
@@ -771,7 +774,7 @@ export function Navigation() {
                 |
               </span>
               <a
-                href={otherSite.href}
+                href={languageHref}
                 className="inline-flex min-h-11 items-center px-2 -mx-2"
                 style={{
                   color: "var(--color-dark-text)",

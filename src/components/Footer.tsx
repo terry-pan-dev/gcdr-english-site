@@ -10,25 +10,6 @@ type FooterLink = {
   external?: boolean;
 };
 
-const footerLinks: FooterLink[] = [
-  { href: "/", label: t.footer.home },
-  //{ href: "/about", label: "About" },
-  //{ href: "/teachings", label: "Chan Meditation" },
-  //{ href: "/visit", label: "Visit" },
-  isChinese
-    ? {
-        href: otherSiteUrl,
-        label: "English Site",
-        external: true,
-      }
-    : {
-        href: otherSiteUrl,
-        label: "Chinese Site",
-        labelZh: "中文網站",
-        external: true,
-      },
-];
-
 type SocialLink = {
   href: string;
   label: string;
@@ -81,7 +62,29 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
-export function Footer() {
+export function Footer({
+  languageHref = otherSiteUrl,
+}: {
+  languageHref?: string;
+}) {
+  const footerLinks: FooterLink[] = [
+    { href: "/", label: t.footer.home },
+    //{ href: "/about", label: "About" },
+    //{ href: "/teachings", label: "Chan Meditation" },
+    //{ href: "/visit", label: "Visit" },
+    isChinese
+      ? {
+          href: languageHref,
+          label: "English Site",
+          external: true,
+        }
+      : {
+          href: languageHref,
+          label: "Chinese Site",
+          labelZh: "中文網站",
+          external: true,
+        },
+  ];
   return (
     <footer
       className="ink-texture py-12"

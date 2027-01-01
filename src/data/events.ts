@@ -228,7 +228,7 @@ const schedule: ScheduleEvent[] = [
     id: "guan-yin-hall-ground-breaking-2027",
     start: "2027-04-18",
     time: "8:00 – 10:00 AM",
-    title: "Ground Breaking Ceremony of Guan Yin Hall",
+    title: "Groundbreaking Ceremony for the Guan Yin Hall",
     href: "/guan-yin-hall",
   },
   {

@@ -30,7 +30,6 @@ export const siteConfig = {
     // Addresses of the old Chinese site that start like a folder of this site.
     // They do not come to src/pages/[...old].astro. /register is a page.
     "/about-us": { status: 301, destination: "/about" },
-    "/gallery-masonry": { status: 301, destination: "/gallery" },
   },
   // PageChange.astro selects the links of which the page loads early
   prefetch: { prefetchAll: false },

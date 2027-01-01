@@ -51,11 +51,11 @@ export const en = {
     nextPage: "Next",
     previousPost: "Previous",
     nextPost: "Next",
-    back: "Back to Dharma Insights",
+    back: "Back to home",
     unavailable: "The posts are not available now. Please try again later.",
     notFound: "Post not found",
     notFoundText: "This post does not exist or is not published.",
-    notFoundBack: "Back to all posts",
+    notFoundBack: "Back to home",
   },
   buildings: {
     title: "The Buildings of GCDR",
