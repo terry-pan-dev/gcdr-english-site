@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { responsiveImage } from "../lib/responsive-image";
 import { formatLongDateRange, getEvent, getToday, isPast } from "../data/events";
 import { t, isChinese } from "../i18n";
-import { local, items } from "../data/guan-yin-hall";
+import { items } from "../data/guan-yin-hall";
 import outside from "../assets/guan-yin-hall/GuanYinHallOutside.jpg";
 import overview from "../assets/guan-yin-hall/GuanYinHallOverview.jpg";
 import inside from "../assets/guan-yin-hall/GuanYinHallInside.webp";
@@ -14,6 +14,7 @@ import altar from "../assets/guan-yin-hall/GuanYinHallAlter.jpg";
 import poem from "../assets/guan-yin-hall/GuanYinHallPoem.webp";
 import residence from "../assets/guan-yin-hall/WomensAccommodation.webp";
 
+const local = (en: string, zh: string) => isChinese ? zh : en;
 const ceremony = getEvent("guan-yin-hall-ground-breaking-2027");
 const title = t.nav.guanYinHall;
 const description = local("Explore the proposed Guan Yin Hall at Gold Coast Dharma Realm and find out how to support its construction.", "了解金岸法界新觀音殿的設計及護持建殿的方式。");
@@ -123,15 +124,18 @@ const number = new Intl.NumberFormat("en-AU");
     <section id="donation-items" class:list={[textWidth, "mt-14 scroll-mt-28"]}>
       <h2 class="type-section-title mb-6">{local("Donation items and amounts (AUD)", "功德項目及金額（澳元）")}</h2>
       <p class="type-body mb-6">{local("Donations for listed items go towards the Guan Yin Hall. General donations support the whole building project, including the women’s residence.", "認捐下列功德項目的善款將用於興建觀音殿。一般捐款則用於整體建設工程，包括女眾寮房。")}</p>
+      <a class="type-link inline-block mb-6" href="/assets/guan-yin-hall-donations.png" download>
+        {local("Download the donation list (English and Chinese, PNG)", "下載中英文功德項目列表（PNG）")}
+      </a>
       <table class="w-full text-sm sm:text-base">
         <thead class="bg-stone-100"><tr>
           <th class="text-left">{local("Item", "項目")}</th>
           <th>{local("Total quantity", "總數")}</th>
           <th>{local("Donation (AUD)", "認捐金額（澳元）")}</th>
         </tr></thead>
-        <tbody>{items.map(([name, quantity, amount, unit]) => (
+        <tbody>{items.map(([en, zh, quantity, amount, unit]) => (
           <tr class="border-t border-stone-200">
-            <th scope="row" class="text-left font-normal">{name}</th>
+            <th scope="row" class="text-left font-normal">{local(en, zh)}</th>
             <td>{number.format(quantity)}{isChinese ? unit : unit === "份" ? " shares" : ""}</td>
             <td>${number.format(amount)} {local(unit === "份" ? "per share" : unit === "套" || unit === "組" ? "per set" : "each", "／" + unit)}</td>
           </tr>
@@ -145,6 +149,7 @@ const number = new Intl.NumberFormat("en-AU");
   summary { display: inline; list-style: none; }
   summary::-webkit-details-marker, details[open] summary { display: none; }
   .gallery-hero-photo { background: transparent; color: inherit; }
+  .gallery-hero-photo > img { object-position: center top; }
   th, td { padding: 0.75rem 0.4rem; text-align: right; }
   th:first-child { text-align: left; }
 </style>
