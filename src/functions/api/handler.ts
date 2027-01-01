@@ -33,6 +33,7 @@ import {
   publishedPosts,
   type ListedPost,
 } from "../../lib/post-list";
+import { compress } from "./compress";
 
 const dynamoClient = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -79,6 +80,21 @@ async function scanAll(tableName: string): Promise<Record<string, any>[]> {
   return items;
 }
 
+// What the dashboard shows or uses of each post in its list. The editor reads
+// the complete post.
+const LIST_FIELDS = [
+  "id",
+  "locale",
+  "title",
+  "author",
+  "date",
+  "category",
+  "excerpt",
+  "pinned",
+  "tags",
+  "publish",
+];
+
 // Blog handlers
 async function handleBlogList() {
   const tableName = process.env.BLOG_POSTS_TABLE;
@@ -89,10 +105,12 @@ async function handleBlogList() {
     };
   }
 
-  const items = await scanAll(tableName);
+  const blogs = (await scanAll(tableName)).map((item) =>
+    Object.fromEntries(LIST_FIELDS.map((field) => [field, item[field]])),
+  );
   return {
     statusCode: 200,
-    body: JSON.stringify({ blogs: items }),
+    body: JSON.stringify({ blogs }),
   };
 }
 
@@ -928,13 +946,16 @@ export async function handler(event: any) {
       };
     }
 
-    return {
-      statusCode: result.statusCode,
-      headers: {
-        "Content-Type": "application/json",
+    return compress(
+      {
+        statusCode: result.statusCode,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: result.body,
       },
-      body: result.body,
-    };
+      event.headers?.["accept-encoding"],
+    );
   } catch (error: any) {
     console.error("Error in API handler:", error);
     return {

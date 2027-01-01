@@ -5,7 +5,7 @@ import { MetadataPanel } from "./MetadataPanel";
 import { BlogPreview } from "./BlogPreview";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { Button } from "../ui/button";
-import type { BlogPost } from "../../lib/admin-api";
+import type { BlogPost, ListedBlog } from "../../lib/admin-api";
 import { blogApi } from "../../lib/admin-api";
 import {
   ResizablePanelGroup,
@@ -23,7 +23,7 @@ interface Props {
   blogId: string | null;
   onBack: () => void;
   onSave: () => void;
-  blogs?: BlogPost[];
+  blogs?: ListedBlog[];
 }
 
 export function BlogEditor({

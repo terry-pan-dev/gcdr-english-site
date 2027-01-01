@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { BlogPost } from "../../lib/admin-api";
+import type { ListedBlog } from "../../lib/admin-api";
 import { blogApi } from "../../lib/admin-api";
 import { localeOf, type PostLocale } from "../../lib/post-list";
 import { Input } from "../ui/input";
@@ -24,12 +24,12 @@ const SITES: { value: PostLocale; label: string }[] = [
 ];
 
 interface Props {
-  blogs: BlogPost[];
+  blogs: ListedBlog[];
   onEdit: (id: string) => void;
   onDelete: () => void;
 }
 
-function getPublishStatus(blog: BlogPost): {
+function getPublishStatus(blog: ListedBlog): {
   status: "published" | "planned" | "draft";
   label: string;
 } {

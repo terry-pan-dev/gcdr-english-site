@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { AdminManager } from "./AdminManager";
 import { BlogList } from "./BlogList";
-import { BlogEditor } from "./BlogEditor";
 import { MediaManager } from "./MediaManager";
 import { MantraManager } from "./MantraManager";
-import { MemberManager } from "./MemberManager";
-import type { BlogPost } from "../../lib/admin-api";
+import { MemberManager, preloadMembers } from "./MemberManager";
+import type { ListedBlog } from "../../lib/admin-api";
 import { authApi, blogApi } from "../../lib/admin-api";
 import { LOGIN_REDIRECT_KEY } from "../../lib/admin-access";
 import {
@@ -35,6 +34,12 @@ import {
 import { cn } from "../ui/utils";
 import { Toaster } from "../ui/sonner";
 
+// The editor is the largest part of the dashboard, and the list does not need it
+const loadEditor = () => import("./BlogEditor");
+const BlogEditor = lazy(async () => ({
+  default: (await loadEditor()).BlogEditor,
+}));
+
 type View = "blogs" | "editor" | "media" | "members" | "mantra" | "admins";
 type EditorMode = "new" | "edit";
 
@@ -42,7 +47,7 @@ export function DashboardLayout() {
   const [currentView, setCurrentView] = useState<View>("blogs");
   const [editorMode, setEditorMode] = useState<EditorMode>("new");
   const [selectedBlogId, setSelectedBlogId] = useState<string | null>(null);
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [blogs, setBlogs] = useState<ListedBlog[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadBlogs = async () => {
@@ -80,7 +85,12 @@ export function DashboardLayout() {
     // The server accepted the login, so the login page needs no loop check.
     sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
     // Load blogs on mount - authentication is already verified by the middleware
-    loadBlogs();
+    void loadBlogs().then(() => {
+      // The next views open without a wait. A failure here is not a problem,
+      // because each view loads its parts again when it opens.
+      void preloadMembers();
+      loadEditor().catch(() => {});
+    });
   }, []);
 
   const handleNewBlog = () => {
@@ -361,13 +371,21 @@ export function DashboardLayout() {
           )}
 
           {currentView === "editor" && (
-            <BlogEditor
-              mode={editorMode}
-              blogId={selectedBlogId}
-              onBack={handleBackToList}
-              onSave={loadBlogs}
-              blogs={blogs}
-            />
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                  Loading editor...
+                </div>
+              }
+            >
+              <BlogEditor
+                mode={editorMode}
+                blogId={selectedBlogId}
+                onBack={handleBackToList}
+                onSave={loadBlogs}
+                blogs={blogs}
+              />
+            </Suspense>
           )}
 
           {currentView === "media" && <MediaManager />}

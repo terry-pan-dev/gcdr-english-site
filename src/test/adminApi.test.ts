@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { gunzipSync } from "node:zlib";
+import { compress } from "../functions/api/compress";
 import { mediaTypeOf } from "../lib/media-types";
 
 const { verify, send } = vi.hoisted(() => {
@@ -50,6 +52,37 @@ describe("post list", () => {
     const { body } = await call("GET", "/api/public/blogs");
     expect(body.blogs.map((b: { id: string }) => b.id)).toEqual(["a", "b"]);
     expect(send.mock.calls[1][0].input.ExclusiveStartKey).toEqual({ id: "a" });
+  });
+});
+
+describe("size of the answers", () => {
+  const answer = (body: string) => ({ statusCode: 200, headers: {}, body });
+  const text = "text".repeat(1000);
+
+  it("uses gzip for a large answer", () => {
+    const result = compress(answer(text), "gzip, deflate, br");
+    expect(result.headers["Content-Encoding"]).toBe("gzip");
+    expect(result.isBase64Encoded).toBe(true);
+    expect(gunzipSync(Buffer.from(result.body, "base64")).toString()).toBe(
+      text,
+    );
+  });
+
+  it("sends plain text when gzip has no gain or is not accepted", () => {
+    expect(compress(answer("short"), "gzip").body).toBe("short");
+    for (const accepted of [undefined, "br", "gzip;q=0", "gzip;q=0, br"]) {
+      expect(compress(answer(text), accepted).body).toBe(text);
+    }
+  });
+
+  it("sends only the fields that the dashboard list needs", async () => {
+    send.mockImplementation(async ({ input }) =>
+      input.Key
+        ? {}
+        : { Items: [{ id: "a", title: "A", seo: {}, s3Key: "k" }] },
+    );
+    const { body } = await call("GET", "/api/admin/blogs");
+    expect(body.blogs).toEqual([{ id: "a", title: "A" }]);
   });
 });
 
