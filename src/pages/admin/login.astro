@@ -38,4 +38,12 @@ const redirectTo = safeAdminRedirect(Astro.url.searchParams.get("redirect"));
     window.__REDIRECT_TO__ = redirectTo;
   </script>
   <LoginForm client:load />
+  <script>
+    // Loads the dashboard code while the person types the password and the code
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        import("../../components/admin/DashboardLayout").catch(() => {});
+      }, 500);
+    });
+  </script>
 </AdminLayout>

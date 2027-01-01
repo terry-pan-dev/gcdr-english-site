@@ -477,9 +477,24 @@ export interface BlogPost {
   updatedAt: string;
 }
 
+/** A post in the list: only the fields that the API sends (LIST_FIELDS). */
+export type ListedBlog = Pick<
+  BlogPost,
+  | "id"
+  | "locale"
+  | "title"
+  | "author"
+  | "date"
+  | "category"
+  | "excerpt"
+  | "pinned"
+  | "tags"
+  | "publish"
+>;
+
 export const blogApi = {
-  list: async (): Promise<ApiResponse<{ blogs: BlogPost[] }>> => {
-    return apiRequest<{ blogs: BlogPost[] }>("/api/admin/blogs", {
+  list: async (): Promise<ApiResponse<{ blogs: ListedBlog[] }>> => {
+    return apiRequest<{ blogs: ListedBlog[] }>("/api/admin/blogs", {
       method: "GET",
     });
   },

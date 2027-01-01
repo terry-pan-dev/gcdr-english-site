@@ -16,6 +16,10 @@ const awsRegion = import.meta.env.PUBLIC_AWS_REGION || "ap-southeast-2";
 ---
 
 <AdminLayout title="Admin Dashboard - GCDR">
+  {/* Connects to the API while the dashboard code still loads */}
+  {apiBaseUrl && (
+    <link slot="head" rel="preconnect" href={new URL(apiBaseUrl).origin} crossorigin />
+  )}
   <script
     is:inline
     define:vars={{

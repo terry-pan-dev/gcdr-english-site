@@ -73,8 +73,17 @@ const formatTime = (time?: string) =>
       })
     : "Never";
 
+// The last list, so that the section opens without a wait. Each opening also
+// reads the list again.
+let lastMembers: MemberRow[] | null = null;
+
+export async function preloadMembers() {
+  const { data } = await memberApi.list();
+  lastMembers ??= data?.members ?? null;
+}
+
 export function MemberManager() {
-  const [members, setMembers] = useState<MemberRow[] | null>(null);
+  const [members, setMembers] = useState(lastMembers);
   const [error, setError] = useState("");
   const [status, setStatus] = useState<Status | null>(null);
   const [search, setSearch] = useState("");
@@ -94,6 +103,10 @@ export function MemberManager() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (members) lastMembers = members;
+  }, [members]);
 
   const change = async (
     member: MemberRow,
