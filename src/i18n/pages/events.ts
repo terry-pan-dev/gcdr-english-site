@@ -43,7 +43,7 @@ export default {
   "Lotus Sutra Recitation Retreat": "法華經誦經法會",
   "2:00 – 4:00 PM": "下午 2:00 – 4:00",
   "Transmission of the Three Refuges & Five Precepts": "三皈五戒傳授法會",
-  "Ground Breaking Ceremony of Guan Yin Hall": "觀音殿動土典禮",
+  "Groundbreaking Ceremony for the Guan Yin Hall": "觀音殿動土典禮",
   "1:30 – 3:45 PM": "下午 1:30 – 3:45",
   "Shakyamuni Buddha's Birthday Celebration / Bathing Buddha Festival":
     "釋迦牟尼佛聖誕暨浴佛節",

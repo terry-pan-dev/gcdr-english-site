@@ -10,7 +10,7 @@ export const htmlLang = isChinese ? "zh-Hant" : "en";
 export const t: Messages = isChinese ? zh : en;
 
 // Address of the list of posts
-export const postsHref = isChinese ? "/all-posts" : "/blog";
+export const postsHref = isChinese ? "/all-posts" : "/";
 
 export function formatDate(date: Date | string): string {
   return isChinese

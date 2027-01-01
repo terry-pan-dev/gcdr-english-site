@@ -27,3 +27,27 @@ it("knows a staging site by the address of its other site", async () => {
   vi.stubEnv("PUBLIC_OTHER_SITE_URL", "https://staging.example.com");
   expect((await import("../i18n")).isStaging).toBe(true);
 });
+
+it.each(["", "zh"])(
+  "keeps shared paths and falls back for unpaired pages (%s)",
+  async (locale) => {
+    const home = await otherSiteUrl(locale);
+    const { languageLink } = await import("../i18n/language-link");
+    expect(languageLink("/visit/")).toBe(home + "/visit");
+    expect(languageLink("/events/2026/amitabha")).toBe(
+      home + "/events/2026/amitabha",
+    );
+    for (const route of [
+      "/",
+      "/about-gcdr",
+      "/about-gcdr/[id]",
+      "/all-posts",
+      "/post/[slug]",
+      "/[...old]",
+      "/blog",
+      "/login/confirm",
+    ]) {
+      expect(languageLink(route)).toBe(home);
+    }
+  },
+);

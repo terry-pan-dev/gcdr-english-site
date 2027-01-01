@@ -1,0 +1,105 @@
+---
+import { isChinese } from "@/i18n";
+
+const formId = "989919a2-04f6-11f2-8e11-4148e98e6e87";
+---
+
+<!-- Keep Chinese in preview while testing language routing. -->
+{(!isChinese || import.meta.env.DEV) && (
+  <section
+    id="newsletter"
+    aria-labelledby="newsletter-title"
+    class="bg-secondary py-12 text-center md:py-16"
+  >
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <h2 id="newsletter-title" class="type-section-title text-[var(--dark-bg)]">
+        {isChinese ? "保持聯繫" : "Stay Connected"}
+      </h2>
+      <p class="mb-6 mt-3">
+        {isChinese
+          ? "訂閱電子通訊，接收道場最新消息、活動及法會資訊。"
+          : "Get monastery news and updates on upcoming events and retreats by email."}
+      </p>
+      <script is:inline data-astro-rerun>
+        (() => {
+          const section = document.currentScript.closest("#newsletter");
+          const chinese = document.documentElement.lang.startsWith("zh");
+          const selector = '[data-label="Language"][data-view="hidden"]';
+
+          // The widget reads these attributes once when it mounts.
+          function configureLanguage(root) {
+            const field = root.querySelector(selector);
+            if (!field) return;
+            const preferred = chinese ? "Chinese" : "English";
+            const choice = JSON.parse(field.dataset.choices || "[]")
+              .find(option => option.label === preferred);
+            if (choice) field.dataset.value = String(choice.value);
+          }
+
+          // On Astro navigation the widget may already be loaded and mount
+          // synchronously, before the DOM observer gets a chance to run.
+          if (window.initComponents) {
+            const init = window.initComponents;
+            function initialise(root) {
+              if (section.contains(root)) {
+                window.initComponents = init;
+                configureLanguage(root);
+              }
+              return init(root);
+            }
+            window.initComponents = initialise;
+            document.addEventListener("astro:before-swap", () => {
+              if (window.initComponents === initialise) window.initComponents = init;
+            }, { once: true });
+          }
+
+          // The async embed inserts its fields and updates messages after submission.
+          function localise() {
+            configureLanguage(section);
+            if (!chinese) return;
+            const email = section.querySelector('input[type="email"]');
+            const button = section.querySelector('input[type="submit"]');
+            if (email) {
+              email.placeholder = "電郵地址";
+              email.setAttribute("aria-label", "電郵地址");
+            }
+            if (button) button.value = "訂閱";
+            const success = section.querySelector(".emailoctopus-success-message");
+            if (success?.textContent && success.textContent !== "感謝您的訂閱！") {
+              success.textContent = "感謝您的訂閱！";
+            }
+            const error = section.querySelector(".emailoctopus-error-message");
+            if (error?.textContent) {
+              const translations = {
+                "Your email address is required.": "請輸入電郵地址。",
+                "Your email address looks incorrect, please try again.": "請檢查電郵地址後再試。",
+                "This form has missing or invalid fields.": "請檢查所填資料後再試。",
+              };
+              if (translations[error.textContent]) {
+                error.textContent = translations[error.textContent];
+              }
+            }
+          }
+          new MutationObserver(localise).observe(section, { childList: true, subtree: true });
+          localise();
+        })();
+      </script>
+      <!-- Astro swaps page content on navigation. Each new page needs its own form. -->
+      <script
+        is:inline
+        data-astro-rerun
+        async
+        src={`https://eomail5.com/form/${formId}.js`}
+        data-form={formId}
+      ></script>
+      <noscript>{isChinese ? "請啟用 JavaScript 以載入訂閱表格。" : "Please enable JavaScript to load the subscription form."}</noscript>
+    </div>
+  </section>
+)}
+
+<style>
+  /* EmailOctopus caps the injected form at 600px with !important. */
+  #newsletter :global(.inline-container[data-form]) {
+    max-width: 100% !important;
+  }
+</style>
