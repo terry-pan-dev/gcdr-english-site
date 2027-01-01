@@ -493,34 +493,6 @@ export function NewYearShurangama() {
                 )}
               </div>
             </div>
-
-            <div
-              className="space-y-2 border-t pt-6"
-              style={{ borderColor: "var(--border)" }}
-            >
-              <h4
-                className="font-semibold"
-                style={{ color: "var(--heading-foreground)" }}
-              >
-                {tr("Photography and filming")}
-              </h4>
-              <p>
-                {tr(
-                  "The ceremony will be livestreamed on Zoom, and there may be some photography and filming throughout the day. You may appear in the livestream or in photos and videos shared on our social media channels.",
-                )}
-              </p>
-              <details className="space-y-3">
-                <summary className="type-link cursor-pointer">
-                  {tr("More details")}
-                </summary>
-                <p>
-                  {tr(
-                    "The camera will be focused on the ceremony, but some attendees may be visible in the background. If you’d prefer to stay out of view, please keep the camera’s position in mind when choosing where to sit. You’re also welcome to speak to one of our volunteers or let anyone taking photos or videos know that you’d prefer not to be included.",
-                  )}
-                </p>
-                <p>{tr("Thank you for your understanding.")}</p>
-              </details>
-            </div>
           </div>
 
           <h3

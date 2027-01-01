@@ -33,7 +33,6 @@ export default {
     "如要進一步認識楞嚴咒和它的由來，請見<0>楞嚴咒頁面</0>。",
   "Join Us": "歡迎參加",
   Lunch: "午齋",
-  "Photography and filming": "攝影與錄影",
   "Blessings or memorial plaques can be arranged. Please email":
     "可以登記消災或超度牌位，詳情請發電郵至",
   "for details.": "查詢。",
@@ -46,12 +45,6 @@ export default {
   "The lunch registration form will be available here soon.":
     "午齋報名表即將在此開放。",
   "Day Attendee Guide": "當日來賓指南",
-  "The ceremony will be livestreamed on Zoom, and there may be some photography and filming throughout the day. You may appear in the livestream or in photos and videos shared on our social media channels.":
-    "法會將透過 Zoom 直播，活動期間也可能拍照或錄影。您可能會出現在直播畫面中，或出現在我們於社群媒體分享的照片或影片中。",
-  "More details": "更多詳情",
-  "The camera will be focused on the ceremony, but some attendees may be visible in the background. If you’d prefer to stay out of view, please keep the camera’s position in mind when choosing where to sit. You’re also welcome to speak to one of our volunteers or let anyone taking photos or videos know that you’d prefer not to be included.":
-    "直播鏡頭主要拍攝法會過程，但也可能拍到後方的參加者。若您不希望入鏡，選擇座位時請留意鏡頭的位置，也歡迎您向義工或拍照、錄影的人員說明您的意願。",
-  "Thank you for your understanding.": "感謝您的理解。",
   "Joining Online": "線上參加",
   "The recitation will be livestreamed on Zoom.": "持誦將透過 Zoom 直播。",
 };
